@@ -10,7 +10,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "credit_cards")
+@Table(name = "customer_credit_cards")
 public class CustomerCard {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

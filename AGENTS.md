@@ -22,7 +22,24 @@ O banco de dados utilizado é o MySQL 8.4.
 
 A estrutura do banco de dados se encontra em [DATABASE.dbml](docs/DATABASE.dbml).
 
-A pasta [database](database/) contém os scripts de criação e população das tabelas.
+A pasta [database/create/](database/create/) contém os scripts de criação das tabelas.
+
+A pasta [database/populate/](database/populate/) contém os scripts de população das tabelas.
+
+Os nomes dos arquivos dos scripts devem seguir esse formato:
+
+```text
+000_create_name_table.sql
+000_populate_name_table.sql
+```
+
+Os nomes das tabelas devem seguir essas regras:
+- deve estar no plural
+- deve estar no inglês
+- deve seguir uma sequência de dependência. Exemplo: customers, customer_addresses, etc...
+- para tabelas pivot, o nome deve ser os dois nomes das tabelas no singular, em ordem alfabética. Exemplo: `books`, `categories` => `book_category`
+- para nome de foreing key, deve seguir o padrão `fk_tabela_chave`. Exemplo: `customer_addresses.customer_id` => `fk_customer_addresses_customer_id`.
+    - Quando o nome ultrapassar a quantidade de caracteres permitidos, abrevie o nome da tabela. Exemplo: `order_payment_transaction_item_statuses.order_payment_transaction_item_id` => `fk_order_payment_transaction_item_statuses_order_payment_transaction_item_id`
 
 ## Regras
 

@@ -3,32 +3,6 @@ Project Bookstore {
   Note: 'Database schema for e-commerce bookstore'
 }
 
-Table books {
-  id int [pk, increment]
-  code varchar [unique, not null, note: 'RNF0021 - Código único de livro']
-  author_id int [ref: > authors.id]
-  publisher_id int [ref: > publishers.id]
-  pricing_group_id int [ref: > pricing_groups.id]
-  title varchar [not null]
-  year int [not null]
-  edition varchar [not null]
-  isbn varchar [not null]
-  pages int [not null]
-  synopsis text [not null]
-  height decimal [not null]
-  width decimal [not null]
-  weight decimal [not null]
-  depth decimal [not null]
-  barcode varchar [not null]
-  is_active boolean [default: true]
-  activation_reason varchar
-  activation_category_id int [ref: > status_categories.id]
-  inactivation_reason varchar
-  inactivation_category_id int [ref: > status_categories.id]
-  created_at timestamp
-  updated_at timestamp
-}
-
 Table authors {
   id int [pk, increment]
   name varchar [not null]
@@ -42,14 +16,6 @@ Table publishers {
 Table categories {
   id int [pk, increment]
   name varchar [not null]
-}
-
-Table book_categories {
-  book_id int [ref: > books.id]
-  category_id int [ref: > categories.id]
-  indexes {
-    (book_id, category_id) [pk]
-  }
 }
 
 Table pricing_groups {
@@ -86,17 +52,66 @@ Table customers {
   updated_at timestamp
 }
 
-Table telephones {
+Table card_brands {
   id int [pk, increment]
-  customer_id int [ref: > customers.id]
+  name varchar [not null]
+}
+
+Table suppliers {
+  id int [pk, increment]
+  name varchar [not null]
+}
+
+Table promotional_coupons {
+  id int [pk, increment]
+  code varchar [unique, not null]
+  discount_value decimal [not null]
+  valid_until date
+}
+
+Table system_parameters {
+  id int [pk, increment]
+  key varchar [unique, not null]
+  value varchar [not null]
+}
+
+Table books {
+  id int [pk, increment]
+  code varchar [unique, not null, note: 'RNF0021 - Código único de livro']
+  author_id int
+  publisher_id int
+  pricing_group_id int
+  title varchar [not null]
+  year int [not null]
+  edition varchar [not null]
+  isbn varchar [not null]
+  pages int [not null]
+  synopsis text [not null]
+  height decimal [not null]
+  width decimal [not null]
+  weight decimal [not null]
+  depth decimal [not null]
+  barcode varchar [not null]
+  is_active boolean [default: true]
+  activation_reason varchar
+  activation_category_id int
+  inactivation_reason varchar
+  inactivation_category_id int
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table customer_telephones {
+  id int [pk, increment]
+  customer_id int
   type varchar [not null]
   ddd varchar [not null]
   number varchar [not null]
 }
 
-Table addresses {
+Table customer_addresses {
   id int [pk, increment]
-  customer_id int [ref: > customers.id]
+  customer_id int
   alias varchar [note: 'Nome curto, ex: Minha Casa']
   type varchar [note: 'BILLING, DELIVERY, RESIDENTIAL']
   residence_type varchar [not null, note: 'Casa, Apartamento, etc']
@@ -111,71 +126,80 @@ Table addresses {
   observations text
 }
 
-Table credit_card_brands {
+Table customer_credit_cards {
   id int [pk, increment]
-  name varchar [not null]
-}
-
-Table credit_cards {
-  id int [pk, increment]
-  customer_id int [ref: > customers.id]
-  brand_id int [ref: > credit_card_brands.id]
+  customer_id int
+  brand_id int
   card_number varchar [not null]
   printed_name varchar [not null]
   security_code varchar [not null]
   is_preferred boolean [default: false]
 }
 
-Table suppliers {
+Table exchange_coupons {
   id int [pk, increment]
-  name varchar [not null]
+  customer_id int
+  code varchar [unique, not null]
+  value decimal [not null]
+  is_used boolean [default: false]
+}
+
+Table carts {
+  id int [pk, increment]
+  customer_id int
+  session_id varchar
+  created_at timestamp
+}
+
+Table chat_sessions {
+  id int [pk, increment]
+  customer_id int
+  started_at timestamp
+  ended_at timestamp
+}
+
+Table audit_logs {
+  id int [pk, increment]
+  table_name varchar [not null]
+  record_id int [not null]
+  operation varchar [not null]
+  user_id int
+  old_data text
+  new_data text
+  created_at timestamp
+}
+
+Table book_category {
+  book_id int
+  category_id int
+  indexes {
+    (book_id, category_id) [pk]
+  }
 }
 
 Table inventory_entries {
   id int [pk, increment]
-  book_id int [ref: > books.id]
-  supplier_id int [ref: > suppliers.id]
+  book_id int
+  supplier_id int
   quantity int [not null]
   cost_price decimal [not null]
   entry_date date [not null]
   created_at timestamp
 }
 
-Table carts {
-  id int [pk, increment]
-  customer_id int [ref: > customers.id]
-  session_id varchar
-  created_at timestamp
-}
-
 Table cart_items {
   id int [pk, increment]
-  cart_id int [ref: > carts.id]
-  book_id int [ref: > books.id]
+  cart_id int
+  book_id int
   quantity int [not null]
   added_at timestamp [not null]
   is_blocked boolean [default: true]
 }
 
-Table promotional_coupons {
-  id int [pk, increment]
-  code varchar [unique, not null]
-  discount_value decimal [not null]
-  valid_until date
-}
-
-Table exchange_coupons {
-  id int [pk, increment]
-  customer_id int [ref: > customers.id]
-  code varchar [unique, not null]
-  value decimal [not null]
-  is_used boolean [default: false]
-}
-
 Table orders {
   id int [pk, increment]
-  customer_id int [ref: > customers.id]
-  delivery_address_id int [ref: > addresses.id]
+  customer_id int
+  delivery_address_id int
   status varchar [note: 'EM PROCESSAMENTO, APROVADA, REPROVADA, EM TRANSPORTE, ENTREGUE, EM TROCA, TROCADO']
   freight_value decimal [not null]
   total_amount decimal [not null]
@@ -183,18 +207,45 @@ Table orders {
   updated_at timestamp
 }
 
+Table book_reviews {
+  id int [pk, increment]
+  customer_id int
+  book_id int
+  rating int
+  comment text
+  created_at timestamp
+}
+
+Table chat_messages {
+  id int [pk, increment]
+  session_id int
+  sender varchar [note: 'USER, AI']
+  message text
+  created_at timestamp
+}
+
 Table order_items {
   id int [pk, increment]
-  order_id int [ref: > orders.id]
-  book_id int [ref: > books.id]
+  order_id int
+  book_id int
   quantity int [not null]
   unit_price decimal [not null]
   status varchar [note: 'NORMAL, EM TROCA, TROCA AUTORIZADA, TROCADO']
 }
 
+Table order_payments {
+  id int [pk, increment]
+  order_id int
+  payment_method varchar [note: 'CREDIT_CARD, PROMOTIONAL_COUPON, EXCHANGE_COUPON']
+  amount decimal [not null]
+  credit_card_id int
+  promotional_coupon_id int
+  exchange_coupon_id int
+}
+
 Table exchanges {
   id int [pk, increment]
-  order_id int [ref: > orders.id]
+  order_id int
   status varchar [note: 'EM TROCA, TROCA AUTORIZADA, TROCADO, REJEITADA']
   return_to_inventory boolean
   requested_at timestamp
@@ -203,58 +254,57 @@ Table exchanges {
 
 Table exchange_items {
   id int [pk, increment]
-  exchange_id int [ref: > exchanges.id]
-  order_item_id int [ref: > order_items.id]
+  exchange_id int
+  order_item_id int
   quantity int [not null]
 }
 
-Table order_payments {
-  id int [pk, increment]
-  order_id int [ref: > orders.id]
-  payment_method varchar [note: 'CREDIT_CARD, PROMOTIONAL_COUPON, EXCHANGE_COUPON']
-  amount decimal [not null]
-  credit_card_id int [ref: > credit_cards.id]
-  promotional_coupon_id int [ref: > promotional_coupons.id]
-  exchange_coupon_id int [ref: > exchange_coupons.id]
-}
+Ref fk_books_author_id: books.author_id > authors.id
+Ref fk_books_publisher_id: books.publisher_id > publishers.id
+Ref fk_books_pricing_group_id: books.pricing_group_id > pricing_groups.id
+Ref fk_books_activation_category_id: books.activation_category_id > status_categories.id
+Ref fk_books_inactivation_category_id: books.inactivation_category_id > status_categories.id
 
-Table audit_logs {
-  id int [pk, increment]
-  table_name varchar [not null]
-  record_id int [not null]
-  operation varchar [not null]
-  user_id int [ref: > users.id]
-  old_data text
-  new_data text
-  created_at timestamp
-}
+Ref fk_book_category_book_id: book_category.book_id > books.id
+Ref fk_book_category_category_id: book_category.category_id > categories.id
 
-Table system_parameters {
-  id int [pk, increment]
-  key varchar [unique, not null]
-  value varchar [not null]
-}
+Ref fk_customer_telephones_customer_id: customer_telephones.customer_id > customers.id
+Ref fk_customer_addresses_customer_id: customer_addresses.customer_id > customers.id
 
-Table book_reviews {
-  id int [pk, increment]
-  customer_id int [ref: > customers.id]
-  book_id int [ref: > books.id]
-  rating int
-  comment text
-  created_at timestamp
-}
+Ref fk_customer_credit_cards_customer_id: customer_credit_cards.customer_id > customers.id
+Ref fk_customer_credit_cards_brand_id: customer_credit_cards.brand_id > card_brands.id
 
-Table chat_sessions {
-  id int [pk, increment]
-  customer_id int [ref: > customers.id]
-  started_at timestamp
-  ended_at timestamp
-}
+Ref fk_inventory_entries_book_id: inventory_entries.book_id > books.id
+Ref fk_inventory_entries_supplier_id: inventory_entries.supplier_id > suppliers.id
 
-Table chat_messages {
-  id int [pk, increment]
-  session_id int [ref: > chat_sessions.id]
-  sender varchar [note: 'USER, AI']
-  message text
-  created_at timestamp
-}
+Ref fk_carts_customer_id: carts.customer_id > customers.id
+
+Ref fk_cart_items_cart_id: cart_items.cart_id > carts.id
+Ref fk_cart_items_book_id: cart_items.book_id > books.id
+
+Ref fk_exchange_coupons_customer_id: exchange_coupons.customer_id > customers.id
+
+Ref fk_orders_customer_id: orders.customer_id > customers.id
+Ref fk_orders_delivery_address_id: orders.delivery_address_id > customer_addresses.id
+
+Ref fk_order_items_order_id: order_items.order_id > orders.id
+Ref fk_order_items_book_id: order_items.book_id > books.id
+
+Ref fk_exchanges_order_id: exchanges.order_id > orders.id
+
+Ref fk_exchange_items_exchange_id: exchange_items.exchange_id > exchanges.id
+Ref fk_exchange_items_order_item_id: exchange_items.order_item_id > order_items.id
+
+Ref fk_order_payments_order_id: order_payments.order_id > orders.id
+Ref fk_order_payments_credit_card_id: order_payments.credit_card_id > customer_credit_cards.id
+Ref fk_order_payments_promotional_coupon_id: order_payments.promotional_coupon_id > promotional_coupons.id
+Ref fk_order_payments_exchange_coupon_id: order_payments.exchange_coupon_id > exchange_coupons.id
+
+Ref fk_audit_logs_user_id: audit_logs.user_id > users.id
+
+Ref fk_book_reviews_customer_id: book_reviews.customer_id > customers.id
+Ref fk_book_reviews_book_id: book_reviews.book_id > books.id
+
+Ref fk_chat_sessions_customer_id: chat_sessions.customer_id > customers.id
+
+Ref fk_chat_messages_session_id: chat_messages.session_id > chat_sessions.id
