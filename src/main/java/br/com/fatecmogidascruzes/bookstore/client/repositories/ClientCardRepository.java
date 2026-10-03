@@ -1,6 +1,6 @@
-package br.com.fatecmogidascruzes.bookstore.repositories;
+package br.com.fatecmogidascruzes.bookstore.client.repositories;
 
-import br.com.fatecmogidascruzes.bookstore.entities.ClientCard;
+import br.com.fatecmogidascruzes.bookstore.client.entities.ClientCard;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

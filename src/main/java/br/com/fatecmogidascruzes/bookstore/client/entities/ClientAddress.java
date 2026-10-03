@@ -1,4 +1,4 @@
-package br.com.fatecmogidascruzes.bookstore.entities;
+package br.com.fatecmogidascruzes.bookstore.client.entities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

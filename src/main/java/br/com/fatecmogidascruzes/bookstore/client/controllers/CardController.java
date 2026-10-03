@@ -1,6 +1,6 @@
-package br.com.fatecmogidascruzes.bookstore.controllers;
+package br.com.fatecmogidascruzes.bookstore.client.controllers;
 
-import br.com.fatecmogidascruzes.bookstore.entities.ClientCard;
+import br.com.fatecmogidascruzes.bookstore.client.entities.ClientCard;
 import br.com.fatecmogidascruzes.bookstore.services.CardService;
 import br.com.fatecmogidascruzes.bookstore.services.CardService.CardData;
 import jakarta.validation.Valid;

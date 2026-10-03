@@ -1,4 +1,4 @@
-package br.com.fatecmogidascruzes.bookstore.controllers;
+package br.com.fatecmogidascruzes.bookstore.home.controllers;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;

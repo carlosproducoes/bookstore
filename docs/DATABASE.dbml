@@ -1,5 +1,5 @@
 Project Bookstore {
-  database_type: 'PostgreSQL'
+  database_type: 'MySQL'
   Note: 'Database schema for e-commerce bookstore'
 }
 

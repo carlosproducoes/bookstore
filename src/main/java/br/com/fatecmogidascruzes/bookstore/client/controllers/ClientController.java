@@ -1,4 +1,4 @@
-package br.com.fatecmogidascruzes.bookstore.controllers;
+package br.com.fatecmogidascruzes.bookstore.client.controllers;
 
 import br.com.fatecmogidascruzes.bookstore.services.ClientService;
 import org.springframework.stereotype.Controller;
@@ -40,14 +40,22 @@ public class ClientController {
     @PostMapping("/admin/clients")
     public String store(@Valid @ModelAttribute("clientForm") ClientForm form,
                         BindingResult bindingResult, Model model) {
+        if (form.billingAddress() == null) {
+            model.addAttribute("clientForm", new ClientForm(form.name(), form.gender(), form.birth(),
+                    form.cpf(), form.email(), form.phoneType(), form.ddd(), form.phoneNumber(),
+                    form.password(), form.passwordConfirmation(), form.deliveryAddress(),
+                    new ClientForm.AddressForm(), form.sameAddress()));
+        }
         if (bindingResult.hasErrors()) {
             return "admin/clients/new";
         }
 
         try {
+            var deliveryData = form.deliveryAddress() != null ? form.deliveryAddress().toData() : null;
+            var billingData = form.sameAddress() ? deliveryData : (form.billingAddress() != null ? form.billingAddress().toData() : deliveryData);
             clientService.create(form.name(), form.gender(), form.birth(), form.cpf(), form.email(),
                     form.phoneType(), form.ddd(), form.phoneNumber(), form.password(), form.passwordConfirmation(),
-                    form.deliveryAddress().toData(), form.sameAddress() ? form.deliveryAddress().toData() : form.billingAddress().toData());
+                    deliveryData, billingData);
         } catch (IllegalArgumentException exception) {
             model.addAttribute("formError", exception.getMessage());
             return "admin/clients/new";
@@ -140,6 +148,10 @@ public class ClientController {
                 String city,
                 String state,
                 String notes) {
+            public AddressForm() {
+                this(null, null, null, null, null, null, null, null, null, null);
+            }
+
             private ClientService.AddressData toData() {
                 return new ClientService.AddressData(label, residenceType, streetType, street, number,
                     neighborhood, cep, city, state, notes);

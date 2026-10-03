@@ -1,10 +1,10 @@
 package br.com.fatecmogidascruzes.bookstore.services;
 
-import br.com.fatecmogidascruzes.bookstore.entities.CardBrand;
-import br.com.fatecmogidascruzes.bookstore.entities.Client;
-import br.com.fatecmogidascruzes.bookstore.entities.ClientCard;
-import br.com.fatecmogidascruzes.bookstore.repositories.CardBrandRepository;
-import br.com.fatecmogidascruzes.bookstore.repositories.ClientCardRepository;
+import br.com.fatecmogidascruzes.bookstore.client.entities.CardBrand;
+import br.com.fatecmogidascruzes.bookstore.client.entities.Client;
+import br.com.fatecmogidascruzes.bookstore.client.entities.ClientCard;
+import br.com.fatecmogidascruzes.bookstore.client.repositories.CardBrandRepository;
+import br.com.fatecmogidascruzes.bookstore.client.repositories.ClientCardRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

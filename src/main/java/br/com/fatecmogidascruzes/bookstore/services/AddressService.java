@@ -1,8 +1,8 @@
 package br.com.fatecmogidascruzes.bookstore.services;
 
-import br.com.fatecmogidascruzes.bookstore.entities.Client;
-import br.com.fatecmogidascruzes.bookstore.entities.ClientAddress;
-import br.com.fatecmogidascruzes.bookstore.repositories.ClientAddressRepository;
+import br.com.fatecmogidascruzes.bookstore.client.entities.Client;
+import br.com.fatecmogidascruzes.bookstore.client.entities.ClientAddress;
+import br.com.fatecmogidascruzes.bookstore.client.repositories.ClientAddressRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
