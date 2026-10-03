@@ -44,14 +44,14 @@ src/main/java/br/com/fatecmogidascruzes/bookstore/
 │   ├── config/                   # Configurações do Spring (ex: WebConfig)
 │   ├── exceptions/               # Tratamento global de erros (@ControllerAdvice)
 │   └── audit/                    # Entidade e lógica de log de auditoria (RNF0012)
-├── client/                       # Módulo de Clientes (onde 90% do código ficará)
-│   ├── controllers/              # ClientController (recebe rotas)
+├── customer/                       # Módulo de Clientes (Customer) (onde 90% do código ficará)
+│   ├── controllers/              # CustomerController (recebe rotas)
 │   ├── usecases/                 # Casos de Uso (Substitui os "Services" genéricos)
-│   │   ├── CreateClientUseCase.java
-│   │   ├── UpdateClientUseCase.java
-│   │   └── InactivateClientUseCase.java
-│   ├── repositories/             # ClientRepository, AddressRepository
-│   ├── entities/                 # Client, ClientAddress, ClientCard
+│   │   ├── CreateCustomerUseCase.java
+│   │   ├── UpdateCustomerUseCase.java
+│   │   └── InactivateCustomerUseCase.java
+│   ├── repositories/             # CustomerRepository, AddressRepository
+│   ├── entities/                 # Customer, CustomerAddress, CustomerCard
 │   └── dtos/                     # Objetos de transferência de dados (Forms do Thymeleaf)
 └── home/                         # Módulos genéricos (ex: HomeController)
 ```
