@@ -1,13 +1,12 @@
 package br.com.fatecmogidascruzes.bookstore.client.controllers;
 
-import br.com.fatecmogidascruzes.bookstore.services.ClientService;
+import br.com.fatecmogidascruzes.bookstore.client.usecases.*;
 import org.springframework.stereotype.Controller;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.ui.Model;
 
@@ -19,15 +18,30 @@ import java.time.LocalDate;
 
 @Controller
 public class ClientController {
-    private final ClientService clientService;
+    private final FindClients findClients;
+    private final CreateClient createClient;
+    private final FindClientByCode findClientByCode;
+    private final InactivateClient inactivateClient;
+    private final DeleteClient deleteClient;
+    private final ChangeClientPassword changeClientPassword;
+    private final UpdateClient updateClient;
 
-    public ClientController(ClientService clientService) {
-        this.clientService = clientService;
+    public ClientController(FindClients findClients, CreateClient createClient,
+                            FindClientByCode findClientByCode, InactivateClient inactivateClient,
+                            DeleteClient deleteClient, ChangeClientPassword changeClientPassword,
+                            UpdateClient updateClient) {
+        this.findClients = findClients;
+        this.createClient = createClient;
+        this.findClientByCode = findClientByCode;
+        this.inactivateClient = inactivateClient;
+        this.deleteClient = deleteClient;
+        this.changeClientPassword = changeClientPassword;
+        this.updateClient = updateClient;
     }
 
     @GetMapping("/admin/clients")
     public String index(String code, String name, String cpf, String email, String status, Model model) {
-        model.addAttribute("clients", clientService.findAll(code, name, cpf, email, status));
+        model.addAttribute("clients", findClients.execute(new FindClients.Input(code, name, cpf, email, status)));
         return "admin/clients/index";
     }
 
@@ -53,9 +67,11 @@ public class ClientController {
         try {
             var deliveryData = form.deliveryAddress() != null ? form.deliveryAddress().toData() : null;
             var billingData = form.sameAddress() ? deliveryData : (form.billingAddress() != null ? form.billingAddress().toData() : deliveryData);
-            clientService.create(form.name(), form.gender(), form.birth(), form.cpf(), form.email(),
+            
+            createClient.execute(new CreateClient.Input(
+                    form.name(), form.gender(), form.birth(), form.cpf(), form.email(),
                     form.phoneType(), form.ddd(), form.phoneNumber(), form.password(), form.passwordConfirmation(),
-                    deliveryData, billingData);
+                    deliveryData, billingData));
         } catch (IllegalArgumentException exception) {
             model.addAttribute("formError", exception.getMessage());
             return "admin/clients/new";
@@ -65,20 +81,20 @@ public class ClientController {
 
     @GetMapping("/admin/clients/{id}")
     public String details(@PathVariable String id, Model model) {
-        model.addAttribute("client", clientService.findByCode(id));
+        model.addAttribute("client", findClientByCode.execute(id));
         model.addAttribute("passwordForm", new PasswordForm(null, null));
         return "admin/clients/details";
     }
 
     @PostMapping("/admin/clients/{id}/inactivate")
     public String inactivate(@PathVariable String id) {
-        clientService.inactivate(id);
+        inactivateClient.execute(id);
         return "redirect:/admin/clients/" + id;
     }
 
     @PostMapping("/admin/clients/{id}/delete")
     public String delete(@PathVariable String id) {
-        clientService.delete(id);
+        deleteClient.execute(id);
         return "redirect:/admin/clients";
     }
 
@@ -87,19 +103,19 @@ public class ClientController {
                                  BindingResult bindingResult, Model model) {
         if (!bindingResult.hasErrors()) {
             try {
-                clientService.changePassword(id, form.password(), form.confirmation());
+                changeClientPassword.execute(new ChangeClientPassword.Input(id, form.password(), form.confirmation()));
                 return "redirect:/admin/clients/" + id;
             } catch (IllegalArgumentException exception) {
                 model.addAttribute("passwordError", exception.getMessage());
             }
         }
-        model.addAttribute("client", clientService.findByCode(id));
+        model.addAttribute("client", findClientByCode.execute(id));
         return "admin/clients/details";
     }
 
     @GetMapping("/admin/clients/{id}/edit")
     public String edit(@PathVariable String id, Model model) {
-        var client = clientService.findByCode(id);
+        var client = findClientByCode.execute(id);
         model.addAttribute("clientCode", id);
         model.addAttribute("clientForm", new EditForm(client.getName(), client.getGender(), client.getBirth(),
                 client.getCpf(), client.getEmail(), client.getPhoneType(), client.getDdd(), client.getPhoneNumber()));
@@ -114,8 +130,8 @@ public class ClientController {
             return "admin/clients/edit";
         }
         try {
-            clientService.update(id, form.name(), form.gender(), form.birth(), form.cpf(), form.email(),
-                    form.phoneType(), form.ddd(), form.phoneNumber());
+            updateClient.execute(new UpdateClient.Input(id, form.name(), form.gender(), form.birth(), form.cpf(), form.email(),
+                    form.phoneType(), form.ddd(), form.phoneNumber()));
         } catch (IllegalArgumentException exception) {
             model.addAttribute("formError", exception.getMessage());
             return "admin/clients/edit";
@@ -152,8 +168,8 @@ public class ClientController {
                 this(null, null, null, null, null, null, null, null, null, null);
             }
 
-            private ClientService.AddressData toData() {
-                return new ClientService.AddressData(label, residenceType, streetType, street, number,
+            private CreateClient.AddressData toData() {
+                return new CreateClient.AddressData(label, residenceType, streetType, street, number,
                     neighborhood, cep, city, state, notes);
             }
         }

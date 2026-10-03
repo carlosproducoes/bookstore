@@ -1,97 +1,46 @@
-package br.com.fatecmogidascruzes.bookstore.services;
+package br.com.fatecmogidascruzes.bookstore.client.usecases;
 
-import br.com.fatecmogidascruzes.bookstore.client.entities.CardBrand;
 import br.com.fatecmogidascruzes.bookstore.client.entities.Client;
 import br.com.fatecmogidascruzes.bookstore.client.entities.ClientCard;
 import br.com.fatecmogidascruzes.bookstore.client.repositories.CardBrandRepository;
 import br.com.fatecmogidascruzes.bookstore.client.repositories.ClientCardRepository;
+import br.com.fatecmogidascruzes.bookstore.core.usecase.UseCase;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Set;
-
 @Service
-public class CardService {
-    private static final Set<String> DEFAULT_BRANDS = Set.of("American Express", "Elo", "Hipercard", "Mastercard", "Visa");
+public class CreateClientCard implements br.com.fatecmogidascruzes.bookstore.core.usecase.UseCase<CreateClientCard.Input, ClientCard> {
     private final ClientCardRepository cardRepository;
     private final CardBrandRepository brandRepository;
-    private final ClientService clientService;
+    private final FindClientByCode findClientByCode;
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
-    public CardService(ClientCardRepository cardRepository, CardBrandRepository brandRepository, ClientService clientService) {
+    public CreateClientCard(ClientCardRepository cardRepository, CardBrandRepository brandRepository, FindClientByCode findClientByCode) {
         this.cardRepository = cardRepository;
         this.brandRepository = brandRepository;
-        this.clientService = clientService;
-        seedBrands();
+        this.findClientByCode = findClientByCode;
     }
 
+    public record Input(String clientCode, CardData data) {}
+    public record CardData(String number, String holderName, String brand, String securityCode, boolean preferred) {}
+
+    @Override
     @Transactional
-    public void seedBrands() {
-        DEFAULT_BRANDS.forEach(name -> brandRepository.findByNameIgnoreCase(name).orElseGet(() -> brandRepository.save(new CardBrand(name))));
-    }
-
-    @Transactional(readOnly = true)
-    public List<ClientCard> findByClient(String clientCode) {
-        clientService.findByCode(clientCode);
-        return cardRepository.findByClient_CodeOrderByPreferredDescId(clientCode);
-    }
-
-    @Transactional(readOnly = true)
-    public List<CardBrand> findBrands() { return brandRepository.findAllByOrderByName(); }
-
-    @Transactional(readOnly = true)
-    public ClientCard find(String clientCode, Long id) {
-        return cardRepository.findByIdAndClient_Code(id, clientCode)
-                .orElseThrow(() -> new IllegalArgumentException("Cartão não encontrado."));
-    }
-
-    @Transactional
-    public ClientCard create(String clientCode, CardData data) {
-        Client client = clientService.findByCode(clientCode);
-        validate(data, true);
+    public ClientCard execute(Input input) {
+        Client client = findClientByCode.execute(input.clientCode());
+        validate(input.data(), true);
         ClientCard card = new ClientCard();
-        apply(card, data);
+        apply(card, input.data());
         card.setClient(client);
-        if (cardRepository.countByClient_Code(clientCode) == 0 || data.preferred()) {
-            setPreferredForClient(clientCode, card);
+        if (cardRepository.countByClient_Code(input.clientCode()) == 0 || input.data().preferred()) {
+            setPreferredForClient(input.clientCode(), card);
         }
         return cardRepository.save(card);
-    }
-
-    @Transactional
-    public ClientCard update(String clientCode, Long id, CardData data) {
-        ClientCard card = find(clientCode, id);
-        validate(data, false);
-        apply(card, data);
-        if (data.preferred()) setPreferredForClient(clientCode, card);
-        return cardRepository.save(card);
-    }
-
-    @Transactional
-    public void setPreferred(String clientCode, Long id) {
-        ClientCard card = find(clientCode, id);
-        setPreferredForClient(clientCode, card);
-        cardRepository.save(card);
-    }
-
-    @Transactional
-    public void delete(String clientCode, Long id) {
-        ClientCard card = find(clientCode, id);
-        long total = cardRepository.countByClient_Code(clientCode);
-        if (card.isPreferred() && total > 1) {
-            cardRepository.delete(card);
-            ClientCard replacement = cardRepository.findByClient_CodeOrderByPreferredDescId(clientCode).get(0);
-            replacement.setPreferred(true);
-            cardRepository.save(replacement);
-            return;
-        }
-        cardRepository.delete(card);
     }
 
     private void setPreferredForClient(String clientCode, ClientCard selected) {
-        cardRepository.findByClient_CodeOrderByPreferredDescId(clientCode).forEach(card -> card.setPreferred(card == selected));
+        cardRepository.findByClient_CodeOrderByPreferredDescId(clientCode).forEach(c -> c.setPreferred(c == selected));
         selected.setPreferred(true);
     }
 
@@ -140,5 +89,4 @@ public class CardService {
 
     private String digits(String value) { return value.replaceAll("\\D", ""); }
     private boolean blank(String value) { return value == null || value.isBlank(); }
-    public record CardData(String number, String holderName, String brand, String securityCode, boolean preferred) {}
 }

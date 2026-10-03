@@ -1,8 +1,7 @@
 package br.com.fatecmogidascruzes.bookstore.client.controllers;
 
 import br.com.fatecmogidascruzes.bookstore.client.entities.ClientCard;
-import br.com.fatecmogidascruzes.bookstore.services.CardService;
-import br.com.fatecmogidascruzes.bookstore.services.CardService.CardData;
+import br.com.fatecmogidascruzes.bookstore.client.usecases.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.stereotype.Controller;
@@ -15,22 +14,39 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 public class CardController {
-    private final CardService cardService;
+    private final FindClientCards findClientCards;
+    private final FindCardBrands findCardBrands;
+    private final FindClientCardById findClientCardById;
+    private final CreateClientCard createClientCard;
+    private final UpdateClientCard updateClientCard;
+    private final SetPreferredClientCard setPreferredClientCard;
+    private final DeleteClientCard deleteClientCard;
 
-    public CardController(CardService cardService) { this.cardService = cardService; }
+    public CardController(FindClientCards findClientCards, FindCardBrands findCardBrands,
+                          FindClientCardById findClientCardById, CreateClientCard createClientCard,
+                          UpdateClientCard updateClientCard, SetPreferredClientCard setPreferredClientCard,
+                          DeleteClientCard deleteClientCard) {
+        this.findClientCards = findClientCards;
+        this.findCardBrands = findCardBrands;
+        this.findClientCardById = findClientCardById;
+        this.createClientCard = createClientCard;
+        this.updateClientCard = updateClientCard;
+        this.setPreferredClientCard = setPreferredClientCard;
+        this.deleteClientCard = deleteClientCard;
+    }
 
     @GetMapping("/admin/clients/{clientCode}/cards")
     public String index(@PathVariable String clientCode, Model model) {
         model.addAttribute("clientCode", clientCode);
-        model.addAttribute("cards", cardService.findByClient(clientCode));
+        model.addAttribute("cards", findClientCards.execute(clientCode));
         return "admin/clients/cards/index";
     }
 
     @GetMapping("/admin/clients/{clientCode}/cards/new")
     public String create(@PathVariable String clientCode, Model model) {
-        cardService.findByClient(clientCode);
+        findClientCards.execute(clientCode);
         model.addAttribute("clientCode", clientCode);
-        model.addAttribute("brands", cardService.findBrands());
+        model.addAttribute("brands", findCardBrands.execute(null));
         model.addAttribute("cardForm", new CardForm());
         return "admin/clients/cards/form";
     }
@@ -40,7 +56,7 @@ public class CardController {
                         BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) return formView(clientCode, form, model);
         try {
-            cardService.create(clientCode, form.toData());
+            createClientCard.execute(new CreateClientCard.Input(clientCode, form.toData()));
             return "redirect:/admin/clients/" + clientCode + "/cards";
         } catch (IllegalArgumentException exception) {
             model.addAttribute("formError", exception.getMessage());
@@ -52,8 +68,8 @@ public class CardController {
     public String edit(@PathVariable String clientCode, @PathVariable Long id, Model model) {
         model.addAttribute("clientCode", clientCode);
         model.addAttribute("cardId", id);
-        model.addAttribute("brands", cardService.findBrands());
-        model.addAttribute("cardForm", CardForm.from(cardService.find(clientCode, id)));
+        model.addAttribute("brands", findCardBrands.execute(null));
+        model.addAttribute("cardForm", CardForm.from(findClientCardById.execute(new FindClientCardById.Input(clientCode, id))));
         return "admin/clients/cards/form";
     }
 
@@ -62,7 +78,7 @@ public class CardController {
                          BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) return formView(clientCode, form, model, id);
         try {
-            cardService.update(clientCode, id, form.toData());
+            updateClientCard.execute(new UpdateClientCard.Input(clientCode, id, form.toData()));
             return "redirect:/admin/clients/" + clientCode + "/cards";
         } catch (IllegalArgumentException exception) {
             model.addAttribute("formError", exception.getMessage());
@@ -72,13 +88,13 @@ public class CardController {
 
     @PostMapping("/admin/clients/{clientCode}/cards/{id}/preferred")
     public String preferred(@PathVariable String clientCode, @PathVariable Long id) {
-        cardService.setPreferred(clientCode, id);
+        setPreferredClientCard.execute(new SetPreferredClientCard.Input(clientCode, id));
         return "redirect:/admin/clients/" + clientCode + "/cards";
     }
 
     @PostMapping("/admin/clients/{clientCode}/cards/{id}/delete")
     public String delete(@PathVariable String clientCode, @PathVariable Long id) {
-        cardService.delete(clientCode, id);
+        deleteClientCard.execute(new DeleteClientCard.Input(clientCode, id));
         return "redirect:/admin/clients/" + clientCode + "/cards";
     }
 
@@ -86,14 +102,14 @@ public class CardController {
     private String formView(String clientCode, CardForm form, Model model, Long id) {
         model.addAttribute("clientCode", clientCode);
         model.addAttribute("cardId", id);
-        model.addAttribute("brands", cardService.findBrands());
+        model.addAttribute("brands", findCardBrands.execute(null));
         return "admin/clients/cards/form";
     }
 
     public record CardForm(String number, @NotBlank String holderName, @NotBlank String brand,
                            String securityCode, boolean preferred) {
         public CardForm() { this(null, null, null, null, false); }
-        private CardData toData() { return new CardData(number, holderName, brand, securityCode, preferred); }
+        private CreateClientCard.CardData toData() { return new CreateClientCard.CardData(number, holderName, brand, securityCode, preferred); }
         private static CardForm from(ClientCard card) {
             return new CardForm("", card.getHolderName(), card.getBrand().getName(), "", card.isPreferred());
         }
