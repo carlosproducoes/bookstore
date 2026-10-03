@@ -9,9 +9,9 @@ services:
       - /app/target
       - maven_cache:/root/.m2
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/bookstore
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${DB_NAME}
+      SPRING_DATASOURCE_USERNAME: ${DB_USER}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASS}
     depends_on:
       - mysql
 
@@ -19,8 +19,8 @@ services:
     image: mysql:8.4
     container_name: bookstore-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: bookstore
+      MYSQL_ROOT_PASSWORD: ${DB_PASS}
+      MYSQL_DATABASE: ${DB_NAME}
     ports:
       - "3308:3306"
     volumes:
