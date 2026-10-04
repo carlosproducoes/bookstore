@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Customeres</title>
+    <title>Clientes</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <link rel="stylesheet" href="/css/app.css">
@@ -12,14 +12,14 @@
     <header class="border-b bg-white">
       <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
         <a href="/admin/customers" class="font-extrabold">Livraria LES</a>
-        <a href="/admin/customers/new" class="text-sm font-semibold text-slate-600">Novo customere</a>
+        <a href="/admin/customers/new" class="text-sm font-semibold text-slate-600">Novo cliente</a>
       </div>
     </header>
 
     <main class="mx-auto max-w-7xl px-4 py-8">
       <div class="mb-6 flex items-end justify-between">
-        <h1 class="text-3xl font-black">Customeres</h1>
-        <a href="/admin/customers/new" class="rounded-xl bg-slate-900 px-4 py-3 font-bold text-white">Novo customere</a>
+        <h1 class="text-3xl font-black">Clientes</h1>
+        <a href="/admin/customers/new" class="rounded-xl bg-slate-900 px-4 py-3 font-bold text-white">Novo cliente</a>
       </div>
 
       <form method="get" class="mb-6 grid gap-3 md:grid-cols-5">
@@ -54,15 +54,15 @@
                 <tr th:each="customer : ${customers}" class="border-t" data-customer
                   th:attr="data-code=${customer.code},data-name=${customer.name},data-cpf=${customer.cpf},data-email=${customer.email},data-status=${customer.status}">
                   <td class="p-3" th:text="${customer.code}">C001</td>
-                  <td class="p-3 font-semibold" th:text="${customer.name}">Customere</td>
+                  <td class="p-3 font-semibold" th:text="${customer.name}">Cliente</td>
                   <td class="p-3" th:text="${customer.cpf}">000.000.000-00</td>
-                  <td class="p-3" th:text="${customer.email}">customere@example.com</td>
+                  <td class="p-3" th:text="${customer.email}">cliente@example.com</td>
                   <td class="p-3" th:text="${customer.phone}">(00) 00000-0000</td>
                   <td class="p-3" th:text="${customer.rank}">0</td>
                   <td class="p-3"><span class="rounded-full px-2 py-1 text-xs font-bold" th:text="${customer.status}">ATIVO</span></td>
                   <td class="p-3"><a th:href="@{/admin/customers/{code}(code=${customer.code})}" class="rounded-lg border px-3 py-2 text-xs font-semibold">Visualizar</a></td>
                 </tr>
-                <tr th:if="${#lists.isEmpty(customers)}"><td colspan="8" class="p-6 text-center text-slate-500">Nenhum customere cadastrado.</td></tr>
+                <tr th:if="${#lists.isEmpty(customers)}"><td colspan="8" class="p-6 text-center text-slate-500">Nenhum cliente cadastrado.</td></tr>
               </tbody>
           </table>
         </div>

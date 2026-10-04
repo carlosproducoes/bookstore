@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartões do customere</title><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="/css/app.css"></head>
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cartões do cliente</title><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="/css/app.css"></head>
   <body class="bg-slate-50">
-    <header class="border-b bg-white"><div class="mx-auto flex max-w-5xl justify-between px-4 py-3"><a href="/admin/customers" class="font-extrabold">Livraria LES</a><a th:href="@{/admin/customers/{code}(code=${customerCode})}" class="text-sm font-semibold text-slate-600">Voltar ao customere</a></div></header>
+    <header class="border-b bg-white"><div class="mx-auto flex max-w-5xl justify-between px-4 py-3"><a href="/admin/customers" class="font-extrabold">Livraria LES</a><a th:href="@{/admin/customers/{code}(code=${customerCode})}" class="text-sm font-semibold text-slate-600">Voltar ao cliente</a></div></header>
     <main class="mx-auto max-w-5xl px-4 py-8">
       <div class="mb-6 flex items-center justify-between"><h1 class="text-3xl font-black">Cartões de crédito</h1><a th:href="@{/admin/customers/{code}/cards/new(code=${customerCode})}" class="rounded-xl bg-slate-900 px-4 py-3 font-bold text-white">Novo cartão</a></div>
       <div class="grid gap-4 md:grid-cols-2">
