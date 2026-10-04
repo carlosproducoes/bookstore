@@ -1,0 +1,16 @@
+INSERT INTO books (code, author_id, publisher_id, pricing_group_id, title, year, edition, isbn, pages, synopsis, height, width, weight, depth, barcode, is_active, created_at, updated_at) VALUES
+('LIV001', 1, 1, 2, 'O Senhor dos Anéis: A Sociedade do Anel', 1954, '1ª', '9788533613379', 432, 'Um hobbit recebe a missão de destruir o Um Anel.', 23.0, 16.0, 0.6, 2.5, '7890000000001', true, NOW(), NOW()),
+('LIV002', 2, 1, 2, '1984', 1949, '1ª', '9788535914849', 416, 'A distopia clássica sobre vigilância do Grande Irmão.', 21.0, 14.0, 0.4, 2.0, '7890000000002', true, NOW(), NOW()),
+('LIV003', 3, 2, 2, 'Dom Casmurro', 1899, '1ª', '9788573024883', 256, 'O romance mais famoso da literatura brasileira.', 20.0, 13.0, 0.3, 1.5, '7890000000003', true, NOW(), NOW()),
+('LIV004', 4, 3, 1, 'A Hora da Estrela', 1977, '1ª', '9788532511218', 120, 'A história de Macabéa no Rio de Janeiro.', 20.0, 13.0, 0.2, 1.0, '7890000000004', true, NOW(), NOW()),
+('LIV005', 5, 4, 2, 'Fundação', 1951, '1ª', '9788576570823', 240, 'O Império Galáctico está em ruínas.', 23.0, 16.0, 0.5, 2.0, '7890000000005', true, NOW(), NOW()),
+('LIV006', 6, 5, 1, 'O Iluminado', 1977, '1ª', '9788573027877', 464, 'O clássico do terror no Hotel Overlook.', 23.0, 16.0, 0.7, 3.0, '7890000000006', true, NOW(), NOW()),
+('LIV007', 7, 2, 2, 'Assassinato no Expresso do Oriente', 1934, '1ª', '9788525414605', 272, 'Hercule Poirot resolve um crime num trem.', 21.0, 14.0, 0.4, 1.8, '7890000000007', true, NOW(), NOW()),
+('LIV008', 8, 1, 2, 'Cem Anos de Solidão', 1967, '1ª', '9788501012074', 448, 'A saga da família Buendía em Macondo.', 23.0, 16.0, 0.6, 2.5, '7890000000008', true, NOW(), NOW()),
+('LIV009', 9, 3, 2, 'Orgulho e Preconceito', 1813, '1ª', '9788572327572', 368, 'Elizabeth Bennet e o Sr. Darcy.', 21.0, 14.0, 0.5, 2.2, '7890000000009', true, NOW(), NOW()),
+('LIV010', 10, 2, 1, 'Percy Jackson e o Ladrão de Raios', 2005, '1ª', '9788598078397', 400, 'Os deuses do Olimpo no século XXI.', 23.0, 16.0, 0.5, 2.0, '7890000000010', true, NOW(), NOW()),
+('LIV011', 1, 1, 2, 'O Hobbit', 1937, '1ª', '9788533615540', 336, 'A jornada de Bilbo Bolseiro.', 21.0, 14.0, 0.4, 2.0, '7890000000011', true, NOW(), NOW()),
+('LIV012', 2, 1, 3, 'A Revolução dos Bichos', 1945, '1ª', '9788535909555', 152, 'Todos os animais são iguais, mas alguns...', 20.0, 13.0, 0.2, 1.0, '7890000000012', true, NOW(), NOW()),
+('LIV013', 5, 4, 2, 'Eu, Robô', 1950, '1ª', '9788576572001', 320, 'As três leis da robótica.', 23.0, 16.0, 0.5, 2.0, '7890000000013', true, NOW(), NOW()),
+('LIV014', 6, 5, 3, 'It: A Coisa', 1986, '1ª', '9788581052204', 1104, 'O medo tem muitas caras.', 23.0, 16.0, 1.2, 5.0, '7890000000014', true, NOW(), NOW()),
+('LIV015', 7, 2, 2, 'E Não Sobrou Nenhum', 1939, '1ª', '9788525414599', 400, 'Dez pessoas presas numa ilha.', 21.0, 14.0, 0.4, 2.2, '7890000000015', false, NOW(), NOW());
