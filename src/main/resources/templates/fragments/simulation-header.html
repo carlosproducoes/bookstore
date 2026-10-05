@@ -1,0 +1,19 @@
+<div th:fragment="header" class="w-full bg-slate-900 text-white p-3 flex justify-between items-center shadow-md mb-6">
+    <div class="font-bold text-lg">
+        Livraria LES
+    </div>
+    
+    <div class="flex items-center space-x-3">
+        <span class="text-sm text-slate-300">Simulando como:</span>
+        <form action="/simulate/customer" method="POST" class="m-0">
+            <select name="customerId" onchange="this.form.submit()" 
+                    class="bg-slate-800 text-white border border-slate-700 rounded-md px-3 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                <option th:each="customer : ${simulationCustomers}" 
+                        th:value="${customer.id}" 
+                        th:text="${customer.name}"
+                        th:selected="${customer.id == loggedCustomerId}">
+                </option>
+            </select>
+        </form>
+    </div>
+</div>

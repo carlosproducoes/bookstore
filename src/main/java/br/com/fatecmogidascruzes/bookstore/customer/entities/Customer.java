@@ -30,7 +30,7 @@ public class Customer {
     @Column(nullable = false, length = 30)
     private String gender;
 
-    @Column(nullable = false)
+    @Column(length = 255)
     private LocalDate birth;
 
     @Column(nullable = false, unique = true, length = 14)
@@ -42,22 +42,22 @@ public class Customer {
     @Column(length = 30)
     private String phone;
 
-    @Column(name = "phone_type", nullable = false, length = 20)
+    @Column(name = "phone_type", length = 20)
     private String phoneType;
 
     @Column(nullable = false, length = 3)
     private String ddd;
 
-    @Column(name = "phone_number", nullable = false, length = 20)
+    @Column(name = "phone_number", length = 20)
     private String phoneNumber;
 
-    @Column(name = "password_hash", nullable = false, length = 100)
+    @Column(name = "password_hash", length = 100)
     private String passwordHash;
 
     @Column(nullable = false, length = 20)
     private String status = "ATIVO";
 
-    @Column(name = "rank_value", nullable = false)
+    @Column(name = "rank_value")
     private Integer rank = 0;
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
