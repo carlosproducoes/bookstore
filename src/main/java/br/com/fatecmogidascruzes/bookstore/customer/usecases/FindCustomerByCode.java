@@ -18,6 +18,6 @@ public class FindCustomerByCode implements br.com.fatecmogidascruzes.bookstore.c
     @Transactional(readOnly = true)
     public Customer execute(String code) {
         return customerRepository.findByCode(code)
-                .orElseThrow(() -> new IllegalArgumentException("Customere não encontrado: " + code));
+                .orElseThrow(() -> new IllegalArgumentException("Cliente não encontrado: " + code));
     }
 }

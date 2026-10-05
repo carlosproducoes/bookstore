@@ -24,7 +24,7 @@ public class UpdateCustomerAddress implements br.com.fatecmogidascruzes.bookstor
         CustomerAddress address = findCustomerAddressById.execute(new FindCustomerAddressById.Input(input.customerCode(), input.id()));
         if (!address.getType().equals(input.data().type())
                 && addressRepository.countByCustomer_CodeAndType(input.customerCode(), address.getType()) <= 1) {
-            throw new IllegalArgumentException("O customere deve manter ao menos um endereço de " + address.getType() + ".");
+            throw new IllegalArgumentException("O cliente deve manter ao menos um endereço de " + address.getType() + ".");
         }
         
         address.setLabel(input.data().label().trim());
