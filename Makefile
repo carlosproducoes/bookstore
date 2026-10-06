@@ -50,3 +50,5 @@ db\:reset:
 	@$(MAKE) db:clear
 	@$(MAKE) db:create
 	@$(MAKE) db:populate
+	@echo "Reiniciando o app para aplicar ddl-auto do Spring..."
+	@docker compose restart app
