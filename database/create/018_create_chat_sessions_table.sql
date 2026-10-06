@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS chat_sessions (
-    id INT AUTO_INCREMENT,
-    customer_id INT,
+    id BIGINT AUTO_INCREMENT,
+    customer_id BIGINT,
     started_at TIMESTAMP,
     ended_at TIMESTAMP,
     PRIMARY KEY (id),

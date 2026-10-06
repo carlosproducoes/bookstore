@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS exchanges (
-    id INT AUTO_INCREMENT,
-    order_id INT,
+    id BIGINT AUTO_INCREMENT,
+    order_id BIGINT,
     status VARCHAR(255),
     return_to_inventory BOOLEAN,
     requested_at TIMESTAMP,

@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS customer_credit_cards (
-    id INT AUTO_INCREMENT,
-    customer_id INT,
-    brand_id INT,
+    id BIGINT AUTO_INCREMENT,
+    customer_id BIGINT,
+    brand_id BIGINT,
     card_number VARCHAR(255) NOT NULL,
     printed_name VARCHAR(255) NOT NULL,
     security_code VARCHAR(255) NOT NULL,

@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS cart_items (
-    id INT AUTO_INCREMENT,
-    cart_id INT,
-    book_id INT,
+    id BIGINT AUTO_INCREMENT,
+    cart_id BIGINT,
+    book_id BIGINT,
     quantity INT NOT NULL,
     added_at TIMESTAMP NOT NULL,
     is_blocked BOOLEAN DEFAULT TRUE,

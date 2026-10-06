@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS customer_telephones (
-    id INT AUTO_INCREMENT,
-    customer_id INT,
+    id BIGINT AUTO_INCREMENT,
+    customer_id BIGINT,
     type VARCHAR(255) NOT NULL,
     ddd VARCHAR(255) NOT NULL,
     number VARCHAR(255) NOT NULL,

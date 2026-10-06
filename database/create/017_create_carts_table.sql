@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS carts (
-    id INT AUTO_INCREMENT,
-    customer_id INT,
+    id BIGINT AUTO_INCREMENT,
+    customer_id BIGINT,
     session_id VARCHAR(255),
     created_at TIMESTAMP,
     PRIMARY KEY (id),

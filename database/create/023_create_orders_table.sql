@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS orders (
-    id INT AUTO_INCREMENT,
-    customer_id INT,
-    delivery_address_id INT,
+    id BIGINT AUTO_INCREMENT,
+    customer_id BIGINT,
+    delivery_address_id BIGINT,
     status VARCHAR(255),
     freight_value DECIMAL(10,2) NOT NULL,
     total_amount DECIMAL(10,2) NOT NULL,

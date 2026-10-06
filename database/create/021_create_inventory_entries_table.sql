@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS inventory_entries (
-    id INT AUTO_INCREMENT,
-    book_id INT,
-    supplier_id INT,
+    id BIGINT AUTO_INCREMENT,
+    book_id BIGINT,
+    supplier_id BIGINT,
     quantity INT NOT NULL,
     cost_price DECIMAL(10,2) NOT NULL,
     entry_date DATE NOT NULL,

@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS customer_addresses (
-    id INT AUTO_INCREMENT,
-    customer_id INT,
+    id BIGINT AUTO_INCREMENT,
+    customer_id BIGINT,
     alias VARCHAR(255),
     type VARCHAR(255),
     residence_type VARCHAR(255) NOT NULL,

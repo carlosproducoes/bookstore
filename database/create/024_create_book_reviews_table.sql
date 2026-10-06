@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS book_reviews (
-    id INT AUTO_INCREMENT,
-    customer_id INT,
-    book_id INT,
+    id BIGINT AUTO_INCREMENT,
+    customer_id BIGINT,
+    book_id BIGINT,
     rating INT,
     comment TEXT,
     created_at TIMESTAMP,

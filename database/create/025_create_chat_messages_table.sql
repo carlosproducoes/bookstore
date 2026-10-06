@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS chat_messages (
-    id INT AUTO_INCREMENT,
-    session_id INT,
+    id BIGINT AUTO_INCREMENT,
+    session_id BIGINT,
     sender VARCHAR(255),
     message TEXT,
     created_at TIMESTAMP,

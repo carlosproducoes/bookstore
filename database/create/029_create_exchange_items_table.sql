@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS exchange_items (
-    id INT AUTO_INCREMENT,
-    exchange_id INT,
-    order_item_id INT,
+    id BIGINT AUTO_INCREMENT,
+    exchange_id BIGINT,
+    order_item_id BIGINT,
     quantity INT NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT fk_exchange_items_exchange_id FOREIGN KEY (exchange_id) REFERENCES exchanges(id) ON DELETE RESTRICT,

@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS exchange_coupons (
-    id INT AUTO_INCREMENT,
-    customer_id INT,
+    id BIGINT AUTO_INCREMENT,
+    customer_id BIGINT,
     code VARCHAR(255) NOT NULL,
     value DECIMAL(10,2) NOT NULL,
     is_used BOOLEAN DEFAULT FALSE,

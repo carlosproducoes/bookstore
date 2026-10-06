@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS order_items (
-    id INT AUTO_INCREMENT,
-    order_id INT,
-    book_id INT,
+    id BIGINT AUTO_INCREMENT,
+    order_id BIGINT,
+    book_id BIGINT,
     quantity INT NOT NULL,
     unit_price DECIMAL(10,2) NOT NULL,
     status VARCHAR(255),

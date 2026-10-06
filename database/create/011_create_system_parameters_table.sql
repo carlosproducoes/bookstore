@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS system_parameters (
-    id INT AUTO_INCREMENT,
+    id BIGINT AUTO_INCREMENT,
     `key` VARCHAR(255) NOT NULL,
     value VARCHAR(255) NOT NULL,
     PRIMARY KEY (id),
