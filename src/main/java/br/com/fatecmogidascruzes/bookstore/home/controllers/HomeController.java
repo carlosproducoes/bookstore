@@ -9,9 +9,4 @@ public class HomeController {
     public String home() {
         return "home";
     }
-
-    @GetMapping("/customer-home")
-    public String customerHome() {
-        return "customer-home";
-    }
 }

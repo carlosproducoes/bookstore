@@ -1,20 +1,78 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Vitrine - Livraria LES</title>
+    <title>Catálogo - Livraria LES</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/app.css">
 </head>
-<body class="min-h-screen bg-slate-50">
-    <!-- Cabeçalho de Simulação exclusivo para a visão do Cliente -->
+<body class="min-h-screen bg-slate-50 text-slate-800">
     <div th:replace="~{fragments/simulation-header :: header}"></div>
 
-    <main class="mx-auto max-w-4xl px-4 py-8">
-        <h2 class="text-3xl font-black text-slate-800">Bem-vindo à Vitrine</h2>
-        <p class="mt-2 text-slate-600">
-            Aqui no futuro ficará o catálogo de livros e o carrinho de compras.
-        </p>
+    <main class="mx-auto max-w-7xl px-4 py-8">
+        <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+            <div>
+                <p class="text-sm font-semibold text-slate-500">Catálogo</p>
+                <h1 class="text-3xl font-black">Encontre seu próximo livro</h1>
+            </div>
+            <a href="/cart" class="rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800 transition">Ver carrinho</a>
+        </div>
+
+        <!-- Filtros Visuais (Mantidos iguais ao mockup para a estética da apresentação) -->
+        <section class="mb-6 rounded-2xl border bg-white p-4 shadow-sm">
+            <div class="grid gap-3 md:grid-cols-4">
+                <input class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="Título">
+                <input class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="ISBN">
+                <input class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="Autor">
+                <select class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400">
+                    <option value="">Categoria</option>
+                    <option>Ficção científica</option>
+                    <option>Aventura</option>
+                    <option>Fantasia</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Grid de Livros Dinâmico -->
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            
+            <article th:each="book : ${books}" class="overflow-hidden rounded-2xl border bg-white shadow-sm hover:shadow-md transition">
+                <img th:src="@{'https://via.placeholder.com/400x500/0f172a/ffffff?text=' + ${#strings.replace(book.title, ' ', '+')}}" 
+                     class="w-full h-64 object-cover bg-slate-100" alt="Capa">
+                
+                <div class="space-y-2 p-4">
+                    <div class="flex flex-wrap gap-1">
+                        <!-- Iterando pelas categorias -->
+                        <span th:each="cat : ${book.categories}" class="rounded-full bg-slate-100 px-2 py-1 text-[11px]" th:text="${cat.name}"></span>
+                    </div>
+                    
+                    <h3 class="font-bold text-slate-800 leading-tight" th:text="${book.title}">Título</h3>
+                    <p class="text-sm text-slate-500" th:text="${book.author.name}">Autor</p>
+                    
+                    <div class="flex items-center justify-between pt-4 mt-auto border-t">
+                        <strong class="text-lg text-emerald-700" th:text="${'R$ ' + #numbers.formatDecimal(book.sellingPrice, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</strong>
+                        
+                        <!-- Botão Comprar (Envia direto para a rota de adicionar) -->
+                        <form th:if="${book.availableStock > 0}" action="/cart/add" method="POST" class="m-0">
+                            <input type="hidden" name="bookId" th:value="${book.id}">
+                            <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">
+                                Comprar
+                            </button>
+                        </form>
+                        
+                        <span th:if="${book.availableStock <= 0}" class="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400">
+                            Esgotado
+                        </span>
+                    </div>
+                </div>
+            </article>
+
+            <div th:if="${#lists.isEmpty(books)}" class="col-span-full rounded-2xl border bg-white p-8 text-center text-slate-500">
+                Nenhum livro ativo no catálogo no momento.
+            </div>
+
+        </div>
     </main>
 </body>
 </html>
