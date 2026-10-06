@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalhes do Livro - Livraria LES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div th:replace="~{fragments/simulation-header :: header}"></div>
+
+    <main class="mx-auto max-w-7xl px-4 py-8">
+        <!-- Breadcrumb / Voltar -->
+        <div class="mb-6">
+            <a href="/customer-home" class="text-sm font-semibold text-slate-500 hover:text-slate-800">← Voltar ao Catálogo</a>
+        </div>
+
+        <div class="grid gap-8 lg:grid-cols-[320px_1fr]">
+            <!-- Coluna da Esquerda: Capa -->
+            <div>
+                <img th:src="@{'https://via.placeholder.com/400x500/0f172a/ffffff?text=' + ${#strings.replace(book.title, ' ', '+')}}" 
+                     class="w-full rounded-2xl border shadow-sm object-cover h-96 bg-slate-100" alt="Capa">
+            </div>
+
+            <!-- Coluna da Direita: Informações -->
+            <div class="space-y-6">
+                
+                <!-- Categorias -->
+                <div class="flex flex-wrap gap-2">
+                    <span th:each="cat : ${book.categories}" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600" th:text="${cat.name}"></span>
+                </div>
+
+                <!-- Título e Autor -->
+                <div>
+                    <h1 class="text-4xl font-black text-slate-800 leading-tight" th:text="${book.title}">Título</h1>
+                    <p class="text-lg text-slate-500 mt-1" th:text="${book.author.name}">Autor</p>
+                </div>
+
+                <!-- Ficha Técnica -->
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="rounded-xl border bg-white p-3">
+                        <div class="text-xs text-slate-400">Editora</div>
+                        <b class="text-slate-800" th:text="${book.publisher.name}">Editora</b>
+                    </div>
+                    <div class="rounded-xl border bg-white p-3">
+                        <div class="text-xs text-slate-400">Ano</div>
+                        <b class="text-slate-800" th:text="${book.year}">2026</b>
+                    </div>
+                    <div class="rounded-xl border bg-white p-3">
+                        <div class="text-xs text-slate-400">Edição</div>
+                        <b class="text-slate-800" th:text="${book.edition}">1ª</b>
+                    </div>
+                    <div class="rounded-xl border bg-white p-3">
+                        <div class="text-xs text-slate-400">ISBN</div>
+                        <b class="text-slate-800" th:text="${book.isbn}">00000000</b>
+                    </div>
+                    <div class="rounded-xl border bg-white p-3">
+                        <div class="text-xs text-slate-400">Páginas</div>
+                        <b class="text-slate-800" th:text="${book.pages}">0</b>
+                    </div>
+                    <div class="rounded-xl border bg-white p-3">
+                        <div class="text-xs text-slate-400">Código</div>
+                        <b class="text-slate-800" th:text="${book.code}">BK000</b>
+                    </div>
+                    <div class="rounded-xl border bg-white p-3">
+                        <div class="text-xs text-slate-400">Dimensões</div>
+                        <b class="text-slate-800" th:text="${#numbers.formatDecimal(book.height,1,2,'POINT')} + ' x ' + ${#numbers.formatDecimal(book.width,1,2,'POINT')} + ' x ' + ${#numbers.formatDecimal(book.depth,1,2,'POINT')} + ' cm'"></b>
+                    </div>
+                    <div class="rounded-xl border bg-white p-3">
+                        <div class="text-xs text-slate-400">Peso</div>
+                        <b class="text-slate-800" th:text="${#numbers.formatDecimal(book.weight,1,2,'POINT')} + ' kg'"></b>
+                    </div>
+                </div>
+
+                <!-- Sinopse -->
+                <div class="rounded-2xl border bg-white p-5">
+                    <div class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Sinopse</div>
+                    <p class="leading-7 text-slate-700 whitespace-pre-line" th:text="${book.synopsis}"></p>
+                </div>
+
+                <!-- Box de Compra -->
+                <div class="flex flex-col gap-4 rounded-2xl border bg-white p-6 sm:flex-row sm:items-center sm:justify-between shadow-sm">
+                    <div>
+                        <div class="text-sm font-bold text-slate-500 uppercase tracking-wider">Preço de Venda</div>
+                        <div class="text-4xl font-black text-emerald-600 my-1" th:text="${'R$ ' + #numbers.formatDecimal(book.sellingPrice, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</div>
+                        <div class="text-sm text-slate-500" th:text="${'Disponível: ' + book.availableStock + ' unidade(s)'}"></div>
+                    </div>
+
+                    <!-- Formulário do Carrinho -->
+                    <form th:if="${book.availableStock > 0}" action="/cart/add" method="POST" class="flex flex-col sm:flex-row items-end sm:items-center gap-4 m-0">
+                        <input type="hidden" name="bookId" th:value="${book.id}">
+                        
+                        <div>
+                            <label class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 block">Quantidade</label>
+                            <div class="flex">
+                                <button type="button" onclick="changeQty(-1)" class="h-12 w-12 rounded-l-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 font-bold text-lg text-slate-600 transition">−</button>
+                                <input id="qtyInput" name="quantity" type="number" min="1" th:max="${book.availableStock}" value="1" readonly class="h-12 w-16 border-y border-slate-300 text-center font-bold text-lg text-slate-800 bg-white outline-none">
+                                <button type="button" onclick="changeQty(1)" class="h-12 w-12 rounded-r-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 font-bold text-lg text-slate-600 transition">+</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="h-12 rounded-xl bg-slate-900 px-6 font-bold text-white hover:bg-slate-800 transition shadow-md whitespace-nowrap">
+                            🛒 Adicionar ao Carrinho
+                        </button>
+                    </form>
+                    
+                    <div th:if="${book.availableStock <= 0}" class="flex items-center gap-2">
+                        <span class="rounded-xl bg-slate-100 px-6 py-3 font-bold text-slate-500">❌ Produto Esgotado</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        const maxStock = /*[[${book.availableStock}]]*/ 1;
+        
+        function changeQty(delta) {
+            const input = document.getElementById('qtyInput');
+            let current = parseInt(input.value) || 1;
+            let newValue = current + delta;
+            
+            if (newValue >= 1 && newValue <= maxStock) {
+                input.value = newValue;
+            }
+        }
+        /*]]>*/
+    </script>
+</body>
+</html>

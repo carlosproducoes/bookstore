@@ -53,13 +53,12 @@
                     <div class="flex items-center justify-between pt-4 mt-auto border-t">
                         <strong class="text-lg text-emerald-700" th:text="${'R$ ' + #numbers.formatDecimal(book.sellingPrice, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</strong>
                         
-                        <!-- Botão Comprar (Envia direto para a rota de adicionar) -->
-                        <form th:if="${book.availableStock > 0}" action="/cart/add" method="POST" class="m-0">
-                            <input type="hidden" name="bookId" th:value="${book.id}">
-                            <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">
-                                Comprar
+                        <!-- Botão  (Envia direto para a rota de adicionar) -->
+                        <a th:if="${book.availableStock > 0}" th:href="@{/books/{id}(id=${book.id})}" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">Ver Detalhes</a>
+                            <!-- removed -->
+                                
                             </button>
-                        </form>
+                        
                         
                         <span th:if="${book.availableStock <= 0}" class="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400">
                             Esgotado
