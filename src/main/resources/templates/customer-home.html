@@ -42,7 +42,7 @@
         <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             
             <article th:each="book : ${books}" class="overflow-hidden rounded-2xl border bg-white shadow-sm hover:shadow-md transition">
-                <img th:src="@{'https://via.placeholder.com/400x500/0f172a/ffffff?text=' + ${#strings.replace(book.title, ' ', '+')}}" 
+                <img th:src="@{'https://placehold.co/400x500/0f172a/ffffff?text=' + ${#uris.escapeQueryParam(book.title)}}" 
                      class="w-full h-64 object-cover bg-slate-100" alt="Capa">
                 
                 <div class="space-y-2 p-4">

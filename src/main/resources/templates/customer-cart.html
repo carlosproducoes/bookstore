@@ -33,7 +33,7 @@
                 <!-- Loop dos Itens do Carrinho -->
                 <article th:each="item : ${cart.items}" class="rounded-2xl border bg-white p-4 shadow-sm">
                     <div class="flex gap-4">
-                        <img th:src="@{'https://via.placeholder.com/150x200/0f172a/ffffff?text=' + ${#strings.replace(item.book.title, ' ', '+')}}" 
+                        <img th:src="@{'https://placehold.co/150x200/0f172a/ffffff?text=' + ${#uris.escapeQueryParam(item.book.title)}}" 
                              class="h-28 w-20 rounded-lg object-cover bg-slate-100" alt="Capa">
                         
                         <div class="flex-1">
