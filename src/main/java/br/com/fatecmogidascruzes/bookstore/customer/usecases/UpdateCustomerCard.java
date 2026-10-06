@@ -60,11 +60,10 @@ public class UpdateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     private void apply(CustomerCard card, CreateCustomerCard.CardData data) {
         if (!blank(data.number())) {
             String number = digits(data.number());
-            card.setCardNumberHash(encoder.encode(number));
-            card.setLastFour(number.substring(number.length() - 4));
+            card.setCardNumber(encoder.encode(number));
         }
-        card.setHolderName(data.holderName().trim().toUpperCase());
-        if (!blank(data.securityCode())) card.setSecurityCodeHash(encoder.encode(data.securityCode()));
+        card.setPrintedName(data.holderName().trim().toUpperCase());
+        if (!blank(data.securityCode())) card.setSecurityCode(encoder.encode(data.securityCode()));
         card.setBrand(brandRepository.findByNameIgnoreCase(data.brand()).orElseThrow());
         card.setPreferred(data.preferred());
     }

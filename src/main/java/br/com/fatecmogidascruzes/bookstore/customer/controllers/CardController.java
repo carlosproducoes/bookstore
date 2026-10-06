@@ -111,7 +111,7 @@ public class CardController {
         public CardForm() { this(null, null, null, null, false); }
         private CreateCustomerCard.CardData toData() { return new CreateCustomerCard.CardData(number, holderName, brand, securityCode, preferred); }
         private static CardForm from(CustomerCard card) {
-            return new CardForm("", card.getHolderName(), card.getBrand().getName(), "", card.isPreferred());
+            return new CardForm("", card.getPrintedName(), card.getBrand().getName(), "", card.isPreferred());
         }
     }
 }

@@ -2,10 +2,18 @@ package br.com.fatecmogidascruzes.bookstore.checkout.controllers;
 
 import br.com.fatecmogidascruzes.bookstore.checkout.dto.CheckoutSession;
 import br.com.fatecmogidascruzes.bookstore.checkout.entities.Cart;
+import br.com.fatecmogidascruzes.bookstore.checkout.entities.ExchangeCoupon;
+import br.com.fatecmogidascruzes.bookstore.checkout.entities.PromotionalCoupon;
+import br.com.fatecmogidascruzes.bookstore.checkout.repositories.ExchangeCouponRepository;
+import br.com.fatecmogidascruzes.bookstore.checkout.repositories.PromotionalCouponRepository;
 import br.com.fatecmogidascruzes.bookstore.checkout.usecases.GetCart;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.CardBrand;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.Customer;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerAddress;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerCard;
+import br.com.fatecmogidascruzes.bookstore.customer.repositories.CardBrandRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerAddressRepository;
+import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerCardRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -15,6 +23,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.math.BigDecimal;
+import java.util.List;
+import java.util.Optional;
 
 @Controller
 public class CheckoutController {
@@ -22,11 +32,27 @@ public class CheckoutController {
     private final GetCart getCart;
     private final CustomerRepository customerRepository;
     private final CustomerAddressRepository addressRepository;
+    private final ExchangeCouponRepository exchangeCouponRepository;
+    private final PromotionalCouponRepository promotionalCouponRepository;
+    private final CardBrandRepository cardBrandRepository;
+    private final CustomerCardRepository customerCardRepository;
 
-    public CheckoutController(GetCart getCart, CustomerRepository customerRepository, CustomerAddressRepository addressRepository) {
+    public CheckoutController(
+        GetCart getCart,
+        CustomerRepository customerRepository,
+        CustomerAddressRepository addressRepository,
+        ExchangeCouponRepository exchangeCouponRepository,
+        PromotionalCouponRepository promotionalCouponRepository,
+        CardBrandRepository cardBrandRepository,
+        CustomerCardRepository customerCardRepository
+    ) {
         this.getCart = getCart;
         this.customerRepository = customerRepository;
         this.addressRepository = addressRepository;
+        this.exchangeCouponRepository = exchangeCouponRepository;
+        this.promotionalCouponRepository = promotionalCouponRepository;
+        this.cardBrandRepository = cardBrandRepository;
+        this.customerCardRepository = customerCardRepository;
     }
 
     private CheckoutSession getCheckoutSession(HttpSession session) {
@@ -55,21 +81,47 @@ public class CheckoutController {
             checkoutSession.setSelectedAddressId(customer.getAddresses().get(0).getId());
         }
 
+        List<ExchangeCoupon> myExchangeCoupons = exchangeCouponRepository.findByCustomerIdAndIsUsedFalse(customerId);
+        List<PromotionalCoupon> allPromotionalCoupons = promotionalCouponRepository.findAll();
+        List<CardBrand> brands = cardBrandRepository.findAll();
+
         model.addAttribute("customer", customer);
         model.addAttribute("cart", cart);
         model.addAttribute("checkoutSession", checkoutSession);
+        model.addAttribute("myExchangeCoupons", myExchangeCoupons);
+        model.addAttribute("allPromotionalCoupons", allPromotionalCoupons);
+        model.addAttribute("cardBrands", brands);
 
+        BigDecimal subtotal = cart.getSubtotal();
         BigDecimal freight = checkoutSession.getSelectedAddressId() != null ? new BigDecimal("15.00") : BigDecimal.ZERO;
+        BigDecimal total = subtotal.add(freight);
+
+        BigDecimal discounts = BigDecimal.ZERO;
+        if (checkoutSession.getPromotionalCouponId() != null) {
+            PromotionalCoupon pc = promotionalCouponRepository.findById(checkoutSession.getPromotionalCouponId()).orElse(null);
+            if (pc != null) discounts = discounts.add(pc.getDiscountValue());
+        }
+        for (Long ecId : checkoutSession.getExchangeCouponIds()) {
+            ExchangeCoupon ec = exchangeCouponRepository.findById(ecId).orElse(null);
+            if (ec != null) discounts = discounts.add(ec.getValue());
+        }
+
+        BigDecimal remainder = total.subtract(discounts);
+        if (remainder.compareTo(BigDecimal.ZERO) < 0) {
+            remainder = BigDecimal.ZERO;
+        }
+
         model.addAttribute("freight", freight);
-        model.addAttribute("total", cart.getSubtotal().add(freight));
+        model.addAttribute("total", total);
+        model.addAttribute("discounts", discounts);
+        model.addAttribute("remainder", remainder);
 
         return "customer-checkout";
     }
 
     @PostMapping("/checkout/address/select")
     public String selectAddress(@RequestParam("addressId") Long addressId, HttpSession session) {
-        CheckoutSession checkoutSession = getCheckoutSession(session);
-        checkoutSession.setSelectedAddressId(addressId);
+        getCheckoutSession(session).setSelectedAddressId(addressId);
         return "redirect:/checkout";
     }
 
@@ -106,7 +158,6 @@ public class CheckoutController {
         if (saveToProfile) {
             customer.addAddress(address);
             customerRepository.save(customer);
-
             Long newAddressId = customer.getAddresses().get(customer.getAddresses().size() - 1).getId();
             getCheckoutSession(session).setSelectedAddressId(newAddressId);
         } else {
@@ -114,6 +165,76 @@ public class CheckoutController {
             getCheckoutSession(session).setSelectedAddressId(address.getId());
         }
 
+        return "redirect:/checkout";
+    }
+
+    @PostMapping("/checkout/coupons/apply")
+    public String applyCoupons(
+            @RequestParam(value = "promotionalCouponId", required = false) Long promotionalCouponId,
+            @RequestParam(value = "exchangeCouponIds", required = false) List<Long> exchangeCouponIds,
+            HttpSession session) {
+        CheckoutSession cs = getCheckoutSession(session);
+        cs.setPromotionalCouponId(promotionalCouponId);
+        if (exchangeCouponIds != null) {
+            cs.setExchangeCouponIds(exchangeCouponIds);
+        } else {
+            cs.getExchangeCouponIds().clear();
+        }
+        return "redirect:/checkout";
+    }
+
+    @PostMapping("/checkout/cards/add")
+    public String addCard(
+            @RequestParam("brandId") Long brandId,
+            @RequestParam("cardNumber") String cardNumber,
+            @RequestParam("printedName") String printedName,
+            @RequestParam("securityCode") String securityCode,
+            @RequestParam("paymentValue") BigDecimal paymentValue,
+            @RequestParam(value = "saveToProfile", required = false) boolean saveToProfile,
+            HttpSession session) {
+            
+        Long customerId = (Long) session.getAttribute("LOGGED_CUSTOMER_ID");
+        Customer customer = customerRepository.findById(customerId).orElseThrow();
+        CardBrand brand = cardBrandRepository.findById(brandId).orElseThrow();
+
+        if (saveToProfile) {
+            CustomerCard card = new CustomerCard();
+            card.setCustomer(customer);
+            card.setBrand(brand);
+            card.setCardNumber(cardNumber);
+            card.setPrintedName(printedName);
+            card.setSecurityCode(securityCode);
+            card.setPreferred(customer.getCards().isEmpty());
+            
+            customer.addCard(card);
+            customerRepository.save(customer);
+            
+            Long newCardId = customer.getCards().get(customer.getCards().size() - 1).getId();
+            getCheckoutSession(session).getCardPayments().put(newCardId, paymentValue);
+        } else {
+            CheckoutSession cs = getCheckoutSession(session);
+            cs.setNewCardBrandId(brandId);
+            cs.setNewCardNumber(cardNumber);
+            cs.setNewCardPrintedName(printedName);
+            cs.setNewCardSecurityCode(securityCode);
+            cs.setNewCardPaymentValue(paymentValue);
+        }
+
+        return "redirect:/checkout";
+    }
+
+    @PostMapping("/checkout/cards/update-payment")
+    public String updateCardPayment(
+            @RequestParam("cardId") Long cardId,
+            @RequestParam("paymentValue") BigDecimal paymentValue,
+            HttpSession session) {
+        
+        CheckoutSession cs = getCheckoutSession(session);
+        if (paymentValue.compareTo(BigDecimal.ZERO) <= 0) {
+            cs.getCardPayments().remove(cardId);
+        } else {
+            cs.getCardPayments().put(cardId, paymentValue);
+        }
         return "redirect:/checkout";
     }
 }
