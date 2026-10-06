@@ -1,7 +1,7 @@
 include .env
 export $(shell sed 's/=.*//' .env)
 
-MYSQL_CMD = docker exec -i bookstore-mysql mysql -u $(DB_USER) -p$(DB_PASS)
+MYSQL_CMD = docker exec -i bookstore-mysql mysql --default-character-set=utf8mb4 -u $(DB_USER) -p$(DB_PASS)
 
 .PHONY: up setup db\:create db\:clear db\:reset db\:populate
 
