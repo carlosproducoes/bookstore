@@ -40,4 +40,11 @@ public class Cart {
         item.setCart(this);
         this.items.add(item);
     }
+
+    public java.math.BigDecimal getSubtotal() {
+        return items.stream()
+                .map(item -> item.getBook().getSellingPrice().multiply(java.math.BigDecimal.valueOf(item.getQuantity())))
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+    }
+
 }

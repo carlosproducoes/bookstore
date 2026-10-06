@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Carrinho - Livraria LES</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="bg-slate-50 text-slate-800">
+    <div th:replace="~{fragments/simulation-header :: header}"></div>
+
+    <main class="mx-auto max-w-7xl px-4 py-8">
+        
+        <!-- Alertas de Erro (Ex: Tentou adicionar mais do que o estoque) -->
+        <div th:if="${error}" class="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 shadow-sm">
+            <span class="font-bold">Atenção:</span> <span th:text="${error}"></span>
+        </div>
+
+        <div class="mb-6 flex items-center justify-between">
+            <div>
+                <a href="/customer-home" class="text-sm font-semibold text-slate-500 hover:text-slate-800 mb-2 inline-block">← Voltar ao Catálogo</a>
+                <h1 class="text-3xl font-black">Seu carrinho</h1>
+                <p class="text-slate-600">Revise seus itens antes do pagamento.</p>
+            </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-[1fr_340px]">
+            
+            <!-- LISTA DE ITENS -->
+            <section class="space-y-4">
+                
+                <!-- Loop dos Itens do Carrinho -->
+                <article th:each="item : ${cart.items}" class="rounded-2xl border bg-white p-4 shadow-sm">
+                    <div class="flex gap-4">
+                        <img th:src="@{'https://via.placeholder.com/150x200/0f172a/ffffff?text=' + ${#strings.replace(item.book.title, ' ', '+')}}" 
+                             class="h-28 w-20 rounded-lg object-cover bg-slate-100" alt="Capa">
+                        
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <b class="text-lg text-slate-800 leading-tight" th:text="${item.book.title}">Título</b>
+                                    <div class="text-sm text-slate-500" th:text="${item.book.author.name}">Autor</div>
+                                </div>
+                                
+                                <!-- Botão Remover -->
+                                <form action="/cart/remove" method="POST" class="m-0">
+                                    <input type="hidden" name="bookId" th:value="${item.book.id}">
+                                    <button type="submit" class="text-sm font-semibold text-rose-600 hover:text-rose-800 transition">Remover</button>
+                                </form>
+                            </div>
+
+                            <div class="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm">
+                                <span class="text-slate-500">Unitário: <b class="text-slate-800" th:text="${'R$ ' + #numbers.formatDecimal(item.book.sellingPrice, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</b></span>
+                                
+                                <!-- Controle de Quantidade -->
+                                <form action="/cart/update" method="POST" class="flex items-center m-0">
+                                    <input type="hidden" name="bookId" th:value="${item.book.id}">
+                                    
+                                    <div class="flex shadow-sm rounded-lg overflow-hidden">
+                                        <!-- Botão Menos -->
+                                        <button type="button" 
+                                                onclick="this.form.quantity.value = Math.max(1, parseInt(this.form.quantity.value) - 1); this.form.submit();"
+                                                class="h-9 w-9 border border-slate-300 bg-slate-50 hover:bg-slate-100 font-bold text-slate-600 transition">−</button>
+                                        
+                                        <!-- Input Quantidade -->
+                                        <input name="quantity" type="number" min="1" th:max="${item.book.availableStock}" 
+                                               th:value="${item.quantity}" th:attr="value=${item.quantity}" readonly
+                                               class="h-9 w-12 border-y border-slate-300 text-center font-bold text-slate-800 bg-white outline-none">
+                                        
+                                        <!-- Botão Mais -->
+                                        <button type="button" 
+                                                onclick="this.form.quantity.value = Math.min(parseInt(this.form.quantity.max), parseInt(this.form.quantity.value) + 1); this.form.submit();"
+                                                class="h-9 w-9 border border-slate-300 bg-slate-50 hover:bg-slate-100 font-bold text-slate-600 transition">+</button>
+                                    </div>
+                                </form>
+                                
+                                <span class="text-slate-500">Subtotal: <b class="text-emerald-700 text-base" th:text="${'R$ ' + #numbers.formatDecimal(item.book.sellingPrice * item.quantity, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</b></span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Mensagem de Carrinho Vazio -->
+                <div th:if="${#lists.isEmpty(cart.items)}" class="rounded-2xl border bg-white p-12 text-center shadow-sm">
+                    <div class="text-4xl mb-3">🛒</div>
+                    <h3 class="text-lg font-bold text-slate-800">Seu carrinho está vazio</h3>
+                    <p class="text-slate-500 mb-6">Que tal dar uma olhada no nosso catálogo e escolher sua próxima leitura?</p>
+                    <a href="/customer-home" class="inline-block rounded-xl bg-slate-900 px-6 py-3 font-bold text-white hover:bg-slate-800 transition">Explorar Catálogo</a>
+                </div>
+
+            </section>
+
+            <!-- RESUMO DA COMPRA -->
+            <aside class="h-fit rounded-2xl border bg-white p-6 shadow-sm sticky top-24">
+                <h2 class="font-bold text-lg border-b pb-3 mb-4">Resumo da Compra</h2>
+                
+                <div class="space-y-3 text-sm">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Produtos</span>
+                        <b class="text-slate-800" th:text="${'R$ ' + #numbers.formatDecimal(cart.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</b>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>Frete</span>
+                        <b class="text-slate-800" th:text="${'R$ ' + #numbers.formatDecimal(freight, 1, 'POINT', 2, 'COMMA')}">R$ 15,00</b>
+                    </div>
+                    
+                    <div class="mt-4 pt-4 flex justify-between border-t text-base">
+                        <span class="font-bold text-slate-800">Total</span>
+                        <b class="text-xl text-emerald-700" th:text="${'R$ ' + #numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</b>
+                    </div>
+                </div>
+                
+                <a th:if="${not #lists.isEmpty(cart.items)}" href="/checkout" class="mt-6 block w-full rounded-xl bg-slate-900 px-4 py-3 text-center font-bold text-white hover:bg-slate-800 transition shadow-md">
+                    Continuar para pagamento
+                </a>
+                
+                <button th:if="${#lists.isEmpty(cart.items)}" disabled class="mt-6 block w-full rounded-xl bg-slate-200 px-4 py-3 text-center font-bold text-slate-400 cursor-not-allowed">
+                    Continuar para pagamento
+                </button>
+            </aside>
+
+        </div>
+    </main>
+
+</body>
+</html>
