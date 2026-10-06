@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerAddress;
+import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerAddressRepository;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -28,11 +30,18 @@ public class CheckoutApiController {
     private final GetCart getCart;
     private final ExchangeCouponRepository exchangeCouponRepository;
     private final PromotionalCouponRepository promotionalCouponRepository;
+    private final CustomerAddressRepository customerAddressRepository;
 
-    public CheckoutApiController(GetCart getCart, ExchangeCouponRepository exchangeCouponRepository, PromotionalCouponRepository promotionalCouponRepository) {
+    public CheckoutApiController(
+        GetCart getCart,
+        ExchangeCouponRepository exchangeCouponRepository,
+        PromotionalCouponRepository promotionalCouponRepository,
+        CustomerAddressRepository customerAddressRepository
+    ) {
         this.getCart = getCart;
         this.exchangeCouponRepository = exchangeCouponRepository;
         this.promotionalCouponRepository = promotionalCouponRepository;
+        this.customerAddressRepository = customerAddressRepository;
     }
 
     private CheckoutSession getCheckoutSession(HttpSession session) {
@@ -44,7 +53,18 @@ public class CheckoutApiController {
         
         Cart cart = getCart.execute(customerId);
         BigDecimal subtotal = cart.getSubtotal();
-        BigDecimal freight = cs.getSelectedAddressId() != null ? new BigDecimal("15.00") : BigDecimal.ZERO;
+        BigDecimal freight = BigDecimal.ZERO;
+        if (cs.getSelectedAddressId() != null) {
+            CustomerAddress address = customerAddressRepository.findById(cs.getSelectedAddressId()).orElse(null);
+            if (address != null && "SP".equalsIgnoreCase(address.getState())) {
+                freight = new BigDecimal("10.00");
+            } else if (address != null) {
+                freight = new BigDecimal("20.00");
+            } else {
+                freight = new BigDecimal("15.00");
+            }
+        }
+
         BigDecimal total = subtotal.add(freight);
 
         BigDecimal discounts = BigDecimal.ZERO;

@@ -65,7 +65,7 @@ public class CreateOrder {
         CustomerAddress address = addressRepository.findById(cs.getSelectedAddressId()).orElseThrow();
 
         BigDecimal subtotal = cart.getSubtotal();
-        BigDecimal freight = new BigDecimal("15.00");
+        BigDecimal freight = "SP".equalsIgnoreCase(address.getState()) ? new BigDecimal("10.00") : new BigDecimal("20.00");
         BigDecimal totalCompra = subtotal.add(freight);
 
         BigDecimal totalDescontos = BigDecimal.ZERO;

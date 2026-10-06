@@ -94,7 +94,17 @@ public class CheckoutController {
         model.addAttribute("cardBrands", brands);
 
         BigDecimal subtotal = cart.getSubtotal();
-        BigDecimal freight = checkoutSession.getSelectedAddressId() != null ? new BigDecimal("15.00") : BigDecimal.ZERO;
+        BigDecimal freight = BigDecimal.ZERO;
+        if (checkoutSession.getSelectedAddressId() != null) {
+            CustomerAddress address = addressRepository.findById(checkoutSession.getSelectedAddressId()).orElse(null);
+            if (address != null && "SP".equalsIgnoreCase(address.getState())) {
+                freight = new BigDecimal("10.00");
+            } else if (address != null) {
+                freight = new BigDecimal("20.00");
+            } else {
+                freight = new BigDecimal("15.00");
+            }
+        }
         BigDecimal total = subtotal.add(freight);
 
         BigDecimal discounts = BigDecimal.ZERO;
