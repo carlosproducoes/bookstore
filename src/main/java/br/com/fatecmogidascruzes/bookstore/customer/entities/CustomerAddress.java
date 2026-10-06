@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.customer.entities;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -15,17 +16,29 @@ public class CustomerAddress {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "alias")
     private String label;
+
     private String type;
+
+    @Column(name = "residence_type")
     private String residenceType;
+
+    @Column(name = "street_type")
     private String streetType;
+
     private String street;
     private String number;
     private String neighborhood;
+
+    @Column(name = "zip_code")
     private String cep;
+
     private String city;
     private String state;
     private String country;
+
+    @Column(name = "observations")
     private String notes;
 
     @ManyToOne(optional = false)
