@@ -14,7 +14,12 @@ public class FindActiveBooks {
         this.bookRepository = bookRepository;
     }
 
-    public List<Book> execute() {
-        return bookRepository.findByIsActiveTrue();
+    public List<Book> execute(String title, String isbn, String author, String category) {
+        if (title != null && title.trim().isEmpty()) title = null;
+        if (isbn != null && isbn.trim().isEmpty()) isbn = null;
+        if (author != null && author.trim().isEmpty()) author = null;
+        if (category != null && category.trim().isEmpty()) category = null;
+
+        return bookRepository.findByFilters(title, isbn, author, category);
     }
 }

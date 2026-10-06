@@ -19,19 +19,23 @@
             <a href="/cart" class="rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800 transition">Ver carrinho</a>
         </div>
 
-        <!-- Filtros Visuais (Mantidos iguais ao mockup para a estética da apresentação) -->
+        <!-- Filtros Funcionais -->
         <section class="mb-6 rounded-2xl border bg-white p-4 shadow-sm">
-            <div class="grid gap-3 md:grid-cols-4">
-                <input class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="Título">
-                <input class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="ISBN">
-                <input class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="Autor">
-                <select class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400">
+            <form method="GET" action="/customer-home" class="grid gap-3 md:grid-cols-5 items-center">
+                <input name="title" th:value="${filterTitle}" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="Título">
+                <input name="isbn" th:value="${filterIsbn}" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="ISBN">
+                <input name="author" th:value="${filterAuthor}" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="Autor">
+                <select name="category" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400">
                     <option value="">Categoria</option>
-                    <option>Ficção científica</option>
-                    <option>Aventura</option>
-                    <option>Fantasia</option>
+                    <option value="Ficção científica" th:selected="${filterCategory == 'Ficção científica'}">Ficção científica</option>
+                    <option value="Aventura" th:selected="${filterCategory == 'Aventura'}">Aventura</option>
+                    <option value="Fantasia" th:selected="${filterCategory == 'Fantasia'}">Fantasia</option>
                 </select>
-            </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="flex-1 rounded-xl bg-slate-800 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700 transition">Buscar</button>
+                    <a href="/customer-home" class="rounded-xl border px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 transition">Limpar</a>
+                </div>
+            </form>
         </section>
 
         <!-- Grid de Livros Dinâmico -->
