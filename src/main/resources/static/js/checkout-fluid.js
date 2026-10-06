@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const totals = data.totals;
         document.getElementById('summary-freight').innerText = totals.freightFormatted;
         document.getElementById('summary-discounts').innerText = totals.discountsFormatted;
-        document.getElementById('summary-remainder').innerText = totals.remainderFormatted;
+        document.getElementById('summary-remainder').innerText = totals.remainderFormatted;        document.getElementById('summary-cards').innerText = totals.cardsTotalFormatted;        document.getElementById('summary-balanceDue').innerText = totals.balanceDueFormatted;
 
         if (!data.success && data.errors) {
             data.errors.forEach(err => {

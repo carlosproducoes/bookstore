@@ -23,7 +23,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.math.BigDecimal;
-import java.util.List;
+import java.util.Map;
+import java.util.List;import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -113,6 +114,14 @@ public class CheckoutController {
 
         model.addAttribute("freight", freight);
         model.addAttribute("total", total);
+        BigDecimal totalCards = BigDecimal.ZERO;
+        for (Map.Entry<Long, BigDecimal> entry : checkoutSession.getCardPayments().entrySet()) {
+            if (entry.getValue() != null) totalCards = totalCards.add(entry.getValue());
+        }
+        BigDecimal balanceDue = remainder.subtract(totalCards);
+        if (balanceDue.compareTo(BigDecimal.ZERO) < 0) balanceDue = BigDecimal.ZERO;
+        model.addAttribute("cardsTotal", totalCards);
+        model.addAttribute("balanceDue", balanceDue);
         model.addAttribute("discounts", discounts);
         model.addAttribute("remainder", remainder);
 

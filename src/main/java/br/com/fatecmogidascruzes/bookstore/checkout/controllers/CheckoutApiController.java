@@ -95,6 +95,10 @@ public class CheckoutApiController {
         response.getTotals().setTotalFormatted(df.format(total));
         response.getTotals().setRemainderFormatted(df.format(remainder));
         response.getTotals().setRemainderRaw(remainder);
+        BigDecimal balanceDue = remainder.subtract(totalCards);
+        if (balanceDue.compareTo(BigDecimal.ZERO) < 0) balanceDue = BigDecimal.ZERO;
+        response.getTotals().setCardsTotalFormatted("- " + df.format(totalCards));
+        response.getTotals().setBalanceDueFormatted(df.format(balanceDue));
 
         return response;
     }
