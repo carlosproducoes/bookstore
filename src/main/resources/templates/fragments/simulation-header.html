@@ -1,6 +1,22 @@
-<div th:fragment="header" class="w-full bg-slate-900 text-white p-3 flex justify-between items-center shadow-md mb-6">
-    <div class="font-bold text-lg">
-        Livraria LES
+<div th:fragment="header" class="w-full bg-slate-900 text-white p-3 flex flex-wrap justify-between items-center gap-4 shadow-md mb-6">
+    <div class="flex items-center space-x-6">
+        <a href="/customer-home" class="font-bold text-lg hover:text-slate-200 transition">
+            Livraria LES
+        </a>
+        <nav class="flex items-center space-x-4 text-sm font-medium text-slate-300">
+            <a href="/customer-home" class="hover:text-white transition">Catálogo</a>
+            <a href="/cart" class="hover:text-white transition">Carrinho</a>
+            <a href="/orders" id="nav-my-orders" class="hover:text-white transition flex items-center gap-1.5">
+                <span>Meus Pedidos &amp; Cupons</span>
+                <span th:if="${authorizedExchangeNotifications != null and not #lists.isEmpty(authorizedExchangeNotifications)}"
+                      id="header-exchange-notification-badge"
+                      class="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-900"
+                      th:text="${'🔔 ' + #lists.size(authorizedExchangeNotifications)}">🔔 1</span>
+            </a>
+            <a href="/admin/orders" id="nav-admin-orders" class="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1 text-xs font-bold text-indigo-300 hover:bg-slate-700 transition">
+                Painel Admin (Pedidos/Trocas)
+            </a>
+        </nav>
     </div>
     
     <div class="flex items-center space-x-3">

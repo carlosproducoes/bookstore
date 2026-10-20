@@ -1,6 +1,7 @@
 package br.com.fatecmogidascruzes.bookstore.core.simulation;
 
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerRepository;
+import br.com.fatecmogidascruzes.bookstore.order.repositories.ExchangeRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -11,6 +12,9 @@ public class SimulationAdvice {
 
     @Autowired
     private CustomerRepository customerRepository;
+
+    @Autowired
+    private ExchangeRepository exchangeRepository;
 
     @ModelAttribute("simulationCustomers")
     public Object getSimulationCustomers() {
@@ -25,5 +29,11 @@ public class SimulationAdvice {
             session.setAttribute("LOGGED_CUSTOMER_ID", loggedId);
         }
         return loggedId;
+    }
+
+    @ModelAttribute("authorizedExchangeNotifications")
+    public Object getAuthorizedExchangeNotifications(HttpSession session) {
+        Long loggedId = getLoggedCustomerId(session);
+        return exchangeRepository.findByOrderCustomerIdAndStatusOrderByIdDesc(loggedId, "TROCA AUTORIZADA");
     }
 }

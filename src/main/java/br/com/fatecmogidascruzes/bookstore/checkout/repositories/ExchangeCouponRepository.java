@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface ExchangeCouponRepository extends JpaRepository<ExchangeCoupon, Long> {
     Optional<ExchangeCoupon> findByCode(String code);
     List<ExchangeCoupon> findByCustomerIdAndIsUsedFalse(Long customerId);
+    List<ExchangeCoupon> findByCustomerIdOrderByIdDesc(Long customerId);
 }

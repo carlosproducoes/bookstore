@@ -43,6 +43,9 @@ public class Order {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
     private List<OrderPayment> payments = new ArrayList<>();
 
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    private List<Exchange> exchanges = new ArrayList<>();
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public Customer getCustomer() { return customer; }
@@ -59,6 +62,7 @@ public class Order {
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public List<OrderItem> getItems() { return items; }
     public List<OrderPayment> getPayments() { return payments; }
+    public List<Exchange> getExchanges() { return exchanges; }
     
     public void addItem(OrderItem item) {
         items.add(item);
