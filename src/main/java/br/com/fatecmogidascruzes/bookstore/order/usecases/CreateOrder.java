@@ -2,6 +2,7 @@ package br.com.fatecmogidascruzes.bookstore.order.usecases;
 
 import br.com.fatecmogidascruzes.bookstore.catalog.entities.InventoryEntry;
 import br.com.fatecmogidascruzes.bookstore.catalog.repositories.InventoryEntryRepository;
+import br.com.fatecmogidascruzes.bookstore.core.audit.AuditService;
 import br.com.fatecmogidascruzes.bookstore.checkout.dto.CheckoutSession;
 import br.com.fatecmogidascruzes.bookstore.checkout.entities.Cart;
 import br.com.fatecmogidascruzes.bookstore.checkout.entities.CartItem;
@@ -42,11 +43,12 @@ public class CreateOrder {
     private final CartItemRepository cartItemRepository;
     private final OrderRepository orderRepository;
     private final InventoryEntryRepository inventoryEntryRepository;
+    private final AuditService auditService;
 
     public CreateOrder(CustomerRepository cr, CustomerAddressRepository ar, CustomerCardRepository ccr, 
                        PromotionalCouponRepository pr, ExchangeCouponRepository er, 
                        CartRepository cartR, CartItemRepository cartIR, OrderRepository or,
-                       InventoryEntryRepository ier) {
+                       InventoryEntryRepository ier, AuditService auditService) {
         this.customerRepository = cr;
         this.addressRepository = ar;
         this.cardRepository = ccr;
@@ -56,6 +58,7 @@ public class CreateOrder {
         this.cartItemRepository = cartIR;
         this.orderRepository = or;
         this.inventoryEntryRepository = ier;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -261,6 +264,7 @@ public class CreateOrder {
             }
         }
 
+        auditService.log("orders", order.getId(), "INSERT", null, "status=" + order.getStatus() + ",total=" + order.getTotalAmount());
         return order.getId();
     }
 }

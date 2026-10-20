@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.order.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.audit.AuditService;
 import br.com.fatecmogidascruzes.bookstore.order.entities.Exchange;
 import br.com.fatecmogidascruzes.bookstore.order.entities.ExchangeItem;
 import br.com.fatecmogidascruzes.bookstore.order.entities.Order;
@@ -16,10 +17,12 @@ public class RequestExchange {
 
     private final OrderRepository orderRepository;
     private final ExchangeRepository exchangeRepository;
+    private final AuditService auditService;
 
-    public RequestExchange(OrderRepository orderRepository, ExchangeRepository exchangeRepository) {
+    public RequestExchange(OrderRepository orderRepository, ExchangeRepository exchangeRepository, AuditService auditService) {
         this.orderRepository = orderRepository;
         this.exchangeRepository = exchangeRepository;
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -79,6 +82,7 @@ public class RequestExchange {
         order.setStatus("EM TROCA");
         exchange = exchangeRepository.save(exchange);
         orderRepository.save(order);
+        auditService.log("exchanges", exchange.getId(), "INSERT", "orderStatus=ENTREGUE", "status=EM TROCA,orderId=" + order.getId());
 
         return exchange.getId();
     }
