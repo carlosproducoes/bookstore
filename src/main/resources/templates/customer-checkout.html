@@ -153,14 +153,18 @@
                                     <input type="checkbox" checked disabled class="w-4 h-4 rounded text-slate-900">
                                 </div>
                                 <div>
-                                    <b class="text-slate-800" th:text="${'Cartão Temporário' + ' •••• ' + #strings.substring(checkoutSession.newCardNumber, 12, 16)}">Temp</b>
+                                    <b class="text-slate-800" th:text="${'Cartão Temporário •••• ' + (#strings.length(checkoutSession.newCardNumber) >= 4 ? #strings.substring(checkoutSession.newCardNumber, #strings.length(checkoutSession.newCardNumber) - 4) : checkoutSession.newCardNumber)}">Temp</b>
                                     <div class="text-xs text-slate-500 mt-1" th:text="${checkoutSession.newCardPrintedName}"></div>
                                 </div>
                             </div>
                             <div>
                                 <div class="relative flex items-center">
                                     <span class="absolute left-3 text-slate-500 text-sm font-bold">R$</span>
-                                    <input type="number" disabled class="w-full rounded-lg border pl-9 pr-3 py-2 text-sm text-slate-500 bg-slate-100 outline-none" th:value="${checkoutSession.newCardPaymentValue}">
+                                    <input type="number" step="0.01" min="0" placeholder="0.00"
+                                           id="paymentValue_0"
+                                           th:value="${checkoutSession.newCardPaymentValue}"
+                                           onchange="updateCardPaymentAjax(0, this.value)"
+                                           class="w-full rounded-lg border pl-9 pr-3 py-2 text-sm outline-none focus:border-slate-500 bg-white transition-colors">
                                 </div>
                             </div>
                         </div>
@@ -175,7 +179,7 @@
                         
                         <div class="sm:col-span-2 pt-2 border-t mt-2">
                             <label class="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">Valor a pagar com este cartão</label>
-                            <input name="paymentValue" type="number" step="0.01" min="10" required th:max="${remainder}" th:value="${remainder}" class="rounded-xl border px-4 py-3 text-sm outline-none bg-white w-full font-bold text-emerald-700 bg-emerald-50">
+                            <input name="paymentValue" type="number" step="0.01" min="0.01" required th:max="${remainder}" th:value="${remainder}" class="rounded-xl border px-4 py-3 text-sm outline-none bg-white w-full font-bold text-emerald-700 bg-emerald-50">
                         </div>
 
                         <label class="sm:col-span-2 flex items-center gap-2 text-sm text-slate-700 cursor-pointer mt-2">
@@ -225,7 +229,14 @@
                 </div>
                 
                 <!-- Ação Final -->
-                <form action="/order/create" method="POST" class="m-0 mt-6">
+                <form action="/order/create" method="POST" class="m-0 mt-6 space-y-3">
+                    <div>
+                        <label for="simulateGatewayResult" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Simulação da Operadora (RN0037 / RN0038)</label>
+                        <select name="simulateGatewayResult" id="simulateGatewayResult" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 outline-none">
+                            <option value="APPROVED" selected>✅ Operadora APROVA o pagamento</option>
+                            <option value="REJECTED">❌ Operadora REPROVA o pagamento</option>
+                        </select>
+                    </div>
                     <button type="submit" class="w-full rounded-xl bg-slate-900 px-4 py-4 text-center font-bold text-white hover:bg-slate-800 transition shadow-md text-lg">
                         Finalizar Compra
                     </button>

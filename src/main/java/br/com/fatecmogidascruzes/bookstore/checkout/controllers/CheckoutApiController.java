@@ -8,17 +8,19 @@ import br.com.fatecmogidascruzes.bookstore.checkout.entities.PromotionalCoupon;
 import br.com.fatecmogidascruzes.bookstore.checkout.repositories.ExchangeCouponRepository;
 import br.com.fatecmogidascruzes.bookstore.checkout.repositories.PromotionalCouponRepository;
 import br.com.fatecmogidascruzes.bookstore.checkout.usecases.GetCart;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerAddress;
+import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerAddressRepository;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerAddress;
-import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerAddressRepository;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -70,7 +72,7 @@ public class CheckoutApiController {
         BigDecimal discounts = BigDecimal.ZERO;
         if (cs.getPromotionalCouponId() != null) {
             PromotionalCoupon pc = promotionalCouponRepository.findById(cs.getPromotionalCouponId()).orElse(null);
-            if (pc != null) {
+            if (pc != null && (pc.getValidUntil() == null || !pc.getValidUntil().isBefore(LocalDate.now()))) {
                 discounts = discounts.add(pc.getDiscountValue());
             } else {
                 response.addError("FIELD", "promotionalCouponId", "Cupom promocional inválido ou expirado.");
@@ -78,30 +80,51 @@ public class CheckoutApiController {
             }
         }
         
+        List<Long> validExchangeIds = new ArrayList<>();
         for (Long ecId : cs.getExchangeCouponIds()) {
             ExchangeCoupon ec = exchangeCouponRepository.findById(ecId).orElse(null);
-            if (ec != null) {
-                discounts = discounts.add(ec.getValue());
+            if (ec != null && !Boolean.TRUE.equals(ec.getIsUsed())) {
+                if (discounts.compareTo(total) >= 0) {
+                    response.addError("GLOBAL", null, "Não é permitido o uso desnecessário de cupons além do valor da compra (RN0036).");
+                } else {
+                    discounts = discounts.add(ec.getValue());
+                    validExchangeIds.add(ecId);
+                }
             } else {
-                response.addError("FIELD", "exchangeCoupon_" + ecId, "Cupom de troca inválido.");
+                response.addError("FIELD", "exchangeCoupon_" + ecId, "Cupom de troca inválido ou já utilizado.");
             }
         }
+        cs.setExchangeCouponIds(validExchangeIds);
 
         BigDecimal remainder = total.subtract(discounts);
         if (remainder.compareTo(BigDecimal.ZERO) < 0) {
             remainder = BigDecimal.ZERO;
         }
 
-        // Validação dos cartões (se a soma não passa do restante, se é pelo menos 10, etc)
+        // Validação dos cartões (RN0034, RN0035)
         BigDecimal totalCards = BigDecimal.ZERO;
+        int cardsUsedCount = 0;
         for (Map.Entry<Long, BigDecimal> entry : cs.getCardPayments().entrySet()) {
             BigDecimal val = entry.getValue();
-            if (val != null) {
+            if (val != null && val.compareTo(BigDecimal.ZERO) > 0) {
+                cardsUsedCount++;
                 if (val.compareTo(new BigDecimal("10.00")) < 0 && remainder.compareTo(new BigDecimal("10.00")) >= 0) {
-                    response.addError("FIELD", "paymentValue_" + entry.getKey(), "O valor do cartão deve ser no mínimo R$ 10,00.");
+                    response.addError("FIELD", "paymentValue_" + entry.getKey(), "O valor do cartão deve ser no mínimo R$ 10,00 (RN0034).");
                 }
                 totalCards = totalCards.add(val);
             }
+        }
+        if (cs.getNewCardPaymentValue() != null && cs.getNewCardPaymentValue().compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal val = cs.getNewCardPaymentValue();
+            cardsUsedCount++;
+            if (val.compareTo(new BigDecimal("10.00")) < 0 && remainder.compareTo(new BigDecimal("10.00")) >= 0) {
+                response.addError("FIELD", "paymentValue_0", "O valor do cartão deve ser no mínimo R$ 10,00 (RN0034).");
+            }
+            totalCards = totalCards.add(val);
+        }
+
+        if (remainder.compareTo(new BigDecimal("10.00")) < 0 && cardsUsedCount > 1) {
+            response.addError("GLOBAL", null, "Com mais de um cartão, o valor mínimo por cartão é de R$ 10,00 (RN0034/RN0035).");
         }
         
         if (totalCards.compareTo(remainder) > 0) {
@@ -134,6 +157,7 @@ public class CheckoutApiController {
     }
 
     @PostMapping("/coupons/apply")
+    @SuppressWarnings("unchecked")
     public CheckoutSummaryResponse applyCoupons(@RequestBody Map<String, Object> payload, HttpSession session) {
         Long customerId = (Long) session.getAttribute("LOGGED_CUSTOMER_ID");
         CheckoutSession cs = getCheckoutSession(session);
@@ -160,7 +184,9 @@ public class CheckoutApiController {
             String valStr = payload.get("paymentValue").toString();
             BigDecimal paymentValue = valStr.isEmpty() ? BigDecimal.ZERO : new BigDecimal(valStr);
             
-            if (paymentValue.compareTo(BigDecimal.ZERO) <= 0) {
+            if (cardId == 0L) {
+                cs.setNewCardPaymentValue(paymentValue.compareTo(BigDecimal.ZERO) <= 0 ? BigDecimal.ZERO : paymentValue);
+            } else if (paymentValue.compareTo(BigDecimal.ZERO) <= 0) {
                 cs.getCardPayments().remove(cardId);
             } else {
                 cs.getCardPayments().put(cardId, paymentValue);

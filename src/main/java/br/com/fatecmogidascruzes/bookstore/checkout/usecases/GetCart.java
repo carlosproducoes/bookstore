@@ -12,6 +12,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
 
 @Service
 public class GetCart {
@@ -102,5 +105,39 @@ public class GetCart {
             }
         }
         cartRepository.save(cart);
+    }
+
+    @Transactional
+    public List<String> revalidateCartStock(Long customerId) {
+        List<String> alerts = new ArrayList<>();
+        Cart cart = cartRepository.findByCustomerId(customerId).orElse(null);
+        if (cart == null || cart.getItems().isEmpty()) {
+            return alerts;
+        }
+
+        Iterator<CartItem> it = cart.getItems().iterator();
+        while (it.hasNext()) {
+            CartItem item = it.next();
+            if (!Boolean.TRUE.equals(item.getIsBlocked())) {
+                continue;
+            }
+            Book book = bookRepository.findById(item.getBook().getId()).orElse(null);
+            int physicalStock = (book != null) ? book.getPhysicalStock() : 0;
+
+            if (physicalStock <= 0) {
+                String title = book != null ? book.getTitle() : "Item";
+                alerts.add("O livro '" + title + "' ficou indisponível em estoque e foi removido do carrinho (RN0032).");
+                it.remove();
+            } else if (item.getQuantity() > physicalStock) {
+                alerts.add("O estoque do livro '" + book.getTitle() + "' mudou. A quantidade foi atualizada de "
+                        + item.getQuantity() + " para " + physicalStock + " unidade(s) (RN0032).");
+                item.setQuantity(physicalStock);
+            }
+        }
+
+        if (!alerts.isEmpty()) {
+            cartRepository.save(cart);
+        }
+        return alerts;
     }
 }

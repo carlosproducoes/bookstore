@@ -21,11 +21,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
-import java.util.List;import java.util.List;
-import java.util.Optional;
 
 @Controller
 public class CheckoutController {
@@ -66,13 +66,20 @@ public class CheckoutController {
     }
 
     @GetMapping("/checkout")
-    public String checkout(HttpSession session, Model model) {
+    public String checkout(HttpSession session, Model model, RedirectAttributes redirectAttributes) {
         Long customerId = (Long) session.getAttribute("LOGGED_CUSTOMER_ID");
         if (customerId == null) return "redirect:/customer-home";
 
+        List<String> stockAlerts = getCart.revalidateCartStock(customerId);
         Cart cart = getCart.execute(customerId);
         if (cart.getActiveItems().isEmpty() || cart.hasExpiredItems()) {
+            if (!stockAlerts.isEmpty()) {
+                redirectAttributes.addFlashAttribute("error", String.join(" ", stockAlerts));
+            }
             return "redirect:/cart";
+        }
+        if (!stockAlerts.isEmpty() && !model.containsAttribute("error")) {
+            model.addAttribute("error", String.join(" ", stockAlerts));
         }
 
         Customer customer = customerRepository.findById(customerId).orElseThrow();
@@ -127,6 +134,9 @@ public class CheckoutController {
         BigDecimal totalCards = BigDecimal.ZERO;
         for (Map.Entry<Long, BigDecimal> entry : checkoutSession.getCardPayments().entrySet()) {
             if (entry.getValue() != null) totalCards = totalCards.add(entry.getValue());
+        }
+        if (checkoutSession.getNewCardPaymentValue() != null && checkoutSession.getNewCardPaymentValue().compareTo(BigDecimal.ZERO) > 0) {
+            totalCards = totalCards.add(checkoutSession.getNewCardPaymentValue());
         }
         BigDecimal balanceDue = remainder.subtract(totalCards);
         if (balanceDue.compareTo(BigDecimal.ZERO) < 0) balanceDue = BigDecimal.ZERO;
@@ -249,7 +259,9 @@ public class CheckoutController {
             HttpSession session) {
         
         CheckoutSession cs = getCheckoutSession(session);
-        if (paymentValue.compareTo(BigDecimal.ZERO) <= 0) {
+        if (cardId == 0L) {
+            cs.setNewCardPaymentValue(paymentValue.compareTo(BigDecimal.ZERO) <= 0 ? BigDecimal.ZERO : paymentValue);
+        } else if (paymentValue.compareTo(BigDecimal.ZERO) <= 0) {
             cs.getCardPayments().remove(cardId);
         } else {
             cs.getCardPayments().put(cardId, paymentValue);

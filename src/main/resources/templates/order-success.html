@@ -13,24 +13,39 @@
 
     <main class="flex-grow flex items-center justify-center p-4">
         <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-8 text-center relative overflow-hidden">
-            <!-- Circulo decorativo de sucesso -->
+            <!-- Circulo decorativo -->
             <div class="absolute -top-10 -right-10 w-40 h-40 bg-emerald-100 rounded-full blur-3xl opacity-50"></div>
             
-            <div class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-emerald-100">
-                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+            <div th:if="${order == null or order.status != 'REPROVADA'}" class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-emerald-100">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
             </div>
 
-            <h1 class="text-3xl font-black text-slate-900 mb-2">Pedido Recebido!</h1>
-            <p class="text-slate-500 mb-6">A sua compra foi processada com sucesso e já está sendo preparada pela nossa equipe.</p>
+            <div th:if="${order != null and order.status == 'REPROVADA'}" class="w-20 h-20 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-rose-100">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </div>
 
-            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-8 inline-block">
+            <h1 class="text-3xl font-black text-slate-900 mb-2" th:text="${order != null and order.status == 'REPROVADA' ? 'Compra Reprovada' : 'Pedido Recebido!'}">Pedido Recebido!</h1>
+            <p class="text-slate-500 mb-6" th:text="${order != null and order.status == 'REPROVADA' ? 'O pagamento não foi autorizado pela operadora. Os itens foram desbloqueados e mantidos em estoque (RN0028 / RN0038).' : 'A sua compra foi validada com sucesso e o estoque foi atualizado.'}">A sua compra foi processada com sucesso.</p>
+
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-6 inline-block w-full">
                 <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Número do Pedido</div>
-                <div class="text-2xl font-black text-indigo-600 tracking-wider">#<span th:text="${orderId}">12345</span></div>
+                <div class="text-2xl font-black text-indigo-600 tracking-wider">#<span id="order-id" th:text="${orderId}">12345</span></div>
+                <div th:if="${order != null}" class="mt-2">
+                    <span class="text-xs font-bold uppercase px-3 py-1 rounded-full"
+                          id="order-status"
+                          th:classappend="${order.status == 'APROVADA' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}"
+                          th:text="${order.status}">APROVADA</span>
+                </div>
             </div>
 
-            <a href="/customer-home" class="block w-full bg-slate-900 text-white font-bold rounded-xl py-4 hover:bg-slate-800 transition shadow-md">
-                Voltar para Vitrine
-            </a>
+            <div class="space-y-3">
+                <a href="/orders" class="block w-full bg-indigo-600 text-white font-bold rounded-xl py-3.5 hover:bg-indigo-700 transition shadow-sm">
+                    Acompanhar Meus Pedidos e Cupons
+                </a>
+                <a href="/customer-home" class="block w-full bg-slate-900 text-white font-bold rounded-xl py-3.5 hover:bg-slate-800 transition shadow-md">
+                    Voltar para Vitrine
+                </a>
+            </div>
         </div>
     </main>
 
