@@ -26,7 +26,7 @@ public class CartItem {
     private LocalDateTime addedAt = LocalDateTime.now();
 
     @Column(name = "is_blocked")
-    private Boolean isBlocked = false;
+    private Boolean isBlocked = true;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

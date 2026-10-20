@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.LocalDateTime;
 
 @Controller
 public class CartController {
@@ -43,9 +45,25 @@ public class CartController {
         }
 
         Cart cart = getCart.execute(customerId);
-        model.addAttribute("cart", cart);
+        int expirationMinutes = getCart.getExpirationMinutes();
 
-        BigDecimal freight = cart.getItems().isEmpty() ? BigDecimal.ZERO : new BigDecimal("15.00");
+        boolean expiringSoon = false;
+        long remainingMinutes = expirationMinutes;
+        if (cart.getLastBlockedAt() != null && !cart.getActiveItems().isEmpty()) {
+            LocalDateTime expiresAt = cart.getLastBlockedAt().plusMinutes(expirationMinutes);
+            long mins = Duration.between(LocalDateTime.now(), expiresAt).toMinutes();
+            remainingMinutes = Math.max(0, mins);
+            if (remainingMinutes <= 5) {
+                expiringSoon = true;
+            }
+        }
+
+        model.addAttribute("cart", cart);
+        model.addAttribute("expirationMinutes", expirationMinutes);
+        model.addAttribute("remainingMinutes", remainingMinutes);
+        model.addAttribute("expiringSoon", expiringSoon);
+
+        BigDecimal freight = cart.getActiveItems().isEmpty() ? BigDecimal.ZERO : new BigDecimal("15.00");
         model.addAttribute("freight", freight);
         model.addAttribute("total", cart.getSubtotal().add(freight));
 
@@ -102,6 +120,30 @@ public class CartController {
         if (customerId == null) return "redirect:/customer-home";
 
         removeCartItem.execute(customerId, bookId);
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/cart/expire")
+    public String simulateExpiration(HttpSession session, RedirectAttributes redirectAttributes) {
+        Long customerId = (Long) session.getAttribute("LOGGED_CUSTOMER_ID");
+        if (customerId == null) return "redirect:/customer-home";
+
+        getCart.expireCartNow(customerId);
+        redirectAttributes.addFlashAttribute("warning", "O tempo limite de bloqueio do carrinho expirou e os itens foram removidos da reserva.");
+        return "redirect:/cart";
+    }
+
+    @PostMapping("/cart/restore-expired")
+    public String restoreExpired(HttpSession session, RedirectAttributes redirectAttributes) {
+        Long customerId = (Long) session.getAttribute("LOGGED_CUSTOMER_ID");
+        if (customerId == null) return "redirect:/customer-home";
+
+        try {
+            getCart.restoreExpiredItems(customerId);
+            redirectAttributes.addFlashAttribute("success", "Itens readicionados ao carrinho com sucesso!");
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/cart";
     }
 }

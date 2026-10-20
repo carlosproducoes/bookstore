@@ -41,8 +41,32 @@ public class Cart {
         this.items.add(item);
     }
 
-    public java.math.BigDecimal getSubtotal() {
+    public List<CartItem> getActiveItems() {
         return items.stream()
+                .filter(i -> Boolean.TRUE.equals(i.getIsBlocked()))
+                .toList();
+    }
+
+    public List<CartItem> getExpiredItems() {
+        return items.stream()
+                .filter(i -> !Boolean.TRUE.equals(i.getIsBlocked()))
+                .toList();
+    }
+
+    public boolean hasExpiredItems() {
+        return items.stream().anyMatch(i -> !Boolean.TRUE.equals(i.getIsBlocked()));
+    }
+
+    public LocalDateTime getLastBlockedAt() {
+        return items.stream()
+                .filter(i -> Boolean.TRUE.equals(i.getIsBlocked()) && i.getAddedAt() != null)
+                .map(CartItem::getAddedAt)
+                .max(LocalDateTime::compareTo)
+                .orElse(null);
+    }
+
+    public java.math.BigDecimal getSubtotal() {
+        return getActiveItems().stream()
                 .map(item -> item.getBook().getSellingPrice().multiply(java.math.BigDecimal.valueOf(item.getQuantity())))
                 .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
     }

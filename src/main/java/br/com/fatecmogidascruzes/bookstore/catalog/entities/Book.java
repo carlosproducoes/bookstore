@@ -79,14 +79,20 @@ public class Book {
     @OneToMany(mappedBy = "book", fetch = FetchType.EAGER)
     private List<InventoryEntry> inventoryEntries = new ArrayList<>();
 
+    @org.hibernate.annotations.Formula("(SELECT COALESCE(SUM(ci.quantity), 0) FROM cart_items ci WHERE ci.book_id = id AND ci.is_blocked = 1)")
+    private Integer blockedStock = 0;
+
     // LÓGICA DE NEGÓCIOS DIRETAMENTE NA ENTIDADE
     
     public BigDecimal getSellingPrice() {
         if (inventoryEntries == null || inventoryEntries.isEmpty() || pricingGroup == null) {
             return BigDecimal.ZERO;
         }
-        // Pega o custo da primeira entrada
-        BigDecimal cost = inventoryEntries.get(0).getCostPrice();
+        // Considera o maior valor de custo (RN0051)
+        BigDecimal cost = inventoryEntries.stream()
+                .map(InventoryEntry::getCostPrice)
+                .max(BigDecimal::compareTo)
+                .orElse(BigDecimal.ZERO);
         BigDecimal marginPercentage = pricingGroup.getProfitMargin();
         
         // Custo + (Custo * Margem / 100)
@@ -94,11 +100,19 @@ public class Book {
         return cost.add(marginValue).setScale(2, RoundingMode.HALF_UP);
     }
 
-    public Integer getAvailableStock() {
+    public Integer getPhysicalStock() {
         if (inventoryEntries == null || inventoryEntries.isEmpty()) {
             return 0;
         }
         return inventoryEntries.stream().mapToInt(InventoryEntry::getQuantity).sum();
+    }
+
+    public Integer getBlockedStock() {
+        return blockedStock != null ? blockedStock : 0;
+    }
+
+    public Integer getAvailableStock() {
+        return Math.max(0, getPhysicalStock() - getBlockedStock());
     }
 
     // Getters and Setters

@@ -71,7 +71,7 @@ public class CheckoutController {
         if (customerId == null) return "redirect:/customer-home";
 
         Cart cart = getCart.execute(customerId);
-        if (cart.getItems().isEmpty()) {
+        if (cart.getActiveItems().isEmpty() || cart.hasExpiredItems()) {
             return "redirect:/cart";
         }
 
