@@ -52,3 +52,76 @@ db\:reset:
 	@$(MAKE) db:populate
 	@echo "Reiniciando o app para aplicar ddl-auto do Spring..."
 	@docker compose restart app
+
+.PHONY: cenario-1 cenario-2 cenario-3 cenario-4 cenario-5 cenario-6 cenario-7 cenario-8 cenario-9 cenario-10 cenario-11 cenario-all \
+        test-1 test-2 test-3 test-4 test-5 test-6 test-7 test-8 test-9 test-10 test-11 test-all test-junit \
+        analise-1 analise-2 analise-3 analise-4 analise-5 analise-6 analise-7 analise-8 analise-all test-analise-junit
+
+cenario-1 test-1:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 1
+
+cenario-2 test-2:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 2
+
+cenario-3 test-3:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 3
+
+cenario-4 test-4:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 4
+
+cenario-5 test-5:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 5
+
+cenario-6 test-6:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 6
+
+cenario-7 test-7:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 7
+
+cenario-8 test-8:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 8
+
+cenario-9 test-9:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 9
+
+cenario-10 test-10:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 10
+
+cenario-11 test-11:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 11
+
+cenario-all test-all:
+	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py all
+
+test-junit:
+	@docker exec bookstore-app mvn test
+
+test-analise-junit:
+	@docker exec bookstore-app mvn test -Dtest=SalesAnalyticsFunctionalTest
+
+analise-1:
+	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 1
+
+analise-2:
+	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 2
+
+analise-3:
+	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 3
+
+analise-4:
+	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 4
+
+analise-5:
+	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 5
+
+analise-6:
+	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 6
+
+analise-7:
+	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 7
+
+analise-8:
+	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 8
+
+analise-all:
+	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py all
