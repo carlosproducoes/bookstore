@@ -3,7 +3,7 @@
         <a href="/customer-home" class="font-bold text-lg hover:text-slate-200 transition">
             Livraria LES
         </a>
-        <nav class="flex items-center space-x-4 text-sm font-medium text-slate-300">
+        <nav class="flex flex-wrap items-center gap-3 text-sm font-medium text-slate-300">
             <a href="/customer-home" class="hover:text-white transition">Catálogo</a>
             <a href="/cart" class="hover:text-white transition">Carrinho</a>
             <a href="/orders" id="nav-my-orders" class="hover:text-white transition flex items-center gap-1.5">
@@ -16,20 +16,36 @@
             <a href="/admin/orders" id="nav-admin-orders" class="rounded-lg bg-slate-800 border border-slate-700 px-2.5 py-1 text-xs font-bold text-indigo-300 hover:bg-slate-700 transition">
                 Painel Admin (Pedidos/Trocas)
             </a>
+            <a href="/admin/analytics/sales" id="nav-admin-analytics" class="rounded-lg bg-indigo-950 border border-indigo-700 px-2.5 py-1 text-xs font-bold text-emerald-300 hover:bg-indigo-900 transition">
+                Análise de Vendas (Gráfico)
+            </a>
         </nav>
     </div>
     
-    <div class="flex items-center space-x-3">
-        <span class="text-sm text-slate-300">Simulando como:</span>
-        <form action="/simulate/customer" method="POST" class="m-0">
-            <select name="customerId" onchange="this.form.submit()" 
-                    class="bg-slate-800 text-white border border-slate-700 rounded-md px-3 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500">
-                <option th:each="customer : ${simulationCustomers}" 
-                        th:value="${customer.id}" 
-                        th:text="${customer.name}"
-                        th:selected="${customer.id == loggedCustomerId}">
-                </option>
-            </select>
-        </form>
+    <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center space-x-2">
+            <span class="text-xs text-slate-400">Perfil:</span>
+            <form action="/simulate/role" method="POST" class="m-0">
+                <select name="role" id="simulation-role-select" onchange="this.form.submit()"
+                        class="bg-slate-800 text-amber-300 font-bold border border-slate-700 rounded-md px-2.5 py-1 text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="ADMIN" th:selected="${currentRole == 'ADMIN'}">Administrador</option>
+                    <option value="CUSTOMER" th:selected="${currentRole == 'CUSTOMER'}">Cliente</option>
+                </select>
+            </form>
+        </div>
+
+        <div class="flex items-center space-x-2">
+            <span class="text-sm text-slate-300">Simulando como:</span>
+            <form action="/simulate/customer" method="POST" class="m-0">
+                <select name="customerId" onchange="this.form.submit()" 
+                        class="bg-slate-800 text-white border border-slate-700 rounded-md px-3 py-1 text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                    <option th:each="customer : ${simulationCustomers}" 
+                            th:value="${customer.id}" 
+                            th:text="${customer.name}"
+                            th:selected="${customer.id == loggedCustomerId}">
+                    </option>
+                </select>
+            </form>
+        </div>
     </div>
 </div>
