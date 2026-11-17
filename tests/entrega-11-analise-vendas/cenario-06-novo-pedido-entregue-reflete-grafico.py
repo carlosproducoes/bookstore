@@ -1,5 +1,5 @@
 """
-ENTREGA 4 - CENÁRIO 06:
+ENTREGA 11 - CENÁRIO 06:
 Compra que passa a ENTREGUE dentro do período refletida na consulta seguinte.
 Requisitos: RF0055, RF0039, RN0040
 """

@@ -1,5 +1,5 @@
 """
-ENTREGA 4 - CENÁRIO 08:
+ENTREGA 11 - CENÁRIO 08:
 Tempo de resposta da consulta de até 1 segundo.
 Requisitos: RNF0011 (Toda consulta de usuário deve ter resposta em no máximo 1 segundo / 1000 ms)
 """

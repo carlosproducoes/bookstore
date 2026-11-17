@@ -1,5 +1,5 @@
 """
-ENTREGA 4 - CENÁRIO 01:
+ENTREGA 11 - CENÁRIO 01:
 Consulta de uma categoria em um período válido, com valores mensais iguais
 à soma das vendas ENTREGUE registradas na base.
 Requisitos: RF0055, RNF0043

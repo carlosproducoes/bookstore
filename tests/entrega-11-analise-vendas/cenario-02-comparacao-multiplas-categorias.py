@@ -1,5 +1,5 @@
 """
-ENTREGA 4 - CENÁRIO 02:
+ENTREGA 11 - CENÁRIO 02:
 Comparação entre duas ou mais categorias no período.
 Requisitos: RF0055
 """

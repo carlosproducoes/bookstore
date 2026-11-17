@@ -185,7 +185,7 @@ def elemento_esta_visivel(driver, id_elemento: str) -> bool:
 
 
 # ==============================================================================
-# 📊 FUNÇÕES ESPECÍFICAS: ENTREGA 4 (ANÁLISE DE VENDAS / GRÁFICO)
+# 📊 FUNÇÕES ESPECÍFICAS: ENTREGA 11 (ANÁLISE DE VENDAS / GRÁFICO)
 # ==============================================================================
 
 def garantir_pedido_18_em_transporte():

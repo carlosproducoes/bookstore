@@ -18,9 +18,9 @@ from tests.base import (
     obter_velocidade,
 )
 
-PASTA_ENTREGA_4 = Path(__file__).resolve().parent / "entrega-4-analise-vendas"
+PASTA_ENTREGA_11 = Path(__file__).resolve().parent / "entrega-11-analise-vendas"
 
-CENARIOS_ENTREGA_4 = {
+CENARIOS_ENTREGA_11 = {
     "1": (
         "cenario-01-consulta-uma-categoria-periodo.py",
         "Consulta de 1 categoria em período válido (= soma ENTREGUE) [RF0055]",
@@ -74,8 +74,8 @@ def garantir_navegador_aberto(driver):
 
 
 def carregar_e_rodar_cenario(driver, numero: str):
-    nome_arquivo, _ = CENARIOS_ENTREGA_4[numero]
-    caminho_arquivo = PASTA_ENTREGA_4 / nome_arquivo
+    nome_arquivo, _ = CENARIOS_ENTREGA_11[numero]
+    caminho_arquivo = PASTA_ENTREGA_11 / nome_arquivo
 
     spec = importlib.util.spec_from_file_location(f"cenario_{numero}", caminho_arquivo)
     modulo = importlib.util.module_from_spec(spec)
@@ -87,12 +87,12 @@ def exibir_menu():
     vel = obter_velocidade()
     nome_vel = "Rápido (0.5x)" if vel < 0.8 else ("Lento (1.5x)" if vel > 1.2 else "Normal (1.0x)")
     print("\n" + "=" * 78)
-    print(" 🎓 CENTRAL DE APRESENTAÇÃO - ANÁLISE DE VENDAS (ENTREGA 4)")
+    print(" 🎓 CENTRAL DE APRESENTAÇÃO - ANÁLISE DE VENDAS (ENTREGA 11)")
     print(f" 🌐 Navegador: PERSISTENTE (não fecha ao final)  |  ⏱️ Velocidade: {nome_vel}")
     print("=" * 78)
-    for num, (arquivo, descricao) in CENARIOS_ENTREGA_4.items():
+    for num, (arquivo, descricao) in CENARIOS_ENTREGA_11.items():
         print(f"  [{num}] Cenário 0{num}: {descricao}")
-        print(f"      📄 tests/entrega-4-analise-vendas/{arquivo}")
+        print(f"      📄 tests/entrega-11-analise-vendas/{arquivo}")
     print("-" * 78)
     print("  [T] Rodar TODOS (1 ao 8) pausando com [ENTER] entre cada cenário")
     print("  [V] Alternar Velocidade (Normal -> Rápido -> Lento)")
@@ -124,7 +124,7 @@ def menu_interativo():
 
             elif opcao == "T":
                 driver = garantir_navegador_aberto(driver)
-                numeros = list(CENARIOS_ENTREGA_4.keys())
+                numeros = list(CENARIOS_ENTREGA_11.keys())
                 for idx, num in enumerate(numeros):
                     try:
                         carregar_e_rodar_cenario(driver, num)
@@ -141,7 +141,7 @@ def menu_interativo():
                         if resp == "M":
                             break
 
-            elif opcao in CENARIOS_ENTREGA_4:
+            elif opcao in CENARIOS_ENTREGA_11:
                 driver = garantir_navegador_aberto(driver)
                 try:
                     carregar_e_rodar_cenario(driver, opcao)
@@ -164,9 +164,9 @@ def main():
         driver = abrir_navegador()
         try:
             if alvo == "all":
-                for num in CENARIOS_ENTREGA_4:
+                for num in CENARIOS_ENTREGA_11:
                     carregar_e_rodar_cenario(driver, num)
-            elif alvo in CENARIOS_ENTREGA_4:
+            elif alvo in CENARIOS_ENTREGA_11:
                 carregar_e_rodar_cenario(driver, alvo)
             else:
                 print(f"Argumento inválido: {alvo}. Use 1..8 ou all.")

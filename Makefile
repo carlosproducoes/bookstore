@@ -67,35 +67,35 @@ kanban:
 	@python3 -m http.server 3000 --directory docs
 
 # ==============================================================================
-# 🎓 ENTREGA 4: ANÁLISE DE VENDAS (NOVO PADRÃO EM tests/)
+# 🎓 ENTREGA 11: ANÁLISE DE VENDAS (NOVO PADRÃO EM tests/)
 # ==============================================================================
 
 test apresentar:
 	@.venv/bin/python tests/menu.py
 
 analise-1:
-	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-01-consulta-uma-categoria-periodo.py
+	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-01-consulta-uma-categoria-periodo.py
 
 analise-2:
-	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-02-comparacao-multiplas-categorias.py
+	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-02-comparacao-multiplas-categorias.py
 
 analise-3:
-	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-03-validacao-grafico-linhas-reais-mes.py
+	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-03-validacao-grafico-linhas-reais-mes.py
 
 analise-4:
-	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-04-alteracao-datas-atualiza-grafico.py
+	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-04-alteracao-datas-atualiza-grafico.py
 
 analise-5:
-	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-05-status-diferente-entregue-ignorado.py
+	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-05-status-diferente-entregue-ignorado.py
 
 analise-6:
-	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-06-novo-pedido-entregue-reflete-grafico.py
+	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-06-novo-pedido-entregue-reflete-grafico.py
 
 analise-7:
-	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-07-controle-acesso-admin-vs-cliente.py
+	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-07-controle-acesso-admin-vs-cliente.py
 
 analise-8:
-	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-08-tempo-resposta-menor-1-segundo.py
+	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-08-tempo-resposta-menor-1-segundo.py
 
 analise-all:
 	@.venv/bin/python tests/menu.py all

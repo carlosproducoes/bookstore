@@ -1,5 +1,5 @@
 """
-ENTREGA 4 - CENÁRIO 07:
+ENTREGA 11 - CENÁRIO 07:
 Acesso ao gráfico permitido ao administrador e negado a outros perfis.
 Requisitos: Critério 3.b / 4.e (Restrição de acesso ao perfil Administrador)
 """

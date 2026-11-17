@@ -1,5 +1,5 @@
 """
-ENTREGA 4 - CENÁRIO 05:
+ENTREGA 11 - CENÁRIO 05:
 Compra com status diferente de ENTREGUE não contabilizada no gráfico.
 Requisitos: RF0055 (Critério 3.d: somente compras ENTREGUE entram no cálculo)
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from tests.base import (
-    executar_cenario,
+    executar_cenario,   
     titulo_cenario,
     passo,
     concluir_cenario,
