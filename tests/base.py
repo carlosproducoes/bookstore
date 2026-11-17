@@ -279,10 +279,13 @@ def obter_titulo_eixo_vertical(driver) -> str:
 
 
 def obter_total_categoria(driver, id_categoria: int) -> float:
-    """Lê o valor total acumulado da categoria na tabela resumo abaixo do gráfico."""
-    linha = driver.find_element(By.ID, f"sales-row-cat-{id_categoria}")
-    destacar_elemento(driver, linha, classe_foco=CLASSE_FOCO_VALIDACAO)
-    return float(linha.get_attribute("data-category-total"))
+    """Lê o valor total acumulado da categoria plotado no gráfico."""
+    focar_id(driver, "salesLineChart", espera=0.8)
+    return float(driver.execute_script(
+        "const s = window.salesChartData.series.find(item => item.categoryId === arguments[0]);"
+        "return s ? s.totalCategoryAmount : 0;",
+        id_categoria,
+    ))
 
 
 def obter_total_geral(driver) -> float:
