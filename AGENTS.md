@@ -11,10 +11,11 @@ Esse projeto é o trabalho para a matéria de Laboratório de Engenharia de Soft
 * **Frontend**: Thymeleaf, HTML5, CSS e JS (manipulação de máscaras e DOM básico)
 * **Banco de Dados**: MySQL 8.4 via Docker
 * **Ferramenta de Build**: Maven
+* **Testes Automatizados (E2E Visual)**: Python 3 + Selenium WebDriver (executados localmente via `.venv`)
 
 ## Requisitos
 
-Todos os requisitos necessários para o desenvolvimento se encontra em [REQUISITOS.md](docs/REQUISITOS.md), leia para ter o contexto do projeto inteiro.
+Todos os requisitos necessários para o desenvolvimento se encontra em [REQUISITOS.md](docs/REQUISITOS.md) e o roteiro de cada entrega em [LISTA DE ENTREGAS.md](docs/LISTA%20DE%20ENTREGAS.md), leia para ter o contexto do projeto inteiro.
 
 ## Banco de dados
 
@@ -71,4 +72,54 @@ src/main/java/br/com/fatecmogidascruzes/bookstore/
 │   ├── entities/                 # Customer, CustomerAddress, CustomerCard
 │   └── dtos/                     # Objetos de transferência de dados (Forms do Thymeleaf)
 └── home/                         # Módulos genéricos (ex: HomeController)
+```
+
+## Testes Automatizados (Selenium para Apresentação)
+
+Os testes automatizados deste projeto têm como objetivo **apresentar os cenários funcionando ao vivo na tela (navegador)** para o professor durante as entregas da disciplina.
+
+### Regras Obrigatórias para Testes
+
+1. **Somente Testes Visuais no Navegador (Python + Selenium)**:
+   - **NÃO** crie testes de backend sem interface (ex.: JUnit / `MockMvc` em `src/test/`).
+   - Todos os testes devem usar **Python 3 + Selenium** dentro da pasta `tests/`.
+   - **NÃO** crie scripts temporários de correção ou debug soltos na raiz do projeto (ex.: `fix_*.py`, `debug_*.py`).
+2. **Organização por Entrega (conforme numeração de [LISTA DE ENTREGAS.md](docs/LISTA%20DE%20ENTREGAS.md)) e 1 Arquivo por Cenário**:
+   - A pasta `tests/` deve conter subpastas separadas para cada entrega prática usando o **número oficial da entrega na lista de entregas** + o tema:
+     - `tests/entrega-2-prototipo-funcional/` *(Atividade 2 - Apresentação Protótipo Funcional)*
+     - `tests/entrega-6-crud-clientes/` *(Atividade 6 - Apresentação CRUD completo)*
+     - `tests/entrega-8-criacao-pedido/` *(Atividade 8 - Apresentação da Implementação: Criação de Pedido)*
+     - `tests/entrega-10-vendas-e-trocas/` *(Atividade 10 - Implementação do UC Gerenciar Vendas Eletrônicas)*
+     - `tests/entrega-11-analise-vendas/` *(Atividade 11 - Análise de Vendas: Gráfico de Linhas por Categoria — já implementada neste padrão; as entregas anteriores ainda serão migradas de `tests_presentation/`)*
+   - Dentro da pasta de cada entrega, **cada cenário do roteiro deve ter seu próprio arquivo `.py` individual**, nomeado como `cenario-XX-descricao-curta.py` (nunca agrupe vários cenários dentro de um único arquivo monolítico).
+3. **Padrão de Código Legível ("Receita de Bolo" em Português)**:
+   - Toda lógica técnica do Selenium (`By.ID`, `By.XPATH`, `execute_script`, `scrollIntoView`, `Select`, `time.sleep`) deve ficar encapsulada no arquivo central [tests/base.py](tests/base.py), expondo funções de alto nível em **português claro**.
+   - **Destaque Visual de Foco com Limpeza Automática (`destacar_elemento`)**:
+     - Em [tests/base.py](tests/base.py), sempre que o robô interage com um elemento ou valida um resultado na tela, `destacar_elemento()` primeiro **remove todas as classes de foco existentes na página** (`document.querySelectorAll('.robo-foco-acao, .robo-foco-validacao')`), rola suavemente até o elemento atual e aplica uma das classes CSS:
+       - `.robo-foco-acao` (borda azul `#2563eb`): usada em cliques e preenchimento de campos.
+       - `.robo-foco-validacao` (borda verde `#16a34a`): usada ao focar no gráfico ou em elementos de resultado validados.
+4. **Estrutura Interna de Todo Arquivo `cenario-XX-...py`**:
+   - **Bloco 1 — `⚙️ CONFIGURAÇÕES DO CENÁRIO` no topo**: Todas as variáveis de entrada (datas, IDs, valores, textos) e resultados esperados devem ficar em constantes no topo do arquivo, para que o aluno consiga alterá-las em segundos durante a apresentação caso o professor peça.
+   - **Bloco 2 — Função `rodar(driver)`**: Sequência curta e autoexplicativa de chamadas em português vindas de `tests/base.py` (`titulo_cenario`, `passo`, `abrir_pagina`, `clicar_id`, `concluir_cenario`, etc.).
+   - **Bloco 3 — Execução direta**: `if __name__ == "__main__": executar_cenario(rodar)` no final do arquivo.
+5. **Central Interativa de Apresentação ([tests/menu.py](tests/menu.py) / `make test`)**:
+   - O comando `make test` (ou `make apresentar`) inicia o [tests/menu.py](tests/menu.py).
+   - Ele abre o navegador Chrome **uma única vez** e o mantém aberto entre as execuções (a tela final de cada cenário permanece aberta para o professor inspecionar).
+   - Os arquivos de cenário são carregados dinamicamente via `importlib.util.spec_from_file_location` a cada execução (**Hot-Reload**), permitindo editar variáveis no VS Code e rodar o cenário novamente no menu sem fechar o navegador.
+
+**Estrutura da Pasta `tests/`:**
+```text
+tests/
+├── base.py                                                  # Funções em português + foco visual (.robo-foco-acao / .robo-foco-validacao)
+├── menu.py                                                  # Menu interativo (make test) com navegador persistente e Hot-Reload
+├── README.md                                                # Guia rápido de uso e comandos para apresentação
+└── entrega-11-analise-vendas/                               # Cenários da Entrega 11 (Análise de Vendas / Gráfico)
+    ├── cenario-01-consulta-uma-categoria-periodo.py
+    ├── cenario-02-comparacao-multiplas-categorias.py
+    ├── cenario-03-validacao-grafico-linhas-reais-mes.py
+    ├── cenario-04-alteracao-datas-atualiza-grafico.py
+    ├── cenario-05-status-diferente-entregue-ignorado.py
+    ├── cenario-06-novo-pedido-entregue-reflete-grafico.py
+    ├── cenario-07-controle-acesso-admin-vs-cliente.py
+    └── cenario-08-tempo-resposta-menor-1-segundo.py
 ```
