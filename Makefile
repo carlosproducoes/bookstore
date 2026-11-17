@@ -53,9 +53,56 @@ db\:reset:
 	@echo "Reiniciando o app para aplicar ddl-auto do Spring..."
 	@docker compose restart app
 
-.PHONY: cenario-1 cenario-2 cenario-3 cenario-4 cenario-5 cenario-6 cenario-7 cenario-8 cenario-9 cenario-10 cenario-11 cenario-all \
-        test-1 test-2 test-3 test-4 test-5 test-6 test-7 test-8 test-9 test-10 test-11 test-all test-junit \
-        analise-1 analise-2 analise-3 analise-4 analise-5 analise-6 analise-7 analise-8 analise-all test-analise-junit
+.PHONY: test apresentar \
+        analise-1 analise-2 analise-3 analise-4 analise-5 analise-6 analise-7 analise-8 analise-all \
+        cenario-1 cenario-2 cenario-3 cenario-4 cenario-5 cenario-6 cenario-7 cenario-8 cenario-9 cenario-10 cenario-11 cenario-all \
+        test-1 test-2 test-3 test-4 test-5 test-6 test-7 test-8 test-9 test-10 test-11 test-all \
+        kanban
+
+kanban:
+	@echo "=================================================================="
+	@echo "📋 Visualizador Kanban (Auto-Sync com docs/KANBAN.md):"
+	@echo "👉 Acesse: http://localhost:3000/kanban-timeline.html"
+	@echo "=================================================================="
+	@python3 -m http.server 3000 --directory docs
+
+# ==============================================================================
+# 🎓 ENTREGA 4: ANÁLISE DE VENDAS (NOVO PADRÃO EM tests/)
+# ==============================================================================
+
+test apresentar:
+	@.venv/bin/python tests/menu.py
+
+analise-1:
+	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-01-consulta-uma-categoria-periodo.py
+
+analise-2:
+	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-02-comparacao-multiplas-categorias.py
+
+analise-3:
+	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-03-validacao-grafico-linhas-reais-mes.py
+
+analise-4:
+	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-04-alteracao-datas-atualiza-grafico.py
+
+analise-5:
+	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-05-status-diferente-entregue-ignorado.py
+
+analise-6:
+	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-06-novo-pedido-entregue-reflete-grafico.py
+
+analise-7:
+	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-07-controle-acesso-admin-vs-cliente.py
+
+analise-8:
+	@.venv/bin/python tests/entrega-4-analise-vendas/cenario-08-tempo-resposta-menor-1-segundo.py
+
+analise-all:
+	@.venv/bin/python tests/menu.py all
+
+# ==============================================================================
+# 📦 ENTREGAS ANTERIORES (Serão migradas após a apresentação de hoje)
+# ==============================================================================
 
 cenario-1 test-1:
 	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py 1
@@ -92,36 +139,3 @@ cenario-11 test-11:
 
 cenario-all test-all:
 	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py all
-
-test-junit:
-	@docker exec bookstore-app mvn test
-
-test-analise-junit:
-	@docker exec bookstore-app mvn test -Dtest=SalesAnalyticsFunctionalTest
-
-analise-1:
-	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 1
-
-analise-2:
-	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 2
-
-analise-3:
-	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 3
-
-analise-4:
-	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 4
-
-analise-5:
-	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 5
-
-analise-6:
-	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 6
-
-analise-7:
-	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 7
-
-analise-8:
-	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py 8
-
-analise-all:
-	@.venv/bin/python tests_presentation/test_roteiro_analise_vendas.py all
