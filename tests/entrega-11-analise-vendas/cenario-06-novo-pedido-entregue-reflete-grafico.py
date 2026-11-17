@@ -15,6 +15,8 @@ from tests.base import (
     garantir_pedido_18_em_transporte,
     abrir_pagina,
     clicar_id,
+    focar_id,
+    pausar,
     obter_texto_id,
     abrir_tela_analise_vendas,
     definir_periodo,
@@ -55,17 +57,25 @@ def rodar(driver):
         valor_junho_antes = valores_fantasia_antes[5]
         print(f"   -> Fantasia em 06/2026 ANTES da entrega: R$ {valor_junho_antes:.2f}")
         assert valor_junho_antes == VALOR_JUNHO_ANTES_ENTREGA
+        pausar(2.0)
 
-        passo(f"2. Confirmando a entrega do Pedido #{ID_PEDIDO_EM_TRANSPORTE} no Painel Admin (EM TRANSPORTE -> ENTREGUE)")
+        passo(f"2. Abrindo /admin/orders e evidenciando a linha do Pedido #{ID_PEDIDO_EM_TRANSPORTE} com status 'EM TRANSPORTE'")
         abrir_pagina(driver, "/admin/orders", espera=1.5)
-        clicar_id(driver, f"btn-deliver-{ID_PEDIDO_EM_TRANSPORTE}", espera=2.2)
+        focar_id(driver, f"admin-order-row-{ID_PEDIDO_EM_TRANSPORTE}", espera=2.5)
 
-        novo_status = obter_texto_id(driver, f"admin-order-status-{ID_PEDIDO_EM_TRANSPORTE}")
+        passo(f"3. Clicando no botão 'Confirmar Entrega (ENTREGUE)' do Pedido #{ID_PEDIDO_EM_TRANSPORTE}")
+        clicar_id(driver, f"btn-deliver-{ID_PEDIDO_EM_TRANSPORTE}", espera=2.5)
+
+        passo(f"4. Evidenciando na tela o novo status 'ENTREGUE' do Pedido #{ID_PEDIDO_EM_TRANSPORTE}")
+        status_el = focar_id(driver, f"admin-order-status-{ID_PEDIDO_EM_TRANSPORTE}", espera=2.5)
+        novo_status = status_el.text
         print(f"   -> Novo status do Pedido #{ID_PEDIDO_EM_TRANSPORTE}: {novo_status}")
         assert novo_status == "ENTREGUE"
+        pausar(2.0)
 
-        passo("3. Retornando ao gráfico para verificar a atualização imediata na consulta seguinte")
-        clicar_id(driver, "btn-admin-sales-analytics", espera=2.2)
+        passo("5. Retornando ao gráfico para verificar a atualização imediata na consulta seguinte")
+        clicar_id(driver, "btn-admin-sales-analytics", espera=2.5)
+        focar_id(driver, "salesLineChart", espera=2.0)
 
         valores_fantasia_depois = obter_valores_mensais_no_grafico(driver, ID_CATEGORIA_PEDIDO)
         valor_junho_depois = valores_fantasia_depois[5]
