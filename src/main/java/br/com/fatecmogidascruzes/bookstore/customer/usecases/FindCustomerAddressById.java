@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.customer.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerAddress;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerAddressRepository;
 import br.com.fatecmogidascruzes.bookstore.core.usecase.UseCase;
@@ -20,6 +21,6 @@ public class FindCustomerAddressById implements br.com.fatecmogidascruzes.bookst
     @Transactional(readOnly = true)
     public CustomerAddress execute(Input input) {
         return addressRepository.findByIdAndCustomer_Code(input.id(), input.customerCode())
-                .orElseThrow(() -> new IllegalArgumentException("Endereço não encontrado."));
+                .orElseThrow(() -> new NotFoundException("Endereço não encontrado."));
     }
 }

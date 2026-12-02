@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.customer.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.Customer;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerRepository;
 import br.com.fatecmogidascruzes.bookstore.core.usecase.UseCase;
@@ -18,6 +19,6 @@ public class FindCustomerByCode implements br.com.fatecmogidascruzes.bookstore.c
     @Transactional(readOnly = true)
     public Customer execute(String code) {
         return customerRepository.findByCode(code)
-                .orElseThrow(() -> new IllegalArgumentException("Cliente não encontrado: " + code));
+                .orElseThrow(() -> new NotFoundException("Cliente não encontrado: " + code));
     }
 }

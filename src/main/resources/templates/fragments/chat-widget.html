@@ -392,7 +392,11 @@
                     });
                     if (resp.ok) {
                         await loadState();
+                    } else {
+                        await App.notifyHttpError(resp);
                     }
+                } catch (e) {
+                    App.notifyNetworkError();
                 } finally {
                     if (btn) btn.disabled = false;
                 }
@@ -441,9 +445,13 @@
                         method: 'POST',
                         headers: {'Content-Type': 'application/json'},
                         body: JSON.stringify({feedback: feedbackType})
-                    });
-                    if (resp.ok) {
+                    }).catch(() => null);
+                    if (resp && resp.ok) {
                         await loadState();
+                    } else if (resp) {
+                        await App.notifyHttpError(resp);
+                    } else {
+                        App.notifyNetworkError();
                     }
                 },
                 togglePreference: async function (categoryId) {
@@ -451,9 +459,13 @@
                         method: 'POST',
                         headers: {'Content-Type': 'application/json'},
                         body: JSON.stringify({categoryId: categoryId})
-                    });
-                    if (resp.ok) {
+                    }).catch(() => null);
+                    if (resp && resp.ok) {
                         await loadState();
+                    } else if (resp) {
+                        await App.notifyHttpError(resp);
+                    } else {
+                        App.notifyNetworkError();
                     }
                 },
                 openTrainingModal: async function () {

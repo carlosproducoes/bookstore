@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.order.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.core.audit.AuditService;
 import br.com.fatecmogidascruzes.bookstore.order.entities.Exchange;
 import br.com.fatecmogidascruzes.bookstore.order.entities.ExchangeItem;
@@ -28,7 +29,7 @@ public class RequestExchange {
     @Transactional
     public Long execute(Long customerId, Long orderId, boolean fullOrder, Long orderItemId, Integer quantity) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado."));
+                .orElseThrow(() -> new NotFoundException("Pedido não encontrado."));
 
         if (!order.getCustomer().getId().equals(customerId)) {
             throw new IllegalArgumentException("Este pedido não pertence ao cliente logado.");
@@ -64,7 +65,7 @@ public class RequestExchange {
             OrderItem oi = order.getItems().stream()
                     .filter(i -> i.getId().equals(orderItemId))
                     .findFirst()
-                    .orElseThrow(() -> new IllegalArgumentException("Item do pedido não encontrado."));
+                    .orElseThrow(() -> new NotFoundException("Item do pedido não encontrado."));
 
             int reqQty = (quantity != null && quantity > 0) ? quantity : 1;
             if (reqQty > oi.getQuantity()) {

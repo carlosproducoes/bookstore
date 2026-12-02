@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.order.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.catalog.entities.InventoryEntry;
 import br.com.fatecmogidascruzes.bookstore.catalog.repositories.InventoryEntryRepository;
 import br.com.fatecmogidascruzes.bookstore.checkout.entities.ExchangeCoupon;
@@ -43,7 +44,7 @@ public class ManageExchange {
     @Transactional
     public void authorizeExchange(Long exchangeId) {
         Exchange exchange = exchangeRepository.findById(exchangeId)
-                .orElseThrow(() -> new IllegalArgumentException("Solicitação de troca não encontrada."));
+                .orElseThrow(() -> new NotFoundException("Solicitação de troca não encontrada."));
 
         if (!"EM TROCA".equalsIgnoreCase(exchange.getStatus())) {
             throw new IllegalArgumentException("Somente solicitações com status EM TROCA podem ser autorizadas (RF0041). Status atual: " + exchange.getStatus());
@@ -66,7 +67,7 @@ public class ManageExchange {
     @Transactional
     public String confirmReceipt(Long exchangeId, boolean returnToInventory) {
         Exchange exchange = exchangeRepository.findById(exchangeId)
-                .orElseThrow(() -> new IllegalArgumentException("Solicitação de troca não encontrada."));
+                .orElseThrow(() -> new NotFoundException("Solicitação de troca não encontrada."));
 
         if (!"TROCA AUTORIZADA".equalsIgnoreCase(exchange.getStatus()) && !"EM TROCA".equalsIgnoreCase(exchange.getStatus())) {
             throw new IllegalArgumentException("Somente trocas com status TROCA AUTORIZADA ou EM TROCA podem ter recebimento confirmado (RF0043).");

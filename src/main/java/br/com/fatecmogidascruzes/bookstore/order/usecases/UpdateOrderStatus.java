@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.order.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.core.audit.AuditService;
 import br.com.fatecmogidascruzes.bookstore.order.entities.Order;
 import br.com.fatecmogidascruzes.bookstore.order.entities.OrderItem;
@@ -21,7 +22,7 @@ public class UpdateOrderStatus {
     @Transactional
     public void dispatchOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado."));
+                .orElseThrow(() -> new NotFoundException("Pedido não encontrado."));
 
         if (!"APROVADA".equalsIgnoreCase(order.getStatus())) {
             throw new IllegalArgumentException("Somente pedidos com status APROVADA podem ser despachados (RN0039). Status atual: " + order.getStatus());
@@ -39,7 +40,7 @@ public class UpdateOrderStatus {
     @Transactional
     public void confirmDelivery(Long orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new IllegalArgumentException("Pedido não encontrado."));
+                .orElseThrow(() -> new NotFoundException("Pedido não encontrado."));
 
         if (!"EM TRANSPORTE".equalsIgnoreCase(order.getStatus())) {
             throw new IllegalArgumentException("Somente pedidos com status EM TRANSPORTE podem ter entrega confirmada (RN0040). Status atual: " + order.getStatus());

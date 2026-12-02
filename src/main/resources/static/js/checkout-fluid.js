@@ -47,10 +47,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
-            const data = await response.json();
+            const data = await response.json().catch(() => null);
+            if (!response.ok && !(data && data.totals)) {
+                await App.notifyHttpError(response);
+                return;
+            }
             updateSummary(data);
         } catch (error) {
             console.error('AJAX Error:', error);
+            App.notifyNetworkError();
         } finally {
             hideLoader();
         }

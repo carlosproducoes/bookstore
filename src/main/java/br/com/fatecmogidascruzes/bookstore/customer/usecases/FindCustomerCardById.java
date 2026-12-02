@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.customer.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerCard;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerCardRepository;
 import br.com.fatecmogidascruzes.bookstore.core.usecase.UseCase;
@@ -20,6 +21,6 @@ public class FindCustomerCardById implements br.com.fatecmogidascruzes.bookstore
     @Transactional(readOnly = true)
     public CustomerCard execute(Input input) {
         return cardRepository.findByIdAndCustomer_Code(input.id(), input.customerCode())
-                .orElseThrow(() -> new IllegalArgumentException("Cartão não encontrado."));
+                .orElseThrow(() -> new NotFoundException("Cartão não encontrado."));
     }
 }

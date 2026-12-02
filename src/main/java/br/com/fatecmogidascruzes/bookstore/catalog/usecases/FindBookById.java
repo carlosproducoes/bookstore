@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.catalog.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.catalog.entities.Book;
 import br.com.fatecmogidascruzes.bookstore.catalog.repositories.BookRepository;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,6 @@ public class FindBookById {
 
     public Book execute(Long id) {
         return bookRepository.findById(id)
-            .orElseThrow(() -> new IllegalArgumentException("Livro não encontrado"));
+            .orElseThrow(() -> new NotFoundException("Livro não encontrado"));
     }
 }
