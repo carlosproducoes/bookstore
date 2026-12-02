@@ -18,7 +18,43 @@ from tests.base import (
     obter_velocidade,
 )
 
+PASTA_ENTREGA_12 = Path(__file__).resolve().parent / "entrega-12-chatbot-recomendacao"
 PASTA_ENTREGA_11 = Path(__file__).resolve().parent / "entrega-11-analise-vendas"
+
+CENARIOS_ENTREGA_12 = {
+    "1": (
+        "cenario-01-demonstracao-integracao-ia.py",
+        "Demonstração da integração com a IA Generativa (Ollama bookstation-v1 + Fallback Gemini) [RNF0044]",
+    ),
+    "2": (
+        "cenario-02-recomendacao-personalizada-cliente.py",
+        "Recomendação personalizada coerente com histórico ENTREGUE e preferências [RNF0044]",
+    ),
+    "3": (
+        "cenario-03-recomendacoes-distintas-clientes.py",
+        "Recomendações diferentes para dois clientes com históricos distintos [Critério 5]",
+    ),
+    "4": (
+        "cenario-04-ajuda-busca-livros.py",
+        "Ajuda na busca por livros pelo chat + Guardrail para livro inexistente [RNF0044]",
+    ),
+    "5": (
+        "cenario-05-resposta-duvidas-livros.py",
+        "Dúvidas da ficha técnica + Memória de Sessão (8 msgs) + Guardrail fora de escopo [RNF0044]",
+    ),
+    "6": (
+        "cenario-06-sugestao-conteudos-relevantes.py",
+        "Sugestão de conteúdos relevantes e trilha de leitura pelo chatbot [RNF0044]",
+    ),
+    "7": (
+        "cenario-07-avaliacao-feedback-util-nao-util.py",
+        "Avaliação de resposta como 👍 Útil ou 👎 Não útil com registro persistente [Critério 3.d]",
+    ),
+    "8": (
+        "cenario-08-apresentacao-treinamento-ajuste-fino.py",
+        "Treinamento / Fine-Tuning contínuo (dataset SFT .jsonl + pesos alterando recomendação) [Critério 3.c]",
+    ),
+}
 
 CENARIOS_ENTREGA_11 = {
     "1": (
@@ -73,44 +109,63 @@ def garantir_navegador_aberto(driver):
     return driver
 
 
-def carregar_e_rodar_cenario(driver, numero: str):
-    nome_arquivo, _ = CENARIOS_ENTREGA_11[numero]
-    caminho_arquivo = PASTA_ENTREGA_11 / nome_arquivo
+def carregar_e_rodar_cenario(driver, numero: str, entrega: str = "12"):
+    mapa = CENARIOS_ENTREGA_12 if entrega == "12" else CENARIOS_ENTREGA_11
+    pasta = PASTA_ENTREGA_12 if entrega == "12" else PASTA_ENTREGA_11
+    nome_arquivo, _ = mapa[numero]
+    caminho_arquivo = pasta / nome_arquivo
 
-    spec = importlib.util.spec_from_file_location(f"cenario_{numero}", caminho_arquivo)
+    spec = importlib.util.spec_from_file_location(f"entrega_{entrega}_cenario_{numero}", caminho_arquivo)
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
     modulo.rodar(driver)
 
 
-def exibir_menu():
+def exibir_menu(entrega_ativa: str):
     vel = obter_velocidade()
     nome_vel = "Rápido (0.5x)" if vel < 0.8 else ("Lento (1.5x)" if vel > 1.2 else "Normal (1.0x)")
-    print("\n" + "=" * 78)
-    print(" 🎓 CENTRAL DE APRESENTAÇÃO - ANÁLISE DE VENDAS (ENTREGA 11)")
+    mapa = CENARIOS_ENTREGA_12 if entrega_ativa == "12" else CENARIOS_ENTREGA_11
+    nome_pasta = "entrega-12-chatbot-recomendacao" if entrega_ativa == "12" else "entrega-11-analise-vendas"
+    titulo = (
+        "CHATBOT DE RECOMENDAÇÃO COM IA GENERATIVA (ENTREGA 12)"
+        if entrega_ativa == "12"
+        else "ANÁLISE DE VENDAS - GRÁFICO POR CATEGORIA (ENTREGA 11)"
+    )
+
+    print("\n" + "=" * 84)
+    print(f" 🎓 CENTRAL DE APRESENTAÇÃO - {titulo}")
     print(f" 🌐 Navegador: PERSISTENTE (não fecha ao final)  |  ⏱️ Velocidade: {nome_vel}")
-    print("=" * 78)
-    for num, (arquivo, descricao) in CENARIOS_ENTREGA_11.items():
+    print("=" * 84)
+    for num, (arquivo, descricao) in mapa.items():
         print(f"  [{num}] Cenário 0{num}: {descricao}")
-        print(f"      📄 tests/entrega-11-analise-vendas/{arquivo}")
-    print("-" * 78)
+        print(f"      📄 tests/{nome_pasta}/{arquivo}")
+    print("-" * 84)
     print("  [T] Rodar TODOS (1 ao 8) pausando com [ENTER] entre cada cenário")
+    print("  [E] Alternar Entrega Ativa (Entrega 12 Chatbot IA <-> Entrega 11 Análise de Vendas)")
     print("  [V] Alternar Velocidade (Normal -> Rápido -> Lento)")
     print("  [R] Resetar Banco de Dados (make db:reset)")
     print("  [0] Fechar Navegador e Sair")
-    print("=" * 78)
+    print("=" * 84)
 
 
 def menu_interativo():
+    entrega_ativa = "12"
     driver = garantir_navegador_aberto(None)
     try:
         while True:
-            exibir_menu()
-            opcao = input("👉 Digite o número do cenário (1-8), [T]odos, [V]elocidade, [R]eset ou [0] Sair: ").strip().upper()
+            mapa_atual = CENARIOS_ENTREGA_12 if entrega_ativa == "12" else CENARIOS_ENTREGA_11
+            exibir_menu(entrega_ativa)
+            opcao = input(
+                "👉 Digite o cenário (1-8), [T]odos, [E]ntrega, [V]elocidade, [R]eset ou [0] Sair: "
+            ).strip().upper()
 
             if opcao in ("0", "Q", "SAIR"):
                 print("\n👋 Encerrando e fechando o navegador...")
                 break
+
+            elif opcao == "E":
+                entrega_ativa = "11" if entrega_ativa == "12" else "12"
+                print(f"\n🔀 Alternado para a ENTREGA {entrega_ativa}!")
 
             elif opcao == "V":
                 atual = obter_velocidade()
@@ -124,10 +179,10 @@ def menu_interativo():
 
             elif opcao == "T":
                 driver = garantir_navegador_aberto(driver)
-                numeros = list(CENARIOS_ENTREGA_11.keys())
+                numeros = list(mapa_atual.keys())
                 for idx, num in enumerate(numeros):
                     try:
-                        carregar_e_rodar_cenario(driver, num)
+                        carregar_e_rodar_cenario(driver, num, entrega_ativa)
                     except Exception as erro:
                         print(f"\n❌ Erro no Cenário 0{num}: {erro}")
                         break
@@ -141,16 +196,16 @@ def menu_interativo():
                         if resp == "M":
                             break
 
-            elif opcao in CENARIOS_ENTREGA_11:
+            elif opcao in mapa_atual:
                 driver = garantir_navegador_aberto(driver)
                 try:
-                    carregar_e_rodar_cenario(driver, opcao)
+                    carregar_e_rodar_cenario(driver, opcao, entrega_ativa)
                     print("\n💡 O navegador permanece aberto na tela final para demonstração ao professor.")
                 except Exception as erro:
                     print(f"\n❌ Erro ao executar Cenário 0{opcao}: {erro}")
 
             else:
-                print(f"\n⚠️ Opção '{opcao}' inválida. Digite de 1 a 8, T, V, R ou 0.")
+                print(f"\n⚠️ Opção '{opcao}' inválida. Digite de 1 a 8, T, E, V, R ou 0.")
     except KeyboardInterrupt:
         print("\n\n👋 Apresentação finalizada pelo usuário.")
     finally:
@@ -158,16 +213,17 @@ def menu_interativo():
 
 
 def main():
-    # Se chamado com argumento (ex: python tests/menu.py all ou python tests/menu.py 1)
     if len(sys.argv) > 1:
         alvo = sys.argv[1].lower()
+        entrega = sys.argv[2] if len(sys.argv) > 2 else "12"
+        mapa = CENARIOS_ENTREGA_12 if entrega == "12" else CENARIOS_ENTREGA_11
         driver = abrir_navegador()
         try:
             if alvo == "all":
-                for num in CENARIOS_ENTREGA_11:
-                    carregar_e_rodar_cenario(driver, num)
-            elif alvo in CENARIOS_ENTREGA_11:
-                carregar_e_rodar_cenario(driver, alvo)
+                for num in mapa:
+                    carregar_e_rodar_cenario(driver, num, entrega)
+            elif alvo in mapa:
+                carregar_e_rodar_cenario(driver, alvo, entrega)
             else:
                 print(f"Argumento inválido: {alvo}. Use 1..8 ou all.")
                 sys.exit(1)

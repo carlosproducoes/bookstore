@@ -6,9 +6,11 @@ em todos os elementos interagidos durante a apresentação.
 import os
 import subprocess
 import time
+from pathlib import Path
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import Select
 from webdriver_manager.chrome import ChromeDriverManager
 
 URL_BASE = os.getenv("BASE_URL", "http://localhost:8080")
@@ -158,7 +160,10 @@ def clicar_id(driver, id_elemento: str, espera: float = 2.0):
     """Encontra um elemento pelo seu ID, destaca na tela e clica."""
     elemento = driver.find_element(By.ID, id_elemento)
     destacar_elemento(driver, elemento, classe_foco=CLASSE_FOCO_ACAO)
-    elemento.click()
+    try:
+        elemento.click()
+    except Exception:
+        driver.execute_script("arguments[0].click();", elemento)
     pausar(espera)
 
 
@@ -300,3 +305,164 @@ def obter_tempo_resposta_ms(driver) -> int:
     badge = driver.find_element(By.ID, "badge-response-time")
     destacar_elemento(driver, badge, classe_foco=CLASSE_FOCO_VALIDACAO)
     return int(badge.get_attribute("data-elapsed-ms"))
+
+
+# ==============================================================================
+# 🤖 FUNÇÕES DE NEGÓCIO: CHATBOT DE RECOMENDAÇÃO COM IA GENERATIVA (ENTREGA 12)
+# ==============================================================================
+
+def resetar_estado_chatbot_padrao():
+    """Restaura as sessões, mensagens com feedback e preferências iniciais a partir dos scripts database/populate/."""
+    raiz = Path(__file__).resolve().parents[1]
+    sql_limpeza = (
+        "SET FOREIGN_KEY_CHECKS=0; "
+        "TRUNCATE TABLE chat_messages; "
+        "TRUNCATE TABLE chat_sessions; "
+        "TRUNCATE TABLE category_customer; "
+        "SET FOREIGN_KEY_CHECKS=1;"
+    )
+    sql_18 = (raiz / "database/populate/018_populate_chat_sessions_table.sql").read_text(encoding="utf-8")
+    sql_25 = (raiz / "database/populate/025_populate_chat_messages_table.sql").read_text(encoding="utf-8")
+    sql_30 = (raiz / "database/populate/030_populate_category_customer_table.sql").read_text(encoding="utf-8")
+
+    comando = [
+        "docker", "exec", "-i", "bookstore-mysql",
+        "mysql", "--default-character-set=utf8mb4", "-u", "root", "-proot", "bookstore",
+        "-e", f"{sql_limpeza}\n{sql_30}\n{sql_18}\n{sql_25}",
+    ]
+    subprocess.run(comando, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def abrir_catalogo_como_cliente(driver, id_cliente: int = 1):
+    """Abre o catálogo no perfil CLIENTE, seleciona o cliente desejado e recalibra o modelo inicial."""
+    abrir_pagina(driver, "/customer-home?role=CUSTOMER", espera=1.2)
+    driver.execute_script("fetch('/api/chat/retrain', {method: 'POST'});")
+    pausar(0.4)
+    selecionar_cliente_simulacao(driver, id_cliente)
+
+
+def selecionar_cliente_simulacao(driver, id_cliente: int):
+    """Seleciona o cliente ativo no cabeçalho de simulação ('Simulando como:')."""
+    seletor = driver.find_element(By.ID, "simulation-customer-select")
+    valor_atual = seletor.get_attribute("value")
+    if str(valor_atual) != str(id_cliente):
+        destacar_elemento(driver, seletor, classe_foco=CLASSE_FOCO_ACAO)
+        Select(seletor).select_by_value(str(id_cliente))
+        pausar(1.4)
+    else:
+        destacar_elemento(driver, seletor, classe_foco=CLASSE_FOCO_ACAO)
+        pausar(0.6)
+
+
+def abrir_chatbot(driver):
+    """Abre o painel flutuante do Assistente Literário IA caso esteja fechado."""
+    painel = driver.find_element(By.ID, "chat-panel")
+    if "hidden" in (painel.get_attribute("class") or ""):
+        clicar_id(driver, "chat-toggle-btn", espera=1.0)
+        if "hidden" in (painel.get_attribute("class") or ""):
+            driver.execute_script("if (window.LesChat) window.LesChat.openPanel();")
+            pausar(0.8)
+    else:
+        focar_id(driver, "chat-panel", espera=0.5)
+
+
+def iniciar_nova_conversa_chatbot(driver):
+    """Clica no botão '🔄 Nova Conversa' para encerrar a sessão atual e limpar o histórico do chat."""
+    abrir_chatbot(driver)
+    clicar_id(driver, "btn-new-chat-session", espera=1.0)
+
+
+def enviar_mensagem_chatbot(driver, texto_pergunta: str) -> dict:
+    """Digita uma pergunta no campo do chatbot, envia e retorna os dados da resposta gerada pela IA."""
+    abrir_chatbot(driver)
+    mensagens_antes = len(driver.find_elements(By.CSS_SELECTOR, ".chat-ai-message"))
+
+    campo = driver.find_element(By.ID, "chat-input")
+    destacar_elemento(driver, campo, classe_foco=CLASSE_FOCO_ACAO)
+    campo.clear()
+    campo.send_keys(texto_pergunta)
+    pausar(0.6)
+
+    clicar_id(driver, "chat-send-btn", espera=1.0)
+
+    # Aguarda a resposta da IA (Ollama local com timeout 15s ou fallback Gemini)
+    inicio = time.time()
+    while time.time() - inicio < 20:
+        msgs = driver.find_elements(By.CSS_SELECTOR, ".chat-ai-message")
+        if len(msgs) > mensagens_antes:
+            break
+        time.sleep(0.3)
+
+    pausar(0.8)
+    return obter_ultima_resposta_chatbot(driver)
+
+
+def obter_ultima_resposta_chatbot(driver) -> dict:
+    """Lê a última mensagem respondida pela IA no chat, aplica foco verde de validação e extrai livros/motor."""
+    msgs = driver.find_elements(By.CSS_SELECTOR, ".chat-ai-message")
+    if not msgs:
+        return {"id": 0, "texto": "", "motor": "", "titulos_recomendados": [], "feedback": None}
+
+    ultima = msgs[-1]
+    destacar_elemento(driver, ultima, classe_foco=CLASSE_FOCO_VALIDACAO)
+
+    msg_id = int(ultima.get_attribute("data-message-id") or "0")
+    texto = ultima.find_element(By.CSS_SELECTOR, ".chat-ai-text").text
+    motor = ultima.find_element(By.CSS_SELECTOR, ".chat-engine-badge").text
+    cards = ultima.find_elements(By.CSS_SELECTOR, ".chat-book-card")
+    titulos = [c.get_attribute("data-book-title") for c in cards]
+
+    status_els = ultima.find_elements(By.CSS_SELECTOR, ".chat-feedback-status")
+    feedback = status_els[0].get_attribute("data-feedback") if status_els else None
+
+    pausar(1.0)
+    return {
+        "id": msg_id,
+        "texto": texto,
+        "motor": motor,
+        "titulos_recomendados": titulos,
+        "feedback": feedback,
+    }
+
+
+def avaliar_ultima_resposta_chatbot(driver, tipo_feedback: str = "HELPFUL") -> dict:
+    """Clica em '👍 Útil' (HELPFUL) ou '👎 Não útil' (UNHELPFUL) na última resposta da IA."""
+    ultima = obter_ultima_resposta_chatbot(driver)
+    msg_id = ultima["id"]
+    prefixo = "btn-helpful-" if tipo_feedback.upper() == "HELPFUL" else "btn-unhelpful-"
+    clicar_id(driver, f"{prefixo}{msg_id}", espera=1.2)
+    return obter_ultima_resposta_chatbot(driver)
+
+
+def abrir_modal_treinamento_ia(driver) -> dict:
+    """Abre o modal '🧠 Fine-Tuning' do chatbot, destaca os indicadores e retorna as métricas."""
+    abrir_chatbot(driver)
+    clicar_id(driver, "btn-open-training-modal", espera=1.2)
+    focar_id(driver, "training-architecture-card", espera=0.8)
+    focar_id(driver, "training-metrics-grid", espera=0.8)
+
+    return {
+        "versao": obter_texto_id(driver, "metric-model-version"),
+        "vendas": obter_texto_id(driver, "metric-sales-count"),
+        "feedbacks": obter_texto_id(driver, "metric-feedbacks-count"),
+        "progresso_auto_retreino": obter_texto_id(driver, "metric-auto-retrain-progress"),
+        "exemplos_sft": obter_texto_id(driver, "metric-sft-examples"),
+        "previa_jsonl": obter_texto_id(driver, "training-dataset-preview"),
+    }
+
+
+def executar_retreinamento_ia_no_modal(driver) -> dict:
+    """Clica no botão '🔄 Consolidar Novos Dados / Gerar .jsonl Agora' dentro do modal de Fine-Tuning."""
+    clicar_id(driver, "btn-retrain-model", espera=1.5)
+    focar_id(driver, "training-dataset-preview", espera=1.0)
+    return {
+        "versao": obter_texto_id(driver, "metric-model-version"),
+        "exemplos_sft": obter_texto_id(driver, "metric-sft-examples"),
+        "previa_jsonl": obter_texto_id(driver, "training-dataset-preview"),
+    }
+
+
+def fechar_modal_treinamento_ia(driver):
+    """Fecha o modal de Fine-Tuning da IA."""
+    clicar_id(driver, "btn-close-training-modal", espera=0.8)
+

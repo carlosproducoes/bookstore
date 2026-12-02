@@ -54,6 +54,7 @@ db\:reset:
 	@docker compose restart app
 
 .PHONY: test apresentar \
+        chat-1 chat-2 chat-3 chat-4 chat-5 chat-6 chat-7 chat-8 chat-all \
         analise-1 analise-2 analise-3 analise-4 analise-5 analise-6 analise-7 analise-8 analise-all \
         cenario-1 cenario-2 cenario-3 cenario-4 cenario-5 cenario-6 cenario-7 cenario-8 cenario-9 cenario-10 cenario-11 cenario-all \
         test-1 test-2 test-3 test-4 test-5 test-6 test-7 test-8 test-9 test-10 test-11 test-all \
@@ -67,11 +68,42 @@ kanban:
 	@python3 -m http.server 3000 --directory docs
 
 # ==============================================================================
-# 🎓 ENTREGA 11: ANÁLISE DE VENDAS (NOVO PADRÃO EM tests/)
+# 🤖 ENTREGA 12: CHATBOT DE RECOMENDAÇÃO COM IA GENERATIVA
 # ==============================================================================
 
 test apresentar:
 	@.venv/bin/python tests/menu.py
+
+chat-1:
+	@.venv/bin/python tests/entrega-12-chatbot-recomendacao/cenario-01-demonstracao-integracao-ia.py
+
+chat-2:
+	@.venv/bin/python tests/entrega-12-chatbot-recomendacao/cenario-02-recomendacao-personalizada-cliente.py
+
+chat-3:
+	@.venv/bin/python tests/entrega-12-chatbot-recomendacao/cenario-03-recomendacoes-distintas-clientes.py
+
+chat-4:
+	@.venv/bin/python tests/entrega-12-chatbot-recomendacao/cenario-04-ajuda-busca-livros.py
+
+chat-5:
+	@.venv/bin/python tests/entrega-12-chatbot-recomendacao/cenario-05-resposta-duvidas-livros.py
+
+chat-6:
+	@.venv/bin/python tests/entrega-12-chatbot-recomendacao/cenario-06-sugestao-conteudos-relevantes.py
+
+chat-7:
+	@.venv/bin/python tests/entrega-12-chatbot-recomendacao/cenario-07-avaliacao-feedback-util-nao-util.py
+
+chat-8:
+	@.venv/bin/python tests/entrega-12-chatbot-recomendacao/cenario-08-apresentacao-treinamento-ajuste-fino.py
+
+chat-all:
+	@.venv/bin/python tests/menu.py all 12
+
+# ==============================================================================
+# 🎓 ENTREGA 11: ANÁLISE DE VENDAS (NOVO PADRÃO EM tests/)
+# ==============================================================================
 
 analise-1:
 	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-01-consulta-uma-categoria-periodo.py
@@ -98,7 +130,7 @@ analise-8:
 	@.venv/bin/python tests/entrega-11-analise-vendas/cenario-08-tempo-resposta-menor-1-segundo.py
 
 analise-all:
-	@.venv/bin/python tests/menu.py all
+	@.venv/bin/python tests/menu.py all 11
 
 # ==============================================================================
 # 📦 ENTREGAS ANTERIORES (Serão migradas após a apresentação de hoje)
