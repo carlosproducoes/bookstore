@@ -8,10 +8,24 @@ services:
       - .:/app
       - /app/target
       - maven_cache:/root/.m2
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASS}
+      OLLAMA_API_URL: ${OLLAMA_API_URL:-http://host.docker.internal:11434/api/chat}
+      OLLAMA_MODEL_NAME: ${OLLAMA_MODEL_NAME:-bookstation-v1}
+      OLLAMA_TIMEOUT_SECONDS: ${OLLAMA_TIMEOUT_SECONDS:-15}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_API_BASE_URL: ${GEMINI_API_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/models}
+      GEMINI_MODEL_NAME: ${GEMINI_MODEL_NAME:-gemini-2.5-flash}
+      GEMINI_TIMEOUT_SECONDS: ${GEMINI_TIMEOUT_SECONDS:-12}
+      AI_TEMPERATURE: ${AI_TEMPERATURE:-0.2}
+      AI_TOP_P: ${AI_TOP_P:-0.9}
+      AI_SESSION_MEMORY_LIMIT: ${AI_SESSION_MEMORY_LIMIT:-8}
+      AI_MAX_BOOK_CARDS: ${AI_MAX_BOOK_CARDS:-3}
+      AI_AUTO_RETRAIN_FEEDBACK_THRESHOLD: ${AI_AUTO_RETRAIN_FEEDBACK_THRESHOLD:-5}
     depends_on:
       - mysql
 

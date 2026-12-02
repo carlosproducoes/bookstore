@@ -1,10 +1,15 @@
 package br.com.fatecmogidascruzes.bookstore.customer.entities;
 
+import br.com.fatecmogidascruzes.bookstore.catalog.entities.Category;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.OneToMany;
@@ -65,6 +70,14 @@ public class Customer {
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CustomerCard> cards = new ArrayList<>();
+
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+        name = "category_customer",
+        joinColumns = @JoinColumn(name = "customer_id"),
+        inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
+    private List<Category> preferredCategories = new ArrayList<>();
 
     @Column(length = 120)
     private String street;
@@ -210,5 +223,13 @@ public class Customer {
     public void addCard(CustomerCard card) {
         card.setCustomer(this);
         cards.add(card);
+    }
+
+    public List<Category> getPreferredCategories() {
+        return preferredCategories;
+    }
+
+    public void setPreferredCategories(List<Category> preferredCategories) {
+        this.preferredCategories = preferredCategories;
     }
 }
