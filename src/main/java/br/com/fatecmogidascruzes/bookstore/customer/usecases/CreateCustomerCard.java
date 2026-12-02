@@ -23,7 +23,7 @@ public class CreateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     }
 
     public record Input(String customerCode, CardData data) {}
-    public record CardData(String number, String holderName, String brand, String securityCode, boolean preferred) {}
+    public record CardData(String cardNumber, String printedName, Long brandId, String securityCode, boolean preferred) {}
 
     @Override
     @Transactional
@@ -45,12 +45,12 @@ public class CreateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     }
 
     private void validate(CardData data, boolean requireSensitiveData) {
-        if (data == null || blank(data.holderName()) || blank(data.brand())
-                || (requireSensitiveData && (blank(data.number()) || blank(data.securityCode())))) {
+        if (data == null || blank(data.printedName()) || data.brandId() == null
+                || (requireSensitiveData && (blank(data.cardNumber()) || blank(data.securityCode())))) {
             throw new IllegalArgumentException("Preencha todos os campos obrigatórios do cartão.");
         }
-        if (!blank(data.number())) {
-            String number = digits(data.number());
+        if (!blank(data.cardNumber())) {
+            String number = digits(data.cardNumber());
             if (number.length() < 13 || number.length() > 19 || !validLuhn(number)) {
                 throw new IllegalArgumentException("Número de cartão inválido.");
             }
@@ -58,19 +58,19 @@ public class CreateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
         if (!blank(data.securityCode()) && !data.securityCode().matches("\\d{3,4}")) {
             throw new IllegalArgumentException("Código de segurança inválido.");
         }
-        if (brandRepository.findByNameIgnoreCase(data.brand()).isEmpty()) {
+        if (brandRepository.findById(data.brandId()).isEmpty()) {
             throw new IllegalArgumentException("Bandeira não cadastrada.");
         }
     }
 
     private void apply(CustomerCard card, CardData data) {
-        if (!blank(data.number())) {
-            String number = digits(data.number());
+        if (!blank(data.cardNumber())) {
+            String number = digits(data.cardNumber());
             card.setCardNumber(encoder.encode(number));
         }
-        card.setPrintedName(data.holderName().trim().toUpperCase());
+        card.setPrintedName(data.printedName().trim().toUpperCase());
         if (!blank(data.securityCode())) card.setSecurityCode(encoder.encode(data.securityCode()));
-        card.setBrand(brandRepository.findByNameIgnoreCase(data.brand()).orElseThrow());
+        card.setBrand(brandRepository.findById(data.brandId()).orElseThrow());
         card.setPreferred(data.preferred());
     }
 

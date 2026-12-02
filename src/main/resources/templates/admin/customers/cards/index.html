@@ -1,14 +1,43 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-  <head th:replace="~{fragments/layout :: head('Cartões do cliente')}"></head>
-  <body class="bg-slate-50">
-    <header class="border-b bg-white"><div class="mx-auto flex max-w-5xl justify-between px-4 py-3"><a href="/admin/customers" class="font-extrabold">Livraria LES</a><a th:href="@{/admin/customers/{code}(code=${customerCode})}" class="text-sm font-semibold text-slate-600">Voltar ao cliente</a></div></header>
-    <main class="mx-auto max-w-5xl px-4 py-8">
-      <div class="mb-6 flex items-center justify-between"><h1 class="text-3xl font-black">Cartões de crédito</h1><a th:href="@{/admin/customers/{code}/cards/new(code=${customerCode})}" class="rounded-xl bg-slate-900 px-4 py-3 font-bold text-white">Novo cartão</a></div>
-      <div class="grid gap-4 md:grid-cols-2">
-        <article th:each="card : ${cards}" class="rounded-2xl border bg-white p-5"><div class="flex items-start justify-between"><div><h2 class="font-bold"><span th:text="${card.brand.name}">Visa</span> final <span th:text="${card.lastFour}">1234</span></h2><p class="text-sm text-slate-500" th:text="${card.holderName}">NOME</p></div><span th:if="${card.preferred}" class="rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-800">Preferencial</span></div><div class="mt-4 flex gap-3 text-sm"><a th:href="@{/admin/customers/{code}/cards/{id}/edit(code=${customerCode},id=${card.id})}" class="font-semibold">Editar</a><form th:if="${!card.preferred}" th:action="@{/admin/customers/{code}/cards/{id}/preferred(code=${customerCode},id=${card.id})}" method="post"><button class="font-semibold">Definir como preferencial</button></form><form th:action="@{/admin/customers/{code}/cards/{id}/delete(code=${customerCode},id=${card.id})}" method="post"><button class="font-semibold text-rose-700">Excluir</button></form></div></article>
-        <p th:if="${#lists.isEmpty(cards)}" class="rounded-2xl border bg-white p-6 text-slate-500">Nenhum cartão cadastrado.</p>
+<head th:replace="~{fragments/layout :: head('Cartões do cliente')}"></head>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active='clientes')}"></header>
+<main class="page max-w-5xl">
+  <div th:replace="~{fragments/ui :: pageHeader(title='Cartões de crédito', subtitle=${'Cliente ' + customerCode}, backUrl=${'/admin/customers/' + customerCode}, backLabel='Detalhes do cliente', actions=~{::#acoes-cartoes})}">
+    <div id="acoes-cartoes" th:remove="tag">
+      <a th:href="@{/admin/customers/{code}/cards/new(code=${customerCode})}" id="btn-new-card" class="btn-primary">Novo cartão</a>
+    </div>
+  </div>
+  <div th:replace="~{fragments/ui :: flash}"></div>
+  <p th:unless="${#lists.isEmpty(cards)}" class="field-help mt-2">O cartão preferencial é sugerido primeiro no pagamento. Sempre há um preferencial.</p>
+
+  <!-- A lista já vem com o preferencial primeiro (findByCustomer_CodeOrderByPreferredDescId). -->
+  <div class="mt-6 grid gap-4 md:grid-cols-2">
+    <article th:each="card : ${cards}" class="card flex flex-col" th:id="${'card-' + card.id}"
+             th:classappend="${card.preferred} ? 'border-2 border-slate-900' : ''">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold" th:text="${card.brand.name}">Visa</h2>
+          <p class="text-sm uppercase tracking-wide text-slate-500" th:text="${card.printedName}">NOME</p>
+        </div>
+        <span th:if="${card.preferred}" class="badge bg-emerald-100 text-emerald-800">Preferencial</span>
       </div>
-    </main>
-  </body>
+      <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+        <a th:href="@{/admin/customers/{code}/cards/{id}/edit(code=${customerCode},id=${card.id})}" class="btn-secondary px-3 py-1.5 text-xs">Editar</a>
+        <form th:unless="${card.preferred}" th:action="@{/admin/customers/{code}/cards/{id}/preferred(code=${customerCode},id=${card.id})}" method="post" class="m-0">
+          <button type="submit" class="btn-secondary px-3 py-1.5 text-xs">Definir como preferencial</button>
+        </form>
+        <form th:action="@{/admin/customers/{code}/cards/{id}/delete(code=${customerCode},id=${card.id})}" method="post" class="m-0">
+          <button type="submit" class="btn-danger px-3 py-1.5 text-xs"
+                  th:attr="data-confirm=${card.preferred and #lists.size(cards) > 1} ? 'Clique de novo — outro cartão vira o preferencial' : 'Clique de novo para excluir'">Excluir</button>
+        </form>
+      </div>
+    </article>
+  </div>
+  <th:block th:if="${#lists.isEmpty(cards)}">
+    <div th:replace="~{fragments/ui :: emptyState(title='Nenhum cartão cadastrado', text='O primeiro cartão cadastrado vira o preferencial.', actionUrl=${'/admin/customers/' + customerCode + '/cards/new'}, actionLabel='Novo cartão', id='cards-empty')}"></div>
+  </th:block>
+</main>
+</body>
 </html>

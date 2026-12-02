@@ -13,6 +13,7 @@ Fonte única do padrão visual. Toda tela nova ou alterada segue este guia, seja
 | Componentes (alerta, badge, título, vazio, campo, resumo, simulação, capa) | `templates/fragments/ui.html` |
 | Campos de endereço | `templates/fragments/address-fields.html` |
 | Campos de cartão | `templates/fragments/card-fields.html` |
+| Campos do cliente (dados pessoais, senha com checklist) | `templates/fragments/customer-fields.html` |
 | Página de erro (400, 403, 404, 405, 500) | `templates/error.html` |
 | CSS puro (fonte, foco, capas desenhadas) | `static/css/app.css` |
 | JS comum (avisos, máscaras, confirmação, alternar, estados/cidades) | `static/js/app.js` |
@@ -75,6 +76,8 @@ Todos os fragmentos de `ui.html` usam **parâmetros nomeados**; os opcionais pod
 | `ui :: bookCover(book, size?, muted?)` | `size`: `sm` (carrinho, chat), `md` (catálogo) ou `lg` (detalhe) |
 | `address-fields :: fields(prefix?, showType?, showNotes?, idPrefix?)` | `prefix='deliveryAddress.'` para objeto aninhado |
 | `card-fields :: fields(brands, isNew?, showPreferred?)` | propriedades `cardNumber`, `printedName`, `brandId`, `securityCode`, `preferred` |
+| `customer-fields :: personal` | nome, gênero, nascimento, CPF, e-mail, tipo de telefone, DDD, número (cadastro e edição de cliente) |
+| `customer-fields :: password(name, confirmName)` | senha + confirmação com checklist ao vivo das regras |
 
 ### Conteúdo dentro do fragmento (`actions`, `content`)
 
@@ -125,6 +128,7 @@ Carregado em toda página pelo `layout :: head`. Não precisa incluir.
 | Dois cliques | `<button class="btn-danger" data-confirm="Clique de novo para excluir">Excluir</button>` |
 | Mostrar/ocultar | `<button data-toggle-target="filtros" aria-controls="filtros" aria-expanded="false">` |
 | Estados e cidades | automático dentro de `address-fields :: fields` (dados em `/data/municipios/UF.json`) |
+| Regras de senha | `data-password-rules="id-da-lista"` na senha e `data-password-confirm="id-da-senha"` na confirmação (já incluso em `customer-fields :: password`) |
 
 ## 7. Erros: onde cada um aparece
 

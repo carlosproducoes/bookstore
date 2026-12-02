@@ -85,6 +85,13 @@ public class StyleguideController {
         private Long brandId;
         private String securityCode;
         private boolean preferred = true;
+        private String gender = "Feminino";
+        private java.time.LocalDate birth = java.time.LocalDate.of(1990, 5, 20);
+        private String phoneType = "Celular";
+        private String ddd = "11";
+        private String phoneNumber = "912345678";
+        private String password;
+        private String passwordConfirmation;
 
         public String getName() { return name; }
         public void setName(String name) { this.name = name; }
@@ -124,5 +131,19 @@ public class StyleguideController {
         public void setSecurityCode(String securityCode) { this.securityCode = securityCode; }
         public boolean isPreferred() { return preferred; }
         public void setPreferred(boolean preferred) { this.preferred = preferred; }
+        public String getGender() { return gender; }
+        public void setGender(String gender) { this.gender = gender; }
+        public java.time.LocalDate getBirth() { return birth; }
+        public void setBirth(java.time.LocalDate birth) { this.birth = birth; }
+        public String getPhoneType() { return phoneType; }
+        public void setPhoneType(String phoneType) { this.phoneType = phoneType; }
+        public String getDdd() { return ddd; }
+        public void setDdd(String ddd) { this.ddd = ddd; }
+        public String getPhoneNumber() { return phoneNumber; }
+        public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
+        public String getPassword() { return password; }
+        public void setPassword(String password) { this.password = password; }
+        public String getPasswordConfirmation() { return passwordConfirmation; }
+        public void setPasswordConfirmation(String passwordConfirmation) { this.passwordConfirmation = passwordConfirmation; }
     }
 }

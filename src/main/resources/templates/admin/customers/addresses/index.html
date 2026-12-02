@@ -1,19 +1,43 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-  <head th:replace="~{fragments/layout :: head('Endereços do cliente')}"></head>
-  <body class="bg-slate-50">
-    <header class="border-b bg-white"><div class="mx-auto flex max-w-5xl justify-between px-4 py-3"><a href="/admin/customers" class="font-extrabold">Livraria LES</a><a th:href="@{/admin/customers/{code}(code=${customerCode})}" class="text-sm font-semibold text-slate-600">Voltar ao cliente</a></div></header>
-    <main class="mx-auto max-w-5xl px-4 py-8">
-      <div class="mb-6 flex items-center justify-between"><h1 class="text-3xl font-black">Endereços</h1><a th:href="@{/admin/customers/{code}/addresses/new(code=${customerCode})}" class="rounded-xl bg-slate-900 px-4 py-3 font-bold text-white">Novo endereço</a></div>
-      <p th:if="${formError}" th:text="${formError}" class="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-rose-800"></p>
-      <div class="grid gap-4 md:grid-cols-2">
-        <article th:each="address : ${addresses}" class="rounded-2xl border bg-white p-5">
-          <div class="flex items-start justify-between gap-3"><div><h2 class="font-bold" th:text="${address.label}">Casa</h2><p class="text-sm text-slate-500"><span th:text="${address.type}">Entrega</span> · <span th:text="${address.residenceType}">Casa</span></p></div><a th:href="@{/admin/customers/{code}/addresses/{id}/edit(code=${customerCode},id=${address.id})}" class="text-sm font-semibold">Editar</a></div>
-          <p class="mt-3 text-sm"><span th:text="${address.streetType}">Rua</span> <span th:text="${address.street}">Flores</span>, <span th:text="${address.number}">10</span><br><span th:text="${address.neighborhood}">Centro</span><br><span th:text="${address.cep}">01000-000</span> · <span th:text="${address.city}">Maceió</span>/<span th:text="${address.state}">AL</span><br><span th:text="${address.country}">Brasil</span></p>
-          <form th:action="@{/admin/customers/{code}/addresses/{id}/delete(code=${customerCode},id=${address.id})}" method="post" class="mt-4"><button class="text-sm font-semibold text-rose-700">Excluir endereço</button></form>
-        </article>
-        <p th:if="${#lists.isEmpty(addresses)}" class="rounded-2xl border bg-white p-6 text-slate-500">Nenhum endereço cadastrado.</p>
+<head th:replace="~{fragments/layout :: head('Endereços do cliente')}"></head>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active='clientes')}"></header>
+<main class="page max-w-5xl">
+  <div th:replace="~{fragments/ui :: pageHeader(title='Endereços', subtitle=${'Cliente ' + customerCode}, backUrl=${'/admin/customers/' + customerCode}, backLabel='Detalhes do cliente', actions=~{::#acoes-enderecos})}">
+    <div id="acoes-enderecos" th:remove="tag">
+      <a th:href="@{/admin/customers/{code}/addresses/new(code=${customerCode})}" id="btn-new-address" class="btn-primary">Novo endereço</a>
+    </div>
+  </div>
+  <div th:replace="~{fragments/ui :: flash}"></div>
+
+  <div class="mt-6 grid gap-4 md:grid-cols-2">
+    <article th:each="address : ${addresses}" class="address-card card flex flex-col" th:id="${'address-' + address.id}">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold" th:text="${address.label}">Casa</h2>
+          <p class="text-sm text-slate-500" th:text="${address.residenceType}">Casa</p>
+        </div>
+        <span class="badge bg-slate-100 text-slate-700" th:text="${address.type}">Entrega</span>
       </div>
-    </main>
-  </body>
+      <p class="mt-3 flex-1 text-sm leading-relaxed text-slate-700">
+        <span th:text="${address.streetType + ' ' + address.street + ', ' + address.number}">Rua das Flores, 10</span><br>
+        <span th:text="${address.neighborhood}">Centro</span><br>
+        <span th:text="${address.cep + ' · ' + address.city + '/' + address.state}">01000-000 · São Paulo/SP</span><br>
+        <span th:text="${address.country}">Brasil</span>
+        <th:block th:if="${address.notes != null and !#strings.isEmpty(address.notes)}"><br><span class="text-slate-500" th:text="${address.notes}">Obs.</span></th:block>
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+        <a th:href="@{/admin/customers/{code}/addresses/{id}/edit(code=${customerCode},id=${address.id})}" class="btn-secondary px-3 py-1.5 text-xs">Editar</a>
+        <form th:action="@{/admin/customers/{code}/addresses/{id}/delete(code=${customerCode},id=${address.id})}" method="post" class="m-0">
+          <button type="submit" class="btn-danger px-3 py-1.5 text-xs" data-confirm="Clique de novo para excluir">Excluir endereço</button>
+        </form>
+      </div>
+    </article>
+  </div>
+  <th:block th:if="${#lists.isEmpty(addresses)}">
+    <div th:replace="~{fragments/ui :: emptyState(title='Nenhum endereço cadastrado', text='Cadastre ao menos um endereço de entrega e um de cobrança.', actionUrl=${'/admin/customers/' + customerCode + '/addresses/new'}, actionLabel='Novo endereço', id='addresses-empty')}"></div>
+  </th:block>
+</main>
+</body>
 </html>

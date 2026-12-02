@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AddressController {
@@ -48,15 +49,16 @@ public class AddressController {
 
     @PostMapping("/admin/customers/{customerCode}/addresses")
     public String store(@PathVariable String customerCode, @Valid @ModelAttribute("addressForm") AddressForm form,
-                        BindingResult bindingResult, Model model) {
+                        BindingResult bindingResult, Model model, RedirectAttributes redirect) {
         if (bindingResult.hasErrors()) {
             return formView(customerCode, form, model);
         }
         try {
             createCustomerAddress.execute(new CreateCustomerAddress.Input(customerCode, form.toData()));
+            redirect.addFlashAttribute("success", "Endereço cadastrado.");
             return "redirect:/admin/customers/" + customerCode + "/addresses";
         } catch (IllegalArgumentException exception) {
-            model.addAttribute("formError", exception.getMessage());
+            model.addAttribute("error", exception.getMessage());
             return formView(customerCode, form, model);
         }
     }
@@ -72,7 +74,7 @@ public class AddressController {
     @PostMapping("/admin/customers/{customerCode}/addresses/{id}")
     public String update(@PathVariable String customerCode, @PathVariable Long id,
                          @Valid @ModelAttribute("addressForm") AddressForm form,
-                         BindingResult bindingResult, Model model) {
+                         BindingResult bindingResult, Model model, RedirectAttributes redirect) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("customerCode", customerCode);
             model.addAttribute("addressId", id);
@@ -80,9 +82,10 @@ public class AddressController {
         }
         try {
             updateCustomerAddress.execute(new UpdateCustomerAddress.Input(customerCode, id, form.toData()));
+            redirect.addFlashAttribute("success", "Endereço atualizado.");
             return "redirect:/admin/customers/" + customerCode + "/addresses";
         } catch (IllegalArgumentException exception) {
-            model.addAttribute("formError", exception.getMessage());
+            model.addAttribute("error", exception.getMessage());
             model.addAttribute("customerCode", customerCode);
             model.addAttribute("addressId", id);
             return formView(customerCode, form, model);
@@ -90,16 +93,14 @@ public class AddressController {
     }
 
     @PostMapping("/admin/customers/{customerCode}/addresses/{id}/delete")
-    public String delete(@PathVariable String customerCode, @PathVariable Long id, Model model) {
+    public String delete(@PathVariable String customerCode, @PathVariable Long id, RedirectAttributes redirect) {
         try {
             deleteCustomerAddress.execute(new DeleteCustomerAddress.Input(customerCode, id));
-            return "redirect:/admin/customers/" + customerCode + "/addresses";
+            redirect.addFlashAttribute("success", "Endereço excluído.");
         } catch (IllegalArgumentException exception) {
-            model.addAttribute("customerCode", customerCode);
-            model.addAttribute("addresses", findCustomerAddresses.execute(customerCode));
-            model.addAttribute("formError", exception.getMessage());
-            return "admin/customers/addresses/index";
+            redirect.addFlashAttribute("error", exception.getMessage());
         }
+        return "redirect:/admin/customers/" + customerCode + "/addresses";
     }
 
     private String formView(String customerCode, AddressForm form, Model model) {
@@ -108,16 +109,16 @@ public class AddressController {
     }
 
     public record AddressForm(
-            @NotBlank String label,
-            @NotBlank String type,
-            @NotBlank String residenceType,
-            @NotBlank String streetType,
-            @NotBlank String street,
-            @NotBlank String number,
-            @NotBlank String neighborhood,
-            @NotBlank String cep,
-            @NotBlank String city,
-            @NotBlank String state,
+            @NotBlank(message = "Informe a identificação do endereço.") String label,
+            @NotBlank(message = "Selecione o tipo de endereço.") String type,
+            @NotBlank(message = "Selecione o tipo de residência.") String residenceType,
+            @NotBlank(message = "Selecione o tipo de logradouro.") String streetType,
+            @NotBlank(message = "Informe o logradouro.") String street,
+            @NotBlank(message = "Informe o número.") String number,
+            @NotBlank(message = "Informe o bairro.") String neighborhood,
+            @NotBlank(message = "Informe o CEP.") String cep,
+            @NotBlank(message = "Selecione a cidade.") String city,
+            @NotBlank(message = "Selecione o estado.") String state,
             String notes) {
         public AddressForm() {
             this(null, null, null, null, null, null, null, null, null, null, null);

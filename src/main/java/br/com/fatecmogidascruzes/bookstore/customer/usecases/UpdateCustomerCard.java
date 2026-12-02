@@ -28,7 +28,10 @@ public class UpdateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     public CustomerCard execute(Input input) {
         CustomerCard card = findCustomerCardById.execute(new FindCustomerCardById.Input(input.customerCode(), input.id()));
         validate(input.data(), false);
+        boolean wasPreferred = Boolean.TRUE.equals(card.isPreferred());
         apply(card, input.data());
+        // Sempre há um preferencial: para trocá-lo, defina outro cartão como preferencial.
+        if (wasPreferred) card.setPreferred(true);
         if (input.data().preferred()) setPreferredForCustomer(input.customerCode(), card);
         return cardRepository.save(card);
     }
@@ -39,12 +42,12 @@ public class UpdateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     }
 
     private void validate(CreateCustomerCard.CardData data, boolean requireSensitiveData) {
-        if (data == null || blank(data.holderName()) || blank(data.brand())
-                || (requireSensitiveData && (blank(data.number()) || blank(data.securityCode())))) {
+        if (data == null || blank(data.printedName()) || data.brandId() == null
+                || (requireSensitiveData && (blank(data.cardNumber()) || blank(data.securityCode())))) {
             throw new IllegalArgumentException("Preencha todos os campos obrigatórios do cartão.");
         }
-        if (!blank(data.number())) {
-            String number = digits(data.number());
+        if (!blank(data.cardNumber())) {
+            String number = digits(data.cardNumber());
             if (number.length() < 13 || number.length() > 19 || !validLuhn(number)) {
                 throw new IllegalArgumentException("Número de cartão inválido.");
             }
@@ -52,19 +55,19 @@ public class UpdateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
         if (!blank(data.securityCode()) && !data.securityCode().matches("\\d{3,4}")) {
             throw new IllegalArgumentException("Código de segurança inválido.");
         }
-        if (brandRepository.findByNameIgnoreCase(data.brand()).isEmpty()) {
+        if (brandRepository.findById(data.brandId()).isEmpty()) {
             throw new IllegalArgumentException("Bandeira não cadastrada.");
         }
     }
 
     private void apply(CustomerCard card, CreateCustomerCard.CardData data) {
-        if (!blank(data.number())) {
-            String number = digits(data.number());
+        if (!blank(data.cardNumber())) {
+            String number = digits(data.cardNumber());
             card.setCardNumber(encoder.encode(number));
         }
-        card.setPrintedName(data.holderName().trim().toUpperCase());
+        card.setPrintedName(data.printedName().trim().toUpperCase());
         if (!blank(data.securityCode())) card.setSecurityCode(encoder.encode(data.securityCode()));
-        card.setBrand(brandRepository.findByNameIgnoreCase(data.brand()).orElseThrow());
+        card.setBrand(brandRepository.findById(data.brandId()).orElseThrow());
         card.setPreferred(data.preferred());
     }
 

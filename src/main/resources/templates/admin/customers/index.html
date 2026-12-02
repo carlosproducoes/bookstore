@@ -1,71 +1,89 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-  <head th:replace="~{fragments/layout :: head('Clientes')}"></head>
-  <body class="bg-slate-50">
-    <header class="border-b bg-white">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
-        <div class="flex items-center gap-6">
-          <a href="/admin/customers" class="font-extrabold">Livraria LES</a>
-          <a href="/admin/orders" class="text-sm font-bold text-indigo-600 hover:text-indigo-800">Pedidos &amp; Trocas</a>
-          <a href="/admin/analytics/sales" class="text-sm font-bold text-emerald-700 hover:text-emerald-900">Análise de Vendas (Gráfico)</a>
-          <a href="/customer-home" class="text-sm font-semibold text-slate-500 hover:text-slate-800">Visão Cliente</a>
-        </div>
-        <a href="/admin/customers/new" class="text-sm font-semibold text-slate-600">Novo cliente</a>
-      </div>
-    </header>
+<head th:replace="~{fragments/layout :: head('Clientes')}"></head>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active='clientes')}"></header>
+<main class="page">
+  <div th:replace="~{fragments/ui :: pageHeader(title='Clientes', subtitle='Consulte, cadastre e gerencie os clientes da livraria.', actions=~{::#acoes-clientes})}">
+    <div id="acoes-clientes" th:remove="tag">
+      <a href="/admin/customers/new" id="btn-new-customer" class="btn-primary">Novo cliente</a>
+    </div>
+  </div>
+  <div th:replace="~{fragments/ui :: flash}"></div>
 
-    <main class="mx-auto max-w-7xl px-4 py-8">
-      <div class="mb-6 flex items-end justify-between">
-        <h1 class="text-3xl font-black">Clientes</h1>
-        <a href="/admin/customers/new" class="rounded-xl bg-slate-900 px-4 py-3 font-bold text-white">Novo cliente</a>
-      </div>
+  <form method="get" action="/admin/customers" id="customer-filter" class="card mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-6" aria-label="Filtrar clientes">
+    <div>
+      <label class="label" for="filter-code">Código</label>
+      <input id="filter-code" name="code" class="field" th:value="${filter.code}" placeholder="C001">
+    </div>
+    <div class="lg:col-span-2">
+      <label class="label" for="filter-name">Nome</label>
+      <input id="filter-name" name="name" class="field" th:value="${filter.name}">
+    </div>
+    <div>
+      <label class="label" for="filter-cpf">CPF</label>
+      <input id="filter-cpf" name="cpf" class="field" th:value="${filter.cpf}" inputmode="numeric" placeholder="Somente números">
+    </div>
+    <div>
+      <label class="label" for="filter-email">E-mail</label>
+      <input id="filter-email" name="email" class="field" th:value="${filter.email}">
+    </div>
+    <div>
+      <label class="label" for="filter-status">Status</label>
+      <select id="filter-status" name="status" class="field">
+        <option value="" th:selected="${filter.status == ''}">Todos</option>
+        <option value="ATIVO" th:selected="${filter.status == 'ATIVO'}">ATIVO</option>
+        <option value="INATIVO" th:selected="${filter.status == 'INATIVO'}">INATIVO</option>
+      </select>
+    </div>
+    <div class="flex flex-wrap items-center justify-end gap-3 sm:col-span-2 lg:col-span-6">
+      <a th:if="${filtered}" href="/admin/customers" id="btn-clear-filter" class="btn-secondary">Limpar</a>
+      <button type="submit" id="btn-filter" class="btn-accent">Filtrar</button>
+    </div>
+  </form>
 
-      <form method="get" class="mb-6 grid gap-3 md:grid-cols-5">
-        <input name="code" class="rounded-xl border px-3 py-2" placeholder="Código">
-        <input name="name" class="rounded-xl border px-3 py-2" placeholder="Nome">
-        <input name="cpf" class="rounded-xl border px-3 py-2" placeholder="CPF">
-        <input name="email" class="rounded-xl border px-3 py-2" placeholder="E-mail">
-        <select name="status" class="rounded-xl border px-3 py-2">
-          <option value="">Status</option>
-          <option value="ATIVO">ATIVO</option>
-          <option value="INATIVO">INATIVO</option>
-        </select>
-        <button class="rounded-xl bg-slate-900 px-4 py-2 font-semibold text-white md:col-span-5 md:justify-self-end">Filtrar</button>
-      </form>
+  <p id="customer-count" class="mt-6 mb-3 text-sm font-semibold text-slate-600"
+     th:text="${#lists.size(customers) == 1 ? '1 cliente encontrado' : #lists.size(customers) + ' clientes encontrados'}">0 clientes encontrados</p>
 
-      <div class="overflow-hidden rounded-2xl border bg-white">
-        <div class="overflow-x-auto">
-          <table class="min-w-full text-sm">
-            <thead class="bg-slate-50">
-              <tr>
-                <th class="p-3 text-left">Código</th>
-                <th class="p-3 text-left">Nome</th>
-                <th class="p-3 text-left">CPF</th>
-                <th class="p-3 text-left">E-mail</th>
-                <th class="p-3 text-left">Telefone</th>
-                <th class="p-3 text-left">Ranking</th>
-                <th class="p-3 text-left">Status</th>
-                <th class="p-3"></th>
-              </tr>
-            </thead>
-              <tbody id="tbody">
-                <tr th:each="customer : ${customers}" class="border-t" data-customer
-                  th:attr="data-code=${customer.code},data-name=${customer.name},data-cpf=${customer.cpf},data-email=${customer.email},data-status=${customer.status}">
-                  <td class="p-3" th:text="${customer.code}">C001</td>
-                  <td class="p-3 font-semibold" th:text="${customer.name}">Cliente</td>
-                  <td class="p-3" th:text="${customer.cpf}">000.000.000-00</td>
-                  <td class="p-3" th:text="${customer.email}">cliente@example.com</td>
-                  <td class="p-3" th:text="${customer.phone}">(00) 00000-0000</td>
-                  <td class="p-3" th:text="${customer.rank}">0</td>
-                  <td class="p-3"><span class="rounded-full px-2 py-1 text-xs font-bold" th:text="${customer.status}">ATIVO</span></td>
-                  <td class="p-3"><a th:href="@{/admin/customers/{code}(code=${customer.code})}" class="rounded-lg border px-3 py-2 text-xs font-semibold">Visualizar</a></td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(customers)}"><td colspan="8" class="p-6 text-center text-slate-500">Nenhum cliente cadastrado.</td></tr>
-              </tbody>
-          </table>
-        </div>
-      </div>
-    </main>
+  <th:block th:if="${#lists.isEmpty(customers) and filtered}">
+    <div th:replace="~{fragments/ui :: emptyState(title='Nenhum cliente corresponde ao filtro', text='Revise os campos ou limpe o filtro para ver todos os clientes.', actionUrl='/admin/customers', actionLabel='Limpar filtro', id='customers-empty')}"></div>
+  </th:block>
+  <th:block th:if="${#lists.isEmpty(customers) and !filtered}">
+    <div th:replace="~{fragments/ui :: emptyState(title='Nenhum cliente cadastrado', text='Cadastre o primeiro cliente para começar.', actionUrl='/admin/customers/new', actionLabel='Novo cliente', id='customers-empty')}"></div>
+  </th:block>
 
-  </body>
+  <div th:unless="${#lists.isEmpty(customers)}" class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Código</th>
+          <th scope="col">Nome</th>
+          <th scope="col">CPF</th>
+          <th scope="col">E-mail</th>
+          <th scope="col">Telefone</th>
+          <th scope="col">Ranking</th>
+          <th scope="col">Status</th>
+          <th scope="col"><span class="sr-only">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr th:each="customer : ${customers}" class="hover:bg-slate-50" data-customer
+            th:attr="data-code=${customer.code},data-name=${customer.name},data-cpf=${customer.cpf},data-email=${customer.email},data-status=${customer.status}">
+          <td class="font-mono text-xs" th:text="${customer.code}">C001</td>
+          <td class="font-semibold" th:text="${customer.name}">Cliente</td>
+          <td class="whitespace-nowrap" th:text="${@fmt.cpf(customer.cpf)}">000.000.000-00</td>
+          <td th:text="${customer.email}">cliente@example.com</td>
+          <td class="whitespace-nowrap" th:text="${@fmt.telefone(customer.ddd, customer.phoneNumber)}">(00) 00000-0000</td>
+          <td th:text="${customer.rank ?: 0}">0</td>
+          <td><span th:replace="~{fragments/ui :: statusBadge(status=${customer.status})}"></span></td>
+          <td class="text-right">
+            <a th:href="@{/admin/customers/{code}(code=${customer.code})}" class="btn-secondary px-3 py-1.5 text-xs"
+               th:attr="aria-label=${'Ver cliente ' + customer.name}">Ver</a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
 </html>

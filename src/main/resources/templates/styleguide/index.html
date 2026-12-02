@@ -8,7 +8,7 @@
 <main class="page space-y-8">
     <div th:replace="~{fragments/ui :: pageHeader(title='Guia de componentes', subtitle='Referência visual de fragments/layout.html, fragments/ui.html, address-fields e card-fields. Regras em docs/UI_GUIDELINES.md.')}"></div>
 
-    <nav aria-label="Seções do guia" class="flex flex-wrap gap-1 text-sm font-semibold text-slate-600"><a href="#sg-botoes" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Botões</a><a href="#sg-campos" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Campos</a><a href="#sg-alertas" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Alertas</a><a href="#sg-status" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Status</a><a href="#sg-cabecalho" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Título e vazio</a><a href="#sg-resumo" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Valores e tabela</a><a href="#sg-simulacao" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Simulação</a><a href="#sg-capas" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Capas</a><a href="#sg-endereco" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Endereço</a><a href="#sg-cartao" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Cartão</a><a href="#sg-erros" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Erros</a></nav>
+    <nav aria-label="Seções do guia" class="flex flex-wrap gap-1 text-sm font-semibold text-slate-600"><a href="#sg-botoes" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Botões</a><a href="#sg-campos" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Campos</a><a href="#sg-alertas" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Alertas</a><a href="#sg-status" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Status</a><a href="#sg-cabecalho" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Título e vazio</a><a href="#sg-resumo" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Valores e tabela</a><a href="#sg-simulacao" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Simulação</a><a href="#sg-capas" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Capas</a><a href="#sg-endereco" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Endereço</a><a href="#sg-cartao" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Cartão</a><a href="#sg-cliente" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Cliente e senha</a><a href="#sg-erros" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Erros</a></nav>
 
     <section class="card space-y-3">
         <h2 class="text-xl font-black">Esqueleto obrigatório de página</h2>
@@ -260,6 +260,22 @@ if (!resp.ok) { await App.notifyHttpError(resp); }</code></pre>
             </form>
 <pre class="sg-code"><code>&lt;form th:object=&quot;${cardForm}&quot; method=&quot;post&quot; ...&gt;
   &lt;div th:replace=&quot;~{fragments/card-fields :: fields(brands=${brands}, isNew=${cardId == null}, showPreferred=true)}&quot;&gt;&lt;/div&gt;
+&lt;/form&gt;</code></pre>
+        </section>
+
+        <section id="sg-cliente" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Campos do cliente e senha</h2>
+                <p class="text-sm text-slate-500">fragments/customer-fields.html: dados pessoais (cadastro e edição) e senha com checklist ao vivo. Digite uma senha para ver as regras.</p>
+            </div>
+
+            <form th:object="${demoForm}" onsubmit="return false" class="space-y-6">
+                <div th:replace="~{fragments/customer-fields :: personal}"></div>
+                <div th:replace="~{fragments/customer-fields :: password(name='password', confirmName='passwordConfirmation')}"></div>
+            </form>
+<pre class="sg-code"><code>&lt;form th:object=&quot;${customerForm}&quot; method=&quot;post&quot; novalidate&gt;
+  &lt;div th:replace=&quot;~{fragments/customer-fields :: personal}&quot;&gt;&lt;/div&gt;
+  &lt;div th:replace=&quot;~{fragments/customer-fields :: password(name=&#x27;password&#x27;, confirmName=&#x27;passwordConfirmation&#x27;)}&quot;&gt;&lt;/div&gt;
 &lt;/form&gt;</code></pre>
         </section>
 

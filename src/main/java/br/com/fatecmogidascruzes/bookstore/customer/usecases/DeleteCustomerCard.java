@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class DeleteCustomerCard implements br.com.fatecmogidascruzes.bookstore.core.usecase.UseCase<DeleteCustomerCard.Input, Void> {
+public class DeleteCustomerCard implements br.com.fatecmogidascruzes.bookstore.core.usecase.UseCase<DeleteCustomerCard.Input, CustomerCard> {
     private final CustomerCardRepository cardRepository;
     private final FindCustomerCardById findCustomerCardById;
 
@@ -18,19 +18,20 @@ public class DeleteCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
 
     public record Input(String customerCode, Long id) {}
 
+    /** Exclui o cartão. Se era o preferencial, promove outro e o devolve; caso contrário devolve null. */
     @Override
     @Transactional
-    public Void execute(Input input) {
+    public CustomerCard execute(Input input) {
         CustomerCard card = findCustomerCardById.execute(new FindCustomerCardById.Input(input.customerCode(), input.id()));
-        long total = cardRepository.countByCustomer_Code(input.customerCode());
-        if (card.isPreferred() && total > 1) {
-            cardRepository.delete(card);
-            CustomerCard replacement = cardRepository.findByCustomer_CodeOrderByPreferredDescId(input.customerCode()).get(0);
-            replacement.setPreferred(true);
-            cardRepository.save(replacement);
-            return null;
-        }
+        boolean wasPreferred = Boolean.TRUE.equals(card.isPreferred());
         cardRepository.delete(card);
-        return null;
+        if (!wasPreferred) return null;
+        return cardRepository.findByCustomer_CodeOrderByPreferredDescId(input.customerCode()).stream()
+                .findFirst()
+                .map(replacement -> {
+                    replacement.setPreferred(true);
+                    return cardRepository.save(replacement);
+                })
+                .orElse(null);
     }
 }

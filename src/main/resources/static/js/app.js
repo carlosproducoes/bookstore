@@ -11,6 +11,8 @@
  *   data-confirm="Texto do 2º clique"     -> confirmação em dois cliques (substitui o confirm() nativo)
  *   data-toggle-target="id-do-elemento"   -> mostra/oculta o elemento (classe hidden) e atualiza aria-expanded
  *   [data-address-fields] .state-select / .city-select -> estados e cidades locais (/data/municipios/UF.json)
+ *   data-password-rules="id-da-lista"   -> marca ao vivo as regras da senha (itens [data-rule] da lista)
+ *   data-password-confirm="id-da-senha" -> confere a confirmação com a senha (mensagem em #<id>-match)
  */
 window.App = window.App || {};
 
@@ -168,7 +170,7 @@ window.App = window.App || {};
             citySelect.replaceChildren(option('', 'Não foi possível carregar as cidades'));
             window.App.notify('Não foi possível carregar a lista de cidades.', 'error');
         } finally {
-            citySelect.disabled = false;
+            citySelect.disabled = stateSelect.disabled; // respeita seção desativada (ex.: cobrança = entrega)
         }
     }
 
@@ -184,5 +186,48 @@ window.App = window.App || {};
             stateSelect.addEventListener('change', () => loadCities(stateSelect, citySelect, null));
             loadCities(stateSelect, citySelect, selectedCity);
         });
+    });
+})();
+
+/* ---------- Regras de senha ao vivo ---------- */
+(function () {
+    const RULES = {
+        length:  v => v.length >= 8,
+        upper:   v => /[A-Z]/.test(v),
+        lower:   v => /[a-z]/.test(v),
+        special: v => /[^A-Za-z0-9]/.test(v)
+    };
+
+    function checkRules(input) {
+        const list = document.getElementById(input.dataset.passwordRules);
+        if (!list) return;
+        list.querySelectorAll('[data-rule]').forEach(item => {
+            const ok = RULES[item.dataset.rule] ? RULES[item.dataset.rule](input.value) : false;
+            item.classList.toggle('text-emerald-700', ok);
+            item.classList.toggle('text-slate-500', !ok);
+            item.querySelector('[data-rule-icon]').textContent = ok ? '✓' : '•';
+        });
+    }
+
+    function checkConfirm(input) {
+        const password = document.getElementById(input.dataset.passwordConfirm);
+        const message = document.getElementById(input.id + '-match');
+        if (!password || !message) return;
+        const filled = input.value.length > 0;
+        const same = filled && input.value === password.value;
+        message.hidden = !filled;
+        message.textContent = same ? '✓ As senhas conferem' : 'As senhas não conferem';
+        message.className = 'mt-1 text-xs font-semibold ' + (same ? 'text-emerald-700' : 'text-rose-600');
+        input.setCustomValidity(filled && !same ? 'As senhas não conferem' : '');
+    }
+
+    document.addEventListener('input', e => {
+        const t = e.target;
+        if (!t.matches) return;
+        if (t.matches('[data-password-rules]')) {
+            checkRules(t);
+            document.querySelectorAll(`[data-password-confirm="${t.id}"]`).forEach(checkConfirm);
+        }
+        if (t.matches('[data-password-confirm]')) checkConfirm(t);
     });
 })();
