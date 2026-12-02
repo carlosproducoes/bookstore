@@ -8,4 +8,12 @@ INSERT INTO authors (name) VALUES
 ('Agatha Christie'),
 ('Gabriel García Márquez'),
 ('Jane Austen'),
-('Rick Riordan');
+('Rick Riordan'),
+('Frank Herbert'),
+('Robert C. Martin'),
+('Martin Fowler'),
+('Walter Isaacson'),
+('Yuval Noah Harari'),
+('James Clear'),
+('Edgar Allan Poe'),
+('Neil Gaiman');

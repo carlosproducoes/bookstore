@@ -16,4 +16,14 @@ INSERT INTO order_payments (order_id, payment_method, amount, credit_card_id) VA
 (15, 'CREDIT_CARD', 310.00, 1),
 (16, 'CREDIT_CARD', 220.00, 3),
 (17, 'CREDIT_CARD', 170.00, 4),
-(18, 'CREDIT_CARD', 220.00, 6);
+(18, 'CREDIT_CARD', 220.00, 6),
+(19, 'CREDIT_CARD', 90.00, 1),
+(20, 'CREDIT_CARD', 74.10, 3),
+(21, 'CREDIT_CARD', 52.80, 4),
+(22, 'CREDIT_CARD', 77.40, 5),
+(23, 'CREDIT_CARD', 139.80, 6),
+(24, 'CREDIT_CARD', 124.80, 7),
+(25, 'CREDIT_CARD', 130.80, 8),
+(26, 'CREDIT_CARD', 74.40, 7),
+(27, 'CREDIT_CARD', 68.40, 8),
+(28, 'CREDIT_CARD', 96.60, 6);

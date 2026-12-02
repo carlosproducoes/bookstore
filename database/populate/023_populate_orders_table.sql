@@ -1,8 +1,8 @@
 INSERT INTO orders (customer_id, delivery_address_id, status, freight_value, total_amount, created_at, updated_at) VALUES
-(1, 1, 'ENTREGUE', 15.00, 115.00, NOW() - INTERVAL 30 DAY, NOW() - INTERVAL 20 DAY),
-(2, 3, 'EM TRANSPORTE', 20.00, 70.00, NOW() - INTERVAL 5 DAY, NOW() - INTERVAL 2 DAY),
-(3, 4, 'EM PROCESSAMENTO', 10.00, 150.00, NOW(), NOW()),
--- Massa de dados histórica para Análise de Vendas por Categoria (RF0055 / RNF0043) - Período: 01/2026 a 06/2026
+(1, 1, 'ENTREGUE', 15.00, 115.00, '2026-07-05 10:00:00', '2026-07-10 14:00:00'),
+(2, 3, 'EM TRANSPORTE', 20.00, 70.00, '2026-07-12 11:00:00', '2026-07-14 09:00:00'),
+(3, 4, 'EM PROCESSAMENTO', 10.00, 150.00, '2026-07-15 15:00:00', '2026-07-15 15:00:00'),
+-- Massa de dados histórica para Análise de Vendas por Categoria (RF0055 / RNF0043) - Período: 01/2026 a 06/2026 (Intacta para Entrega 11)
 (1, 1, 'ENTREGUE', 10.00, 110.00, '2026-01-15 10:00:00', '2026-01-18 14:00:00'),
 (2, 3, 'ENTREGUE', 20.00, 170.00, '2026-01-20 14:00:00', '2026-01-24 16:00:00'),
 (1, 1, 'ENTREGUE', 10.00, 190.00, '2026-02-10 11:00:00', '2026-02-14 09:00:00'),
@@ -15,7 +15,18 @@ INSERT INTO orders (customer_id, delivery_address_id, status, freight_value, tot
 (1, 1, 'ENTREGUE', 10.00, 260.00, '2026-05-08 11:00:00', '2026-05-12 15:00:00'),
 (4, 5, 'ENTREGUE', 20.00, 240.00, '2026-05-14 14:30:00', '2026-05-18 10:00:00'),
 (1, 1, 'ENTREGUE', 10.00, 310.00, '2026-06-10 10:00:00', '2026-06-14 11:00:00'),
--- Pedidos no período com status diferente de ENTREGUE (Cenários 5 e 6 do roteiro)
+-- Pedidos no período com status diferente de ENTREGUE (Cenários 5 e 6 da Entrega 11)
 (2, 3, 'APROVADA', 20.00, 220.00, '2026-06-15 12:00:00', '2026-06-15 12:05:00'),
 (3, 4, 'REPROVADA', 20.00, 170.00, '2026-06-18 15:00:00', '2026-06-18 15:02:00'),
-(5, 6, 'EM TRANSPORTE', 20.00, 220.00, '2026-06-20 16:00:00', '2026-06-21 09:00:00');
+(5, 6, 'EM TRANSPORTE', 20.00, 220.00, '2026-06-20 16:00:00', '2026-06-21 09:00:00'),
+-- Novos pedidos ENTREGUE (Julho a Outubro/2026) para enriquecer perfis do Chatbot IA (Entrega 12 - RNF0044)
+(1, 1, 'ENTREGUE', 12.00, 90.00, '2026-07-18 10:30:00', '2026-07-22 14:00:00'),
+(2, 3, 'ENTREGUE', 15.00, 74.10, '2026-07-25 14:00:00', '2026-07-29 11:00:00'),
+(3, 4, 'ENTREGUE', 15.00, 52.80, '2026-08-04 09:00:00', '2026-08-08 16:00:00'),
+(4, 5, 'ENTREGUE', 15.00, 77.40, '2026-08-12 11:20:00', '2026-08-16 15:00:00'),
+(5, 6, 'ENTREGUE', 15.00, 139.80, '2026-08-20 16:00:00', '2026-08-24 10:30:00'),
+(6, 7, 'ENTREGUE', 12.00, 124.80, '2026-09-02 10:00:00', '2026-09-06 13:00:00'),
+(7, 8, 'ENTREGUE', 12.00, 130.80, '2026-09-14 15:40:00', '2026-09-18 11:00:00'),
+(6, 7, 'ENTREGUE', 12.00, 74.40, '2026-10-03 09:15:00', '2026-10-07 14:20:00'),
+(7, 8, 'ENTREGUE', 12.00, 68.40, '2026-10-11 17:00:00', '2026-10-15 12:00:00'),
+(5, 6, 'ENTREGUE', 15.00, 96.60, '2026-10-19 13:30:00', '2026-10-23 16:00:00');

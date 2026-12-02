@@ -2,7 +2,7 @@ INSERT INTO order_items (order_id, book_id, quantity, unit_price, status) VALUES
 (1, 1, 2, 50.00, 'NORMAL'),
 (2, 2, 1, 50.00, 'NORMAL'),
 (3, 5, 2, 70.00, 'NORMAL'),
--- Itens dos pedidos históricos para Análise de Vendas por Categoria (RF0055 / RNF0043)
+-- Itens dos pedidos históricos para Análise de Vendas por Categoria (RF0055 / RNF0043 - Intactos para Entrega 11)
 (4, 2, 2, 50.00, 'ENTREGUE'),
 (5, 1, 3, 50.00, 'ENTREGUE'),
 (6, 5, 3, 60.00, 'ENTREGUE'),
@@ -15,7 +15,22 @@ INSERT INTO order_items (order_id, book_id, quantity, unit_price, status) VALUES
 (13, 2, 5, 50.00, 'ENTREGUE'),
 (14, 8, 4, 55.00, 'ENTREGUE'),
 (15, 5, 6, 50.00, 'ENTREGUE'),
--- Itens dos pedidos com status diferente de ENTREGUE (Cenários 5 e 6)
+-- Itens dos pedidos com status diferente de ENTREGUE (Cenários 5 e 6 da Entrega 11)
 (16, 2, 4, 50.00, 'APROVADA'),
 (17, 1, 3, 50.00, 'REPROVADA'),
-(18, 1, 4, 50.00, 'EM TRANSPORTE');
+(18, 1, 4, 50.00, 'EM TRANSPORTE'),
+-- Itens dos novos pedidos ENTREGUE (Julho a Outubro/2026) para enriquecer os perfis dos clientes na Entrega 12
+(19, 18, 1, 78.00, 'ENTREGUE'),
+(20, 9, 1, 24.00, 'ENTREGUE'),
+(20, 27, 1, 35.10, 'ENTREGUE'),
+(21, 26, 1, 37.80, 'ENTREGUE'),
+(22, 22, 1, 62.40, 'ENTREGUE'),
+(23, 18, 1, 78.00, 'ENTREGUE'),
+(23, 25, 1, 46.80, 'ENTREGUE'),
+(24, 23, 1, 54.00, 'ENTREGUE'),
+(24, 21, 1, 58.80, 'ENTREGUE'),
+(25, 16, 1, 64.80, 'ENTREGUE'),
+(25, 23, 1, 54.00, 'ENTREGUE'),
+(26, 22, 1, 62.40, 'ENTREGUE'),
+(27, 24, 1, 56.40, 'ENTREGUE'),
+(28, 19, 1, 81.60, 'ENTREGUE');

@@ -3,4 +3,7 @@ INSERT INTO publishers (name) VALUES
 ('Intrínseca'),
 ('Rocco'),
 ('Aleph'),
-('DarkSide Books');
+('DarkSide Books'),
+('Alta Books'),
+('Novatec'),
+('Objetiva');
