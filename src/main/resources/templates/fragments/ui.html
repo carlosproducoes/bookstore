@@ -110,6 +110,25 @@
 
 
 <!--/*
+  filterLink — filtro rápido de lista (situação, tipo) com contagem.
+    label:  texto (status com o nome exato do DRS)
+    url:    link com o filtro aplicado (encode o valor com #uris.escapeQueryParam)
+    count:  (opcional) quantidade de registros
+    active: true quando é o filtro atual
+    id:     (opcional)
+*/-->
+<a th:fragment="filterLink" th:href="${url}" th:id="${id}"
+   th:attrappend="aria-current=${active == true} ? 'page'"
+   class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+   th:classappend="${active == true} ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'">
+    <span th:text="${label}">Filtro</span>
+    <span th:if="${count != null}" class="rounded-full px-1.5 tabular-nums"
+          th:classappend="${active == true} ? 'bg-white/20' : 'bg-slate-100'"
+          th:text="${count}">0</span>
+</a>
+
+
+<!--/*
   field — campo de formulário com rótulo visível e erro de validação (precisa de th:object no <form>).
     label:       rótulo
     name:        propriedade do th:object (ex.: 'email' ou 'deliveryAddress.cep')

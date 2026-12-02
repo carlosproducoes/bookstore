@@ -70,6 +70,7 @@ Todos os fragmentos de `ui.html` usam **parâmetros nomeados**; os opcionais pod
 | `ui :: statusBadge(status, id?)` | `<span th:replace="~{fragments/ui :: statusBadge(status=${order.status})}"></span>` |
 | `ui :: pageHeader(title, subtitle?, backUrl?, backLabel?, actions?)` | ações: ver "Conteúdo dentro do fragmento" abaixo |
 | `ui :: emptyState(title, text?, actionUrl?, actionLabel?, id?)` | lista vazia ou filtro sem resultado |
+| `ui :: filterLink(label, url, count?, active, id?)` | filtro rápido por situação, com contagem; encode o valor com `#uris.escapeQueryParam` |
 | `ui :: field(label, name, type?, required?, placeholder?, help?, mask?, maxlength?, id?)` | precisa de `th:object` no `<form>` |
 | `ui :: fieldError(name)` | erro de selects, checkboxes e controles customizados |
 | `ui :: summaryRow(label, value, id?, strong?, tone?)` | `value` já formatado; `strong=true` na linha de total |

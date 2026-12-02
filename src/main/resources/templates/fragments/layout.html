@@ -125,5 +125,8 @@
             </div>
         </nav>
     </div>
-    <div th:replace="~{fragments/chat-widget :: chatWidget}"></div>
+    <!-- Assistente com IA: só no perfil Cliente -->
+    <th:block th:if="${currentRole == 'CUSTOMER'}">
+        <div th:replace="~{fragments/chat-widget :: chatWidget}"></div>
+    </th:block>
 </header>

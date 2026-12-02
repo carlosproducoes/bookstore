@@ -1,525 +1,178 @@
-<div th:fragment="chatWidget">
-    <!-- Botão Flutuante do Chatbot (Perfil Cliente) -->
-    <button id="chat-toggle-btn"
-            type="button"
-            onclick="LesChat.togglePanel()"
-            class="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 rounded-full bg-slate-900 px-5 py-3.5 text-sm font-bold text-white shadow-2xl ring-2 ring-emerald-400/80 hover:bg-slate-800 transition">
-        <span class="text-lg">🤖</span>
-        <span>Assistente IA de Livros</span>
-        <span id="chat-floating-version" class="rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 text-[11px] font-extrabold text-emerald-300">bookstation-v1</span>
+<!--/*
+  Assistente literário com IA (perfil Cliente). Incluído por layout :: header.
+  Comportamento: static/js/chat-widget.js (objeto window.LesChat).
+  Ids e classes usados pelos testes Selenium da Entrega 12 — não renomear:
+    chat-toggle-btn, chat-panel, chat-input, chat-send-btn, btn-new-chat-session, btn-open-training-modal,
+    btn-close-training-modal, btn-retrain-model, training-*, metric-*, btn-helpful-{id}, btn-unhelpful-{id},
+    .chat-ai-message, .chat-ai-text, .chat-engine-badge, .chat-book-card, .chat-feedback-status
+*/-->
+<div th:fragment="chatWidget" id="chat-widget">
+    <!-- Botão flutuante: só o ícone no celular, para não cobrir as ações da página -->
+    <button id="chat-toggle-btn" type="button" data-chat="toggle"
+            aria-controls="chat-panel" aria-expanded="false" aria-label="Abrir assistente de livros"
+            class="fixed bottom-4 right-4 z-40 flex h-12 items-center justify-center gap-2 rounded-full bg-slate-900 px-3.5 text-sm font-bold text-white shadow-xl ring-2 ring-emerald-400/80 transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-4 sm:px-5">
+        <span aria-hidden="true" class="text-lg">🤖</span>
+        <span class="hidden sm:inline">Assistente de livros</span>
+        <span id="chat-floating-version" class="hidden rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-300 lg:inline">bookstation-v1</span>
     </button>
 
-    <!-- Painel do Chatbot -->
-    <div id="chat-panel"
-         class="fixed bottom-20 right-5 z-50 hidden w-[min(440px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl flex-col"
-         style="max-height: min(650px, calc(100vh - 7rem));">
+    <!-- Painel -->
+    <section id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-panel-title"
+             class="fixed bottom-20 right-4 z-50 hidden w-[min(440px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-800 shadow-2xl"
+             style="max-height: min(650px, calc(100vh - 6.5rem));">
 
         <!-- Cabeçalho -->
-        <div class="bg-slate-900 text-white p-3.5 flex flex-col gap-2 border-b border-slate-800">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="text-lg">🤖</span>
-                    <div>
-                        <div class="font-bold text-sm leading-tight flex items-center gap-1.5">
-                            <span>Assistente Literário IA</span>
-                            <span id="chat-model-badge" class="rounded bg-emerald-500/20 border border-emerald-400/40 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">bookstation-v1</span>
-                        </div>
-                        <div class="text-[11px] text-slate-300">
-                            Cliente: <strong id="chat-customer-name" class="text-amber-300">Carregando...</strong>
-                        </div>
-                    </div>
+        <div class="flex flex-col gap-2 border-b border-slate-800 bg-slate-900 p-3.5 text-white">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <h2 id="chat-panel-title" class="flex items-center gap-1.5 text-sm font-bold leading-tight">
+                        <span aria-hidden="true">🤖</span> Assistente literário
+                        <span id="chat-model-badge" class="rounded border border-emerald-400/40 bg-emerald-500/20 px-1.5 py-0.5 text-xs font-bold text-emerald-300">bookstation-v1</span>
+                    </h2>
+                    <p class="mt-0.5 truncate text-xs text-slate-300">
+                        Conversando com <strong id="chat-customer-name" class="text-amber-300">…</strong>
+                    </p>
                 </div>
-
-                <div class="flex items-center gap-1.5">
-                    <button id="btn-new-chat-session"
-                            type="button"
-                            onclick="LesChat.startNewSession()"
-                            title="Encerrar sessão atual e iniciar conversa limpa"
-                            class="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2 py-1 text-[11px] font-bold text-slate-200 transition">
-                        🔄 Nova Conversa
+                <div class="flex shrink-0 items-center gap-1.5">
+                    <button id="btn-new-chat-session" type="button" data-chat="new-session"
+                            class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-200 transition hover:bg-slate-700">
+                        Nova conversa
                     </button>
-                    <button id="btn-open-training-modal"
-                            type="button"
-                            onclick="LesChat.openTrainingModal()"
-                            title="Ver Fine-Tuning (.jsonl -> Colab .gguf -> Ollama)"
-                            class="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 text-[11px] font-bold text-white shadow transition">
-                        🧠 Fine-Tuning
-                    </button>
-                    <button id="btn-close-chat"
-                            type="button"
-                            onclick="LesChat.closePanel()"
-                            class="rounded-lg px-2 py-0.5 text-lg font-bold text-slate-400 hover:text-white">
-                        ×
+                    <button id="btn-close-chat" type="button" data-chat="close" aria-label="Fechar assistente"
+                            class="grid h-8 w-8 place-items-center rounded-lg text-xl font-bold text-slate-300 hover:bg-slate-800 hover:text-white">
+                        <span aria-hidden="true">×</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Barra de Preferências do Cliente (category_customer) -->
-            <div class="pt-1 border-t border-slate-800/80">
-                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
-                    <span>Preferências do Perfil (clique para alternar):</span>
-                    <span id="chat-auto-retrain-counter" class="text-emerald-300 font-semibold">Auto-Consolidação .jsonl: 0/5 feedbacks</span>
-                </div>
+            <!-- Preferências do cliente (category_customer) -->
+            <div class="border-t border-slate-800 pt-2">
+                <p class="mb-1 text-xs text-slate-400">Categorias favoritas (toque para marcar ou desmarcar)</p>
                 <div id="chat-preferences-bar" class="flex flex-wrap gap-1"></div>
             </div>
-        </div>
 
-        <!-- Atalhos Rápidos -->
-        <div id="chat-quick-prompts" class="bg-slate-50 border-b border-slate-200 px-3 py-2 flex flex-wrap gap-1.5">
-            <button id="chip-recommend"
-                    type="button"
-                    onclick="LesChat.sendQuickPrompt('Qual livro você recomenda para mim hoje com base no meu perfil?')"
-                    class="rounded-full bg-white border border-slate-300 hover:border-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition">
-                💡 Recomendar para mim
-            </button>
-            <button id="chip-search"
-                    type="button"
-                    onclick="LesChat.sendQuickPrompt('Estou procurando um livro sobre robôs ou arquitetura de software, quais opções vocês têm no catálogo?')"
-                    class="rounded-full bg-white border border-slate-300 hover:border-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition">
-                🔍 Buscar livro
-            </button>
-            <button id="chip-content"
-                    type="button"
-                    onclick="LesChat.sendQuickPrompt('Gostei de O Senhor dos Anéis, que outros conteúdos relevantes ou trilha de leitura você sugere?')"
-                    class="rounded-full bg-white border border-slate-300 hover:border-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition">
-                📚 Sugerir conteúdos
-            </button>
-        </div>
-
-        <!-- Lista de Mensagens -->
-        <div id="chat-messages-container" class="flex-1 overflow-y-auto p-3.5 space-y-3 text-sm bg-slate-50/60" style="height: 360px;">
-        </div>
-
-        <!-- Formulário de Envio -->
-        <form id="chat-form" onsubmit="LesChat.handleSubmit(event)" class="border-t border-slate-200 bg-white p-3 flex gap-2">
-            <input id="chat-input"
-                   type="text"
-                   autocomplete="off"
-                   placeholder="Pergunte sobre livros, peça recomendações ou tire dúvidas..."
-                   class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-800 outline-none focus:border-slate-900">
-            <button id="chat-send-btn"
-                    type="submit"
-                    class="rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-sm font-bold text-white transition">
-                Enviar
-            </button>
-        </form>
-    </div>
-
-    <!-- Modal de Demonstração do Treinamento & Fine-Tuning da IA (Cenários 1 e 8) -->
-    <div id="chat-training-modal"
-         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-        <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white text-slate-800 shadow-2xl border border-slate-200 p-6 space-y-5">
-            <div class="flex items-start justify-between border-b pb-4">
-                <div>
-                    <span class="rounded-full bg-indigo-100 text-indigo-800 px-2.5 py-0.5 text-xs font-extrabold">RNF0044 — IA Generativa &amp; Aprendizado Contínuo</span>
-                    <h2 class="text-xl font-black text-slate-900 mt-1">🧠 Pipeline de Fine-Tuning (.jsonl → Colab .gguf → Ollama Local)</h2>
-                    <p class="text-xs text-slate-500">1. Consolidação de Vendas, Preferências, Feedbacks e Guardrails no .jsonl → 2. Fine-Tuning LoRA no Google Colab (.gguf) → 3. Execução no Ollama Local + Fallback Gemini 2.5 Flash</p>
+            <!-- Bastidores da IA: ferramenta de demonstração, recolhida por padrão -->
+            <details id="chat-ai-backstage" class="group rounded-lg border border-dashed border-amber-400/50 bg-slate-800/60 px-2.5 py-1.5">
+                <summary class="cursor-pointer list-none text-xs font-bold text-amber-300 marker:hidden">
+                    <span class="inline-block transition group-open:rotate-90" aria-hidden="true">▸</span> Bastidores da IA
+                </summary>
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <span id="chat-auto-retrain-counter" class="text-xs text-emerald-300">Consolidação automática do .jsonl: 0/5 avaliações</span>
+                    <button id="btn-open-training-modal" type="button" data-chat="open-training"
+                            class="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white shadow transition hover:bg-indigo-500">
+                        Ver ajuste fino (fine-tuning)
+                    </button>
                 </div>
-                <button id="btn-close-training-modal"
-                        type="button"
-                        onclick="LesChat.closeTrainingModal()"
-                        class="rounded-lg border px-3 py-1 text-sm font-bold text-slate-500 hover:bg-slate-100">
-                    Fechar ✕
+            </details>
+        </div>
+
+        <!-- Atalhos -->
+        <div id="chat-quick-prompts" class="flex flex-wrap gap-1.5 border-b border-slate-200 bg-slate-50 px-3 py-2">
+            <button id="chip-recommend" type="button" data-chat-prompt="Qual livro você recomenda para mim hoje com base no meu perfil?"
+                    class="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-900">
+                Recomendar para mim
+            </button>
+            <button id="chip-search" type="button" data-chat-prompt="Estou procurando um livro sobre robôs ou arquitetura de software, quais opções vocês têm no catálogo?"
+                    class="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-900">
+                Buscar livro
+            </button>
+            <button id="chip-content" type="button" data-chat-prompt="Gostei de O Senhor dos Anéis, que outros conteúdos relevantes ou trilha de leitura você sugere?"
+                    class="rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-slate-900">
+                Sugerir conteúdos
+            </button>
+        </div>
+
+        <!-- Mensagens -->
+        <div id="chat-messages-container" class="min-h-0 flex-1 space-y-3 overflow-y-auto bg-slate-50/60 p-3.5 text-sm"
+             style="height: 360px;" aria-live="polite" aria-label="Conversa"></div>
+
+        <!-- Envio -->
+        <form id="chat-form" class="flex gap-2 border-t border-slate-200 bg-white p-3">
+            <label for="chat-input" class="sr-only">Sua pergunta</label>
+            <input id="chat-input" type="text" autocomplete="off" maxlength="500"
+                   placeholder="Ex.: quero um livro de fantasia"
+                   class="field flex-1 py-2">
+            <button id="chat-send-btn" type="submit" class="btn-primary px-4 py-2">Enviar</button>
+        </form>
+    </section>
+
+    <!-- Modal: pipeline de ajuste fino (demonstração para a Entrega 12) -->
+    <div id="chat-training-modal" role="dialog" aria-modal="true" aria-labelledby="training-modal-title"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+        <div class="max-h-[90vh] w-full max-w-4xl space-y-5 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-800 shadow-2xl">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <span class="rounded bg-amber-200 px-1.5 py-0.5 text-xs font-black uppercase tracking-wider text-amber-900">Bastidores da IA</span>
+                    <h2 id="training-modal-title" class="mt-2 text-xl font-black">Pipeline de ajuste fino (.jsonl → Colab .gguf → Ollama local)</h2>
+                    <p class="mt-1 text-sm text-slate-500">1. Vendas, preferências, avaliações e regras de proteção são consolidadas no .jsonl → 2. Ajuste fino LoRA no Google Colab (.gguf) → 3. Execução no Ollama local, com o Gemini 2.5 Flash como alternativa.</p>
+                </div>
+                <button id="btn-close-training-modal" type="button" data-chat="close-training" class="btn-secondary shrink-0 px-3 py-1.5">
+                    Fechar <span aria-hidden="true">✕</span>
                 </button>
             </div>
 
-            <!-- Justificativa da Escolha e Fluxo em 6 Passos -->
-            <div id="training-architecture-card" class="grid gap-3 md:grid-cols-2 text-xs">
-                <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-3.5 space-y-1">
-                    <div class="font-extrabold text-indigo-950">1. Modelo Fine-Tuned no Ollama + Fallback (Critério 3.b)</div>
-                    <p class="text-slate-700 leading-relaxed">
-                        <strong>Fluxo Principal:</strong> O arquivo <code>fine_tuning_dataset.jsonl</code> é treinado na GPU T4 gratuita do <strong>Google Colab</strong> (Unsloth/LoRA) gerando a imagem <code>bookstation-v1.gguf</code>, executada localmente pelo <strong>Ollama</strong> (<code>host.docker.internal:11434</code>) sem custo e sem depender de internet.<br>
-                        <strong>Fallback Automático:</strong> Em caso de falha do Ollama, o bloco <code>try/catch</code> aciona o <strong>Google Gemini 2.5 Flash</strong>.
+            <div id="training-architecture-card" class="grid gap-3 text-sm md:grid-cols-2">
+                <div class="space-y-1 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4">
+                    <h3 class="font-bold text-indigo-950">1. Modelo ajustado no Ollama, com alternativa</h3>
+                    <p class="leading-relaxed text-slate-700">
+                        <strong>Fluxo principal:</strong> o <code>fine_tuning_dataset.jsonl</code> é treinado na GPU gratuita do <strong>Google Colab</strong> (Unsloth/LoRA), gerando o <code>bookstation-v1.gguf</code>, executado localmente pelo <strong>Ollama</strong>, sem custo e sem internet.<br>
+                        <strong>Alternativa automática:</strong> se o Ollama falhar, a resposta vem do <strong>Google Gemini 2.5 Flash</strong>.
                     </p>
                 </div>
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3.5 space-y-1">
-                    <div class="font-extrabold text-emerald-950">2. Consolidação Contínua &amp; Guardrails (Critérios 3.c, 3.d, 3.e)</div>
-                    <p class="text-slate-700 leading-relaxed">
-                        <strong>Dados Consolidados:</strong> O sistema extrai os blocos <code>[REGRAS RÍGIDAS DE GUARDRAIL]</code>, <code>[DADOS DO CLIENTE]</code> (preferências <code>category_customer</code> + compras <code>ENTREGUE</code>) e <code>[CATÁLOGO ATIVO]</code>.<br>
-                        <strong>Retroalimentação:</strong> Cada avaliação <code>👍 Útil</code> ou <code>👎 Não útil</code> alimenta o próximo <code>fine_tuning_dataset.jsonl</code> (automaticamente a cada <strong>5 novos feedbacks</strong> ou pelo botão abaixo).
+                <div class="space-y-1 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+                    <h3 class="font-bold text-emerald-950">2. Consolidação contínua e regras de proteção</h3>
+                    <p class="leading-relaxed text-slate-700">
+                        <strong>Dados usados:</strong> regras de proteção (guardrails), dados do cliente (categorias favoritas e compras entregues) e o catálogo ativo.<br>
+                        <strong>Aprendizado:</strong> cada avaliação <em>Útil</em> ou <em>Não útil</em> entra no próximo <code>fine_tuning_dataset.jsonl</code> — automaticamente a cada <strong>5 novas avaliações</strong> ou pelo botão abaixo.
                     </p>
                 </div>
             </div>
 
-            <!-- Métricas Reais do Dataset Consolidado -->
-            <div id="training-metrics-grid" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-                <div class="rounded-xl border bg-slate-50 p-3">
-                    <div class="text-slate-400 font-semibold">Versão do Dataset / Modelo</div>
-                    <div id="metric-model-version" class="text-base font-black text-indigo-700 mt-0.5">bookstation-v1.r1</div>
-                    <div id="metric-last-trigger" class="text-[11px] text-slate-500">Boot inicial</div>
+            <div id="training-metrics-grid" class="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p class="text-xs font-semibold text-slate-500">Versão do dataset / modelo</p>
+                    <p id="metric-model-version" class="mt-0.5 text-base font-black text-indigo-700">bookstation-v1.r1</p>
+                    <p id="metric-last-trigger" class="text-xs text-slate-500">Início do sistema</p>
                 </div>
-                <div class="rounded-xl border bg-slate-50 p-3">
-                    <div class="text-slate-400 font-semibold">Vendas ENTREGUE no Banco</div>
-                    <div id="metric-sales-count" class="text-base font-black text-slate-900 mt-0.5">22 pedidos</div>
-                    <div class="text-[11px] text-slate-500">Histórico consolidado</div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p class="text-xs font-semibold text-slate-500">Vendas ENTREGUE no banco</p>
+                    <p id="metric-sales-count" class="mt-0.5 text-base font-black">0 pedidos</p>
+                    <p class="text-xs text-slate-500">Histórico consolidado</p>
                 </div>
-                <div class="rounded-xl border bg-slate-50 p-3">
-                    <div class="text-slate-400 font-semibold">Feedbacks Consolidados</div>
-                    <div id="metric-feedbacks-count" class="text-base font-black text-emerald-700 mt-0.5">7 👍 / 1 👎</div>
-                    <div id="metric-auto-retrain-progress" class="text-[11px] text-slate-500">Gatilho: 0/5 novos</div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p class="text-xs font-semibold text-slate-500">Avaliações consolidadas</p>
+                    <p id="metric-feedbacks-count" class="mt-0.5 text-base font-black text-emerald-700">0 👍 / 0 👎</p>
+                    <p id="metric-auto-retrain-progress" class="text-xs text-slate-500">Gatilho: 0/5 novos</p>
                 </div>
-                <div class="rounded-xl border bg-slate-50 p-3">
-                    <div class="text-slate-400 font-semibold">Dataset SFT (.jsonl)</div>
-                    <div id="metric-sft-examples" class="text-base font-black text-slate-900 mt-0.5">53 linhas</div>
-                    <div class="text-[11px] text-slate-500">Domínio + Multi-Turno + Guardrails</div>
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <p class="text-xs font-semibold text-slate-500">Dataset SFT (.jsonl)</p>
+                    <p id="metric-sft-examples" class="mt-0.5 text-base font-black">0 linhas</p>
+                    <p class="text-xs text-slate-500">Domínio, várias rodadas e proteção</p>
                 </div>
             </div>
 
-            <!-- Ação de Consolidação + Prévia do Dataset SFT fine_tuning_dataset.jsonl -->
             <div class="space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                        📄 Prévia do Dataset Consolidado (<code>ai-training/fine_tuning_dataset.jsonl</code>)
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                        Prévia do dataset consolidado (<code class="normal-case">ai-training/fine_tuning_dataset.jsonl</code>)
                     </h3>
                     <div class="flex flex-wrap gap-2">
-                        <button id="btn-retrain-model"
-                                type="button"
-                                onclick="LesChat.retrainModel()"
-                                class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-3.5 py-1.5 text-xs font-bold text-white shadow transition">
-                            🔄 Consolidar Novos Dados / Gerar .jsonl Agora
+                        <button id="btn-retrain-model" type="button" data-chat="retrain" class="btn-accent px-3 py-1.5 text-xs">
+                            Consolidar dados e gerar .jsonl agora
                         </button>
-                        <button id="btn-copy-jsonl"
-                                type="button"
-                                onclick="LesChat.copyDatasetJsonl()"
-                                class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">
-                            📋 Copiar JSONL
+                        <button id="btn-copy-jsonl" type="button" data-chat="copy-jsonl" class="btn-secondary px-3 py-1.5 text-xs">
+                            Copiar JSONL
                         </button>
-                        <a id="btn-download-jsonl"
-                           href="/api/chat/dataset.jsonl"
-                           download="fine_tuning_dataset.jsonl"
-                           class="rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800">
-                            ⬇️ Baixar .jsonl (para Colab)
+                        <a id="btn-download-jsonl" href="/api/chat/dataset.jsonl" download="fine_tuning_dataset.jsonl" class="btn-primary px-3 py-1.5 text-xs">
+                            Baixar .jsonl (para o Colab)
                         </a>
                     </div>
                 </div>
                 <pre id="training-dataset-preview"
-                     class="max-h-52 overflow-y-auto rounded-xl bg-slate-900 p-3 text-[11px] text-emerald-300 font-mono leading-relaxed"></pre>
+                     class="max-h-52 overflow-y-auto rounded-xl bg-slate-900 p-3 font-mono text-xs leading-relaxed text-emerald-300"></pre>
             </div>
         </div>
     </div>
 
-    <script>
-        window.LesChat = (function () {
-            let state = null;
-
-            function escapeHtml(str) {
-                if (!str) return '';
-                return String(str)
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;');
-            }
-
-            function formatMarkdown(text) {
-                let html = escapeHtml(text);
-                html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-                html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-                html = html.replace(/`(.+?)`/g, '<code class="rounded bg-slate-200 px-1 py-0.5 text-xs font-mono">$1</code>');
-                html = html.replace(/\n/g, '<br>');
-                return html;
-            }
-
-            async function loadState() {
-                try {
-                    const resp = await fetch('/api/chat/state');
-                    if (!resp.ok) return;
-                    state = await resp.json();
-                    renderState();
-                } catch (e) {
-                    console.error('Erro ao carregar estado do chat:', e);
-                }
-            }
-
-            function renderState() {
-                if (!state) return;
-                const nameEl = document.getElementById('chat-customer-name');
-                if (nameEl) nameEl.textContent = state.customerName || ('Cliente #' + state.customerId);
-
-                if (state.trainingStatus) {
-                    renderTrainingStatus(state.trainingStatus);
-                }
-                renderPreferences(state.categories || []);
-                renderMessages(state.messages || []);
-            }
-
-            function renderPreferences(categories) {
-                const bar = document.getElementById('chat-preferences-bar');
-                if (!bar) return;
-                bar.innerHTML = categories.map(cat => {
-                    const activeClass = cat.preferred
-                        ? 'bg-emerald-500 text-slate-950 font-extrabold border-emerald-400'
-                        : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700';
-                    return `<button type="button"
-                                    id="pref-cat-${cat.id}"
-                                    data-category-id="${cat.id}"
-                                    data-preferred="${cat.preferred}"
-                                    onclick="LesChat.togglePreference(${cat.id})"
-                                    class="rounded-full border px-2 py-0.5 text-[10px] transition ${activeClass}">
-                                ${cat.preferred ? '✓ ' : ''}${escapeHtml(cat.name)}
-                            </button>`;
-                }).join('');
-            }
-
-            function renderMessages(messages) {
-                const container = document.getElementById('chat-messages-container');
-                if (!container) return;
-
-                let html = `
-                    <div class="rounded-2xl bg-white border border-slate-200 p-3 text-xs text-slate-600 shadow-2xs">
-                        👋 Olá, <strong>${escapeHtml(state.customerName)}</strong>! Sou o Assistente Literário com IA Generativa da Livraria LES.
-                        Posso recomendar livros personalizados para o seu perfil, buscar títulos nas 8 categorias, tirar dúvidas da ficha técnica e sugerir trilhas de leitura!
-                    </div>
-                `;
-
-                messages.forEach(msg => {
-                    if (msg.sender === 'USER') {
-                        html += `
-                            <div class="flex justify-end chat-user-message" data-message-id="${msg.id}">
-                                <div class="max-w-[85%] rounded-2xl bg-slate-900 px-3.5 py-2.5 text-white text-xs leading-relaxed shadow-xs">
-                                    ${escapeHtml(msg.message)}
-                                </div>
-                            </div>
-                        `;
-                    } else {
-                        const booksHtml = (msg.recommendedBooks || []).map(b => `
-                            <div class="chat-book-card mt-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 flex items-center justify-between gap-2"
-                                 data-book-id="${b.id}"
-                                 data-book-title="${escapeHtml(b.title)}">
-                                <div>
-                                    <div class="font-bold text-slate-900 text-xs">${escapeHtml(b.title)}</div>
-                                    <div class="text-[11px] text-slate-500">${escapeHtml(b.author)} • ${(b.categories || []).map(escapeHtml).join(', ')}</div>
-                                    <div class="text-xs font-extrabold text-emerald-700 mt-0.5">R$ ${Number(b.price).toFixed(2).replace('.', ',')} <span class="text-[10px] font-normal text-slate-500">(${b.stock} em estoque)</span></div>
-                                </div>
-                                <a href="/books/${b.id}" class="shrink-0 rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-slate-700 transition">
-                                    Ver livro
-                                </a>
-                            </div>
-                        `).join('');
-
-                        const isHelpful = msg.feedback === 'HELPFUL';
-                        const isUnhelpful = msg.feedback === 'UNHELPFUL';
-                        const helpfulClass = isHelpful
-                            ? 'bg-emerald-600 text-white border-emerald-600'
-                            : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-500';
-                        const unhelpfulClass = isUnhelpful
-                            ? 'bg-rose-600 text-white border-rose-600'
-                            : 'bg-white text-slate-600 border-slate-300 hover:border-rose-500';
-
-                        const feedbackStatusHtml = msg.feedback
-                            ? `<span class="chat-feedback-status rounded-full px-2 py-0.5 text-[10px] font-extrabold ${isHelpful ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}" data-feedback="${msg.feedback}">
-                                 ${isHelpful ? '✓ Avaliado: Útil' : '✓ Avaliado: Não útil'}
-                               </span>`
-                            : '';
-
-                        html += `
-                            <div class="chat-ai-message max-w-[94%] rounded-2xl bg-white border border-slate-200 p-3 shadow-xs space-y-2"
-                                 id="chat-msg-${msg.id}"
-                                 data-message-id="${msg.id}">
-                                <div class="chat-ai-text text-xs text-slate-800 leading-relaxed">${formatMarkdown(msg.message)}</div>
-                                ${booksHtml}
-                                <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                                    <span class="chat-engine-badge text-[10px] font-semibold text-slate-400">
-                                        ⚡ ${escapeHtml(msg.aiEngine || 'Ollama Fine-Tuned (bookstation-v1)')}
-                                    </span>
-                                    <div class="flex items-center gap-1.5">
-                                        ${feedbackStatusHtml}
-                                        <button type="button"
-                                                id="btn-helpful-${msg.id}"
-                                                onclick="LesChat.evaluateMessage(${msg.id}, 'HELPFUL')"
-                                                class="btn-feedback-helpful rounded-lg border px-2 py-0.5 text-[11px] font-bold transition ${helpfulClass}">
-                                            👍 Útil
-                                        </button>
-                                        <button type="button"
-                                                id="btn-unhelpful-${msg.id}"
-                                                onclick="LesChat.evaluateMessage(${msg.id}, 'UNHELPFUL')"
-                                                class="btn-feedback-unhelpful rounded-lg border px-2 py-0.5 text-[11px] font-bold transition ${unhelpfulClass}">
-                                            👎 Não útil
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    }
-                });
-
-                container.innerHTML = html;
-                container.scrollTop = container.scrollHeight;
-            }
-
-            function renderTrainingStatus(ts) {
-                const verBadge = document.getElementById('chat-model-badge');
-                const floatVer = document.getElementById('chat-floating-version');
-                if (verBadge) verBadge.textContent = ts.modelVersion;
-                if (floatVer) floatVer.textContent = ts.modelVersion;
-
-                const counterEl = document.getElementById('chat-auto-retrain-counter');
-                if (counterEl) {
-                    counterEl.textContent = `Auto-Consolidação .jsonl: ${ts.feedbacksSinceLastTrain}/${ts.autoRetrainThreshold} feedbacks`;
-                }
-
-                const mVer = document.getElementById('metric-model-version');
-                if (mVer) mVer.textContent = ts.modelVersion;
-                const mTrig = document.getElementById('metric-last-trigger');
-                if (mTrig) mTrig.textContent = `${ts.lastTriggerReason} (${ts.lastTrainedAt})`;
-                const mSales = document.getElementById('metric-sales-count');
-                if (mSales) mSales.textContent = `${ts.deliveredOrdersCount} pedidos (${ts.deliveredItemsCount} itens)`;
-                const mFb = document.getElementById('metric-feedbacks-count');
-                if (mFb) mFb.textContent = `${ts.helpfulFeedbacksCount} 👍 / ${ts.unhelpfulFeedbacksCount} 👎`;
-                const mProg = document.getElementById('metric-auto-retrain-progress');
-                if (mProg) mProg.textContent = `Gatilho automático: ${ts.feedbacksSinceLastTrain}/${ts.autoRetrainThreshold} novos`;
-                const mSft = document.getElementById('metric-sft-examples');
-                if (mSft) mSft.textContent = `${ts.totalSftExamples} linhas (${ts.sftPositiveExamplesCount}+ / ${ts.sftGuardrailExamplesCount} guardrails)`;
-
-                const previewEl = document.getElementById('training-dataset-preview');
-                if (previewEl && ts.datasetPreview) {
-                    previewEl.textContent = ts.datasetPreview.join('\n');
-                }
-            }
-
-            async function sendMessage(text) {
-                if (!text || !text.trim()) return;
-                const input = document.getElementById('chat-input');
-                const btn = document.getElementById('chat-send-btn');
-                if (input) input.value = '';
-                if (btn) btn.disabled = true;
-
-                try {
-                    const resp = await fetch('/api/chat/message', {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({message: text.trim()})
-                    });
-                    if (resp.ok) {
-                        await loadState();
-                    } else {
-                        await App.notifyHttpError(resp);
-                    }
-                } catch (e) {
-                    App.notifyNetworkError();
-                } finally {
-                    if (btn) btn.disabled = false;
-                }
-            }
-
-            return {
-                openPanel: async function () {
-                    const panel = document.getElementById('chat-panel');
-                    if (panel) {
-                        panel.classList.remove('hidden');
-                        panel.classList.add('flex');
-                    }
-                    await loadState();
-                },
-                closePanel: function () {
-                    const panel = document.getElementById('chat-panel');
-                    if (panel) {
-                        panel.classList.add('hidden');
-                        panel.classList.remove('flex');
-                    }
-                },
-                togglePanel: async function () {
-                    const panel = document.getElementById('chat-panel');
-                    if (panel && panel.classList.contains('hidden')) {
-                        await this.openPanel();
-                    } else {
-                        this.closePanel();
-                    }
-                },
-                handleSubmit: async function (e) {
-                    e.preventDefault();
-                    const input = document.getElementById('chat-input');
-                    if (input && input.value.trim()) {
-                        await sendMessage(input.value.trim());
-                    }
-                },
-                sendQuickPrompt: async function (promptText) {
-                    await sendMessage(promptText);
-                },
-                startNewSession: async function () {
-                    await fetch('/api/chat/session/new', {method: 'POST'});
-                    await loadState();
-                },
-                evaluateMessage: async function (messageId, feedbackType) {
-                    const resp = await fetch(`/api/chat/messages/${messageId}/feedback`, {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({feedback: feedbackType})
-                    }).catch(() => null);
-                    if (resp && resp.ok) {
-                        await loadState();
-                    } else if (resp) {
-                        await App.notifyHttpError(resp);
-                    } else {
-                        App.notifyNetworkError();
-                    }
-                },
-                togglePreference: async function (categoryId) {
-                    const resp = await fetch('/api/chat/preferences/toggle', {
-                        method: 'POST',
-                        headers: {'Content-Type': 'application/json'},
-                        body: JSON.stringify({categoryId: categoryId})
-                    }).catch(() => null);
-                    if (resp && resp.ok) {
-                        await loadState();
-                    } else if (resp) {
-                        await App.notifyHttpError(resp);
-                    } else {
-                        App.notifyNetworkError();
-                    }
-                },
-                openTrainingModal: async function () {
-                    await loadState();
-                    const modal = document.getElementById('chat-training-modal');
-                    if (modal) {
-                        modal.classList.remove('hidden');
-                        modal.classList.add('flex');
-                    }
-                },
-                closeTrainingModal: function () {
-                    const modal = document.getElementById('chat-training-modal');
-                    if (modal) {
-                        modal.classList.add('hidden');
-                        modal.classList.remove('flex');
-                    }
-                },
-                retrainModel: async function () {
-                    const btn = document.getElementById('btn-retrain-model');
-                    if (btn) btn.textContent = '⏳ Consolidando .jsonl...';
-                    const resp = await fetch('/api/chat/retrain', {method: 'POST'});
-                    if (resp.ok) {
-                        const status = await resp.json();
-                        renderTrainingStatus(status);
-                    }
-                    if (btn) btn.textContent = '✅ Dataset .jsonl Atualizado!';
-                    setTimeout(() => {
-                        if (btn) btn.textContent = '🔄 Consolidar Novos Dados / Gerar .jsonl Agora';
-                    }, 2000);
-                },
-                copyDatasetJsonl: async function () {
-                    const resp = await fetch('/api/chat/dataset.jsonl');
-                    if (resp.ok) {
-                        const text = await resp.text();
-                        if (navigator.clipboard) {
-                            await navigator.clipboard.writeText(text);
-                        }
-                        const btn = document.getElementById('btn-copy-jsonl');
-                        if (btn) {
-                            btn.textContent = '✅ Copiado!';
-                            setTimeout(() => { btn.textContent = '📋 Copiar JSONL'; }, 1500);
-                        }
-                    }
-                }
-            };
-        })();
-
-        document.addEventListener('DOMContentLoaded', () => {
-            fetch('/api/chat/state').then(r => r.json()).then(data => {
-                if (data && data.trainingStatus) {
-                    const floatVer = document.getElementById('chat-floating-version');
-                    if (floatVer) floatVer.textContent = data.trainingStatus.modelVersion;
-                }
-            }).catch(() => {});
-        });
-    </script>
+    <script src="/js/chat-widget.js" defer></script>
 </div>

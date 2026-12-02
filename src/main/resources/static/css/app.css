@@ -134,3 +134,6 @@ body {
 
 /* Livro esgotado/inativo */
 .cover--muted { filter: grayscale(.85); opacity: .7; }
+
+/* Assistente com IA: espaço no fim da página para o botão flutuante não cobrir a última ação */
+body:has(#chat-toggle-btn) main.page { padding-bottom: 6rem; }

@@ -48,6 +48,7 @@ public class SalesAnalyticsController {
         model.addAttribute("startDate", effectiveStart);
         model.addAttribute("endDate", effectiveEnd);
         model.addAttribute("selectedCategoryIds", effectiveCategoryIds);
+        model.addAttribute("maxPeriodMonths", AnalyzeSalesHistory.MAX_PERIOD_MONTHS);
 
         try {
             SalesAnalyticsResponseDTO analytics = analyzeSalesHistory.execute(effectiveStart, effectiveEnd, effectiveCategoryIds);

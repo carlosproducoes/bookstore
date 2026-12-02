@@ -111,7 +111,7 @@ if (!resp.ok) { await App.notifyHttpError(resp); }</code></pre>
         <section id="sg-cabecalho" class="card space-y-5 scroll-mt-24">
             <div>
                 <h2 class="text-xl font-black">Título de página e estado vazio</h2>
-                <p class="text-sm text-slate-500">pageHeader abre todo &lt;main&gt;; emptyState para listas vazias e filtros sem resultado.</p>
+                <p class="text-sm text-slate-500">pageHeader abre todo &lt;main&gt;; emptyState para listas vazias e filtros sem resultado; filterLink para filtrar por situação.</p>
             </div>
 
             <div class="rounded-xl border border-slate-200 p-5">
@@ -123,6 +123,11 @@ if (!resp.ok) { await App.notifyHttpError(resp); }</code></pre>
                 </div>
             </div>
             <div th:replace="~{fragments/ui :: emptyState(title='Nenhum pedido encontrado', text='Ajuste os filtros ou limpe a busca para ver todos os pedidos.', actionUrl='/admin/orders', actionLabel='Limpar filtros')}"></div>
+            <nav class="flex flex-wrap gap-2" aria-label="Exemplo de filtro por situação">
+                <a th:replace="~{fragments/ui :: filterLink(label='Todos', url='#sg-cabecalho', count=24, active=true)}"></a>
+                <a th:replace="~{fragments/ui :: filterLink(label='APROVADA', url='#sg-cabecalho', count=3, active=false)}"></a>
+                <a th:replace="~{fragments/ui :: filterLink(label='EM TRANSPORTE', url='#sg-cabecalho', count=2, active=false)}"></a>
+            </nav>
 <pre class="sg-code"><code>&lt;main class=&quot;page&quot;&gt;
   &lt;!-- as ações ficam DENTRO do elemento substituído: não aparecem duas vezes --&gt;
   &lt;div th:replace=&quot;~{fragments/ui :: pageHeader(title=&#x27;Detalhes do cliente&#x27;, backUrl=&#x27;/admin/customers&#x27;, actions=~{::#acoes})}&quot;&gt;
@@ -131,6 +136,7 @@ if (!resp.ok) { await App.notifyHttpError(resp); }</code></pre>
     &lt;/div&gt;
   &lt;/div&gt;
   ...
+  &lt;a th:replace=&quot;~{fragments/ui :: filterLink(label=&#x27;APROVADA&#x27;, url=${&#x27;/admin/orders?orderStatus=&#x27; + #uris.escapeQueryParam(&#x27;APROVADA&#x27;)}, count=3, active=${orderStatus == &#x27;APROVADA&#x27;})}&quot;&gt;&lt;/a&gt;
   &lt;div th:replace=&quot;~{fragments/ui :: emptyState(title=&#x27;Nenhum pedido encontrado&#x27;, text=&#x27;Ajuste os filtros.&#x27;)}&quot;&gt;&lt;/div&gt;
 &lt;/main&gt;</code></pre>
         </section>

@@ -1,181 +1,151 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Pedidos e Trocas')}"></head>
-<body class="bg-slate-50 text-slate-800">
-    <div th:replace="~{fragments/simulation-header :: header}"></div>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active='admin-pedidos')}"></header>
+<main class="page space-y-10">
+    <div>
+        <div th:replace="~{fragments/ui :: pageHeader(title='Pedidos e trocas', subtitle='Despache e confirme a entrega das vendas aprovadas, autorize trocas e confirme o recebimento dos livros.', actions=~{::#acoes-pedidos})}">
+            <div id="acoes-pedidos" th:remove="tag">
+                <a href="/admin/analytics/sales" id="btn-admin-sales-analytics" class="btn-secondary">Análise de vendas</a>
+            </div>
+        </div>
 
-    <main class="mx-auto max-w-7xl px-4 py-8 space-y-10">
+        <!-- Mensagens (ids mantidos para os testes) -->
+        <div class="space-y-3" th:if="${error != null or success != null}">
+            <th:block th:if="${error != null}"><div th:replace="~{fragments/ui :: alert(type='error', message=${error}, id='admin-error-alert')}"></div></th:block>
+            <th:block th:if="${success != null}"><div th:replace="~{fragments/ui :: alert(type='success', message=${success}, id='admin-success-alert')}"></div></th:block>
+        </div>
+    </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+    <!-- Solicitações de troca -->
+    <section class="space-y-4" aria-labelledby="exchanges-title">
+        <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Painel do Administrador</p>
-                <h1 class="text-3xl font-black text-slate-900">Gestão de Pedidos e Trocas</h1>
+                <h2 id="exchanges-title" class="text-xl font-bold">Solicitações de troca</h2>
+                <p class="text-sm text-slate-500">Autorize a troca e, quando os livros chegarem, confirme o recebimento para gerar o cupom do cliente.</p>
             </div>
-            <div class="flex items-center gap-3">
-                <a href="/admin/analytics/sales" id="btn-admin-sales-analytics" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-700 transition shadow-sm">
-                    Análise de Vendas (Gráfico)
-                </a>
-                <a href="/admin/customers" class="rounded-xl border bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
-                    Gerenciar Clientes
-                </a>
-                <a href="/customer-home" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-800 transition">
-                    Ir para Visão do Cliente
-                </a>
-            </div>
+            <nav class="flex flex-wrap gap-2" aria-label="Filtrar trocas por situação">
+                <a th:replace="~{fragments/ui :: filterLink(label='Todas', url='/admin/orders', count=${exchangeTotal}, active=${exchangeFilter == null or exchangeFilter == ''})}"></a>
+                <th:block th:each="entry : ${exchangeCounts}">
+                    <a th:replace="~{fragments/ui :: filterLink(label=${entry.key}, url=${'/admin/orders?exchangeFilter=' + #uris.escapeQueryParam(entry.key)}, count=${entry.value}, active=${exchangeFilter == entry.key}, id=${entry.key == 'EM TROCA' ? 'filter-em-troca' : null})}"></a>
+                </th:block>
+                <!-- O filtro EM TROCA sempre existe (usado na apresentação), mesmo sem trocas pendentes -->
+                <th:block th:unless="${exchangeCounts.containsKey('EM TROCA')}">
+                    <a th:replace="~{fragments/ui :: filterLink(label='EM TROCA', url='/admin/orders?exchangeFilter=EM%20TROCA', count=0, active=${exchangeFilter == 'EM TROCA'}, id='filter-em-troca')}"></a>
+                </th:block>
+            </nav>
         </div>
 
-        <!-- Alertas -->
-        <div th:if="${error}" id="admin-error-alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 shadow-sm">
-            <span class="font-bold">Atenção:</span> <span th:text="${error}"></span>
+        <th:block th:if="${#lists.isEmpty(exchanges)}">
+            <div th:replace="~{fragments/ui :: emptyState(title='Nenhuma solicitação de troca', text=${exchangeFilter != null and exchangeFilter != '' ? 'Não há trocas nesta situação.' : 'Quando um cliente pedir troca de um pedido entregue, ela aparece aqui.'}, id='exchanges-empty')}"></div>
+        </th:block>
+
+        <div th:unless="${#lists.isEmpty(exchanges)}" class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th scope="col">Troca</th>
+                    <th scope="col">Pedido</th>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Itens</th>
+                    <th scope="col" class="text-right">Valor do cupom</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col" class="text-right">Ação</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ex : ${exchanges}" th:id="'admin-exchange-row-' + ${ex.id}" class="hover:bg-slate-50">
+                    <td class="whitespace-nowrap font-black">#<span th:text="${ex.id}">1</span></td>
+                    <td class="whitespace-nowrap font-semibold">#<span th:text="${ex.order.id}">1</span></td>
+                    <td class="whitespace-nowrap" th:text="${ex.order.customer.name}">Cliente</td>
+                    <td class="min-w-[12rem]">
+                        <p th:each="ei : ${ex.items}" class="text-xs text-slate-700">
+                            <b class="tabular-nums" th:text="${ei.quantity + '×'}">1×</b> <span th:text="${ei.orderItem.book.title}">Livro</span>
+                        </p>
+                    </td>
+                    <td class="whitespace-nowrap text-right font-bold tabular-nums" th:text="${@fmt.brl(ex.totalRefundAmount)}">R$ 0,00</td>
+                    <td><span th:replace="~{fragments/ui :: statusBadge(status=${ex.status}, id=${'admin-exchange-status-' + ex.id})}"></span></td>
+                    <td class="text-right">
+                        <form th:if="${ex.status == 'EM TROCA'}" th:action="@{/admin/exchanges/{id}/authorize(id=${ex.id})}" method="POST" class="m-0 inline-block">
+                            <button type="submit" th:id="'btn-authorize-exchange-' + ${ex.id}" class="btn-primary whitespace-nowrap">Autorizar Troca (TROCA AUTORIZADA)</button>
+                        </form>
+
+                        <form th:if="${ex.status == 'TROCA AUTORIZADA'}" th:action="@{/admin/exchanges/{id}/confirm-receipt(id=${ex.id})}" method="POST"
+                              class="m-0 inline-flex flex-wrap items-center justify-end gap-3">
+                            <label class="flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-slate-600" th:for="${'return-stock-' + ex.id}">
+                                <input type="checkbox" name="returnToInventory" value="true" checked th:id="${'return-stock-' + ex.id}" class="h-4 w-4 rounded border-slate-300">
+                                Devolver ao estoque
+                            </label>
+                            <button type="submit" th:id="'btn-confirm-receipt-' + ${ex.id}" class="btn-primary whitespace-nowrap">Confirmar Recebimento (TROCADO)</button>
+                        </form>
+
+                        <span th:if="${ex.status == 'TROCADO'}" class="text-xs text-slate-500">Troca concluída</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         </div>
+    </section>
 
-        <div th:if="${success}" id="admin-success-alert" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 shadow-sm">
-            <span class="font-bold">Sucesso:</span> <span th:text="${success}"></span>
-        </div>
-
-        <!-- SEÇÃO 1: SOLICITAÇÕES DE TROCA (RF0041, RF0042, RF0043, RN0042, RF0044, RF0054, RNF0046) -->
-        <section class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <h2 class="text-xl font-black text-slate-900">Solicitações de Troca (RF0041 / RF0042 / RF0043)</h2>
-                    <p class="text-sm text-slate-500">Visualize os pedidos em troca, autorize o envio e confirme o recebimento para emitir o cupom e reintegrar ao estoque.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <a href="/admin/orders" th:classappend="${exchangeFilter == null or exchangeFilter == '' ? 'bg-slate-900 text-white' : 'bg-white text-slate-700 border'}"
-                       class="rounded-lg px-3 py-1.5 text-xs font-bold transition">Todas</a>
-                    <a href="/admin/orders?exchangeFilter=EM%20TROCA" id="filter-em-troca"
-                       th:classappend="${exchangeFilter == 'EM TROCA' ? 'bg-amber-600 text-white' : 'bg-white text-slate-700 border'}"
-                       class="rounded-lg px-3 py-1.5 text-xs font-bold transition">Filtrar EM TROCA (RF0042)</a>
-                    <a href="/admin/orders?exchangeFilter=TROCA%20AUTORIZADA"
-                       th:classappend="${exchangeFilter == 'TROCA AUTORIZADA' ? 'bg-indigo-600 text-white' : 'bg-white text-slate-700 border'}"
-                       class="rounded-lg px-3 py-1.5 text-xs font-bold transition">Filtrar TROCA AUTORIZADA</a>
-                </div>
-            </div>
-
-            <div class="overflow-hidden rounded-2xl border bg-white shadow-sm">
-                <table class="min-w-full text-sm">
-                    <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
-                        <tr>
-                            <th class="p-3.5 text-left">Troca #</th>
-                            <th class="p-3.5 text-left">Pedido #</th>
-                            <th class="p-3.5 text-left">Cliente</th>
-                            <th class="p-3.5 text-left">Itens da Troca</th>
-                            <th class="p-3.5 text-left">Valor p/ Cupom</th>
-                            <th class="p-3.5 text-left">Status</th>
-                            <th class="p-3.5 text-right">Ações do Administrador</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="ex : ${exchanges}" th:id="'admin-exchange-row-' + ${ex.id}" class="border-t hover:bg-slate-50/70">
-                            <td class="p-3.5 font-black text-slate-900">#<span th:text="${ex.id}">1</span></td>
-                            <td class="p-3.5 font-bold text-indigo-600">#<span th:text="${ex.order.id}">1</span></td>
-                            <td class="p-3.5" th:text="${ex.order.customer.name}">Cliente</td>
-                            <td class="p-3.5">
-                                <div th:each="ei : ${ex.items}" class="text-xs text-slate-700">
-                                    <b th:text="${ei.quantity + 'x '}">1x</b>
-                                    <span th:text="${ei.orderItem.book.title}">Livro</span>
-                                </div>
-                            </td>
-                            <td class="p-3.5 font-bold text-emerald-700" th:text="${'R$ ' + #numbers.formatDecimal(ex.totalRefundAmount, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
-                            <td class="p-3.5">
-                                <span th:id="'admin-exchange-status-' + ${ex.id}"
-                                      class="rounded-full px-3 py-1 text-xs font-black uppercase"
-                                      th:classappend="${ex.status == 'TROCADO' ? 'bg-emerald-100 text-emerald-800' : (ex.status == 'TROCA AUTORIZADA' ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800')}"
-                                      th:text="${ex.status}">EM TROCA</span>
-                            </td>
-                            <td class="p-3.5 text-right">
-                                <!-- Autorizar Troca: EM TROCA -> TROCA AUTORIZADA (RF0041) -->
-                                <form th:if="${ex.status == 'EM TROCA'}" th:action="@{/admin/exchanges/{id}/authorize(id=${ex.id})}" method="POST" class="inline-block m-0">
-                                    <button type="submit" th:id="'btn-authorize-exchange-' + ${ex.id}"
-                                            class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700 transition shadow-sm">
-                                        Autorizar Troca (TROCA AUTORIZADA)
-                                    </button>
-                                </form>
-
-                                <!-- Confirmar Recebimento: TROCA AUTORIZADA -> TROCADO (RF0043, RN0042, RF0044, RF0054) -->
-                                <form th:if="${ex.status == 'TROCA AUTORIZADA'}" th:action="@{/admin/exchanges/{id}/confirm-receipt(id=${ex.id})}" method="POST" class="inline-flex items-center gap-2 m-0">
-                                    <label class="flex items-center gap-1 text-xs text-slate-600 cursor-pointer">
-                                        <input type="checkbox" name="returnToInventory" value="true" checked class="rounded text-emerald-600">
-                                        <span>Retornar ao estoque</span>
-                                    </label>
-                                    <button type="submit" th:id="'btn-confirm-receipt-' + ${ex.id}"
-                                            class="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition shadow-sm">
-                                        Confirmar Recebimento (TROCADO)
-                                    </button>
-                                </form>
-
-                                <span th:if="${ex.status == 'TROCADO'}" class="text-xs font-semibold text-slate-400">Ciclo de troca concluído</span>
-                            </td>
-                        </tr>
-                        <tr th:if="${#lists.isEmpty(exchanges)}">
-                            <td colspan="7" class="p-6 text-center text-slate-500">Nenhuma solicitação de troca encontrada.</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- SEÇÃO 2: TODOS OS PEDIDOS (RF0038, RN0039, RF0039, RN0040) -->
-        <section class="space-y-4">
+    <!-- Pedidos -->
+    <section class="space-y-4" aria-labelledby="orders-title">
+        <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
-                <h2 class="text-xl font-black text-slate-900">Todos os Pedidos (RF0038 / RF0039)</h2>
-                <p class="text-sm text-slate-500">Selecione vendas APROVADAS para despacho (EM TRANSPORTE) e confirme a entrega (ENTREGUE).</p>
+                <h2 id="orders-title" class="text-xl font-bold">Pedidos</h2>
+                <p class="text-sm text-slate-500">Os pedidos que esperam despacho ou confirmação de entrega aparecem primeiro.</p>
             </div>
+            <nav class="flex flex-wrap gap-2" aria-label="Filtrar pedidos por situação">
+                <a th:replace="~{fragments/ui :: filterLink(label='Todos', url='/admin/orders', count=${orderTotal}, active=${orderStatus == null or orderStatus == ''}, id='filter-orders-all')}"></a>
+                <th:block th:each="entry : ${orderCounts}">
+                    <a th:replace="~{fragments/ui :: filterLink(label=${entry.key}, url=${'/admin/orders?orderStatus=' + #uris.escapeQueryParam(entry.key)}, count=${entry.value}, active=${orderStatus == entry.key})}"></a>
+                </th:block>
+            </nav>
+        </div>
 
-            <div class="overflow-hidden rounded-2xl border bg-white shadow-sm">
-                <table class="min-w-full text-sm">
-                    <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
-                        <tr>
-                            <th class="p-3.5 text-left">Pedido #</th>
-                            <th class="p-3.5 text-left">Cliente</th>
-                            <th class="p-3.5 text-left">Itens</th>
-                            <th class="p-3.5 text-left">Total</th>
-                            <th class="p-3.5 text-left">Status</th>
-                            <th class="p-3.5 text-right">Ações de Logística</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="order : ${orders}" th:id="'admin-order-row-' + ${order.id}" class="border-t hover:bg-slate-50/70">
-                            <td class="p-3.5 font-black text-slate-900">#<span th:text="${order.id}">1</span></td>
-                            <td class="p-3.5" th:text="${order.customer.name}">Cliente</td>
-                            <td class="p-3.5">
-                                <div th:each="item : ${order.items}" class="text-xs text-slate-700">
-                                    <b th:text="${item.quantity + 'x '}">1x</b>
-                                    <span th:text="${item.book.title}">Livro</span>
-                                </div>
-                            </td>
-                            <td class="p-3.5 font-bold text-emerald-700" th:text="${'R$ ' + #numbers.formatDecimal(order.totalAmount, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</td>
-                            <td class="p-3.5">
-                                <span th:id="'admin-order-status-' + ${order.id}"
-                                      class="rounded-full px-3 py-1 text-xs font-black uppercase"
-                                      th:classappend="${order.status == 'APROVADA' or order.status == 'ENTREGUE' or order.status == 'TROCADO' ? 'bg-emerald-100 text-emerald-800' : (order.status == 'REPROVADA' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')}"
-                                      th:text="${order.status}">STATUS</span>
-                            </td>
-                            <td class="p-3.5 text-right">
-                                <!-- Despachar: APROVADA -> EM TRANSPORTE (RF0038, RN0039) -->
-                                <form th:if="${order.status == 'APROVADA'}" th:action="@{/admin/orders/{id}/dispatch(id=${order.id})}" method="POST" class="inline-block m-0">
-                                    <button type="submit" th:id="'btn-dispatch-' + ${order.id}"
-                                            class="rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-blue-700 transition shadow-sm">
-                                        Despachar (EM TRANSPORTE)
-                                    </button>
-                                </form>
+        <th:block th:if="${#lists.isEmpty(orders)}">
+            <div th:replace="~{fragments/ui :: emptyState(title='Nenhum pedido encontrado', text=${orderStatus != null and orderStatus != '' ? 'Não há pedidos nesta situação.' : 'Os pedidos dos clientes aparecem aqui.'}, id='orders-empty')}"></div>
+        </th:block>
 
-                                <!-- Confirmar Entrega: EM TRANSPORTE -> ENTREGUE (RF0039, RN0040) -->
-                                <form th:if="${order.status == 'EM TRANSPORTE'}" th:action="@{/admin/orders/{id}/deliver(id=${order.id})}" method="POST" class="inline-block m-0">
-                                    <button type="submit" th:id="'btn-deliver-' + ${order.id}"
-                                            class="rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition shadow-sm">
-                                        Confirmar Entrega (ENTREGUE)
-                                    </button>
-                                </form>
-
-                                <span th:if="${order.status != 'APROVADA' and order.status != 'EM TRANSPORTE'}" class="text-xs text-slate-400">—</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-    </main>
+        <div th:unless="${#lists.isEmpty(orders)}" class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th scope="col">Pedido</th>
+                    <th scope="col">Data</th>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Itens</th>
+                    <th scope="col" class="text-right">Total</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col" class="text-right">Ação</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="order : ${orders}" th:id="'admin-order-row-' + ${order.id}" class="hover:bg-slate-50">
+                    <td class="whitespace-nowrap font-black">#<span th:text="${order.id}">1</span></td>
+                    <td class="whitespace-nowrap text-slate-600 tabular-nums" th:text="${order.createdAt != null ? @fmt.dataHora(order.createdAt) : '—'}">01/01/2026 10:00</td>
+                    <td class="whitespace-nowrap" th:text="${order.customer.name}">Cliente</td>
+                    <td class="min-w-[12rem]">
+                        <p th:each="item : ${order.items}" class="text-xs text-slate-700">
+                            <b class="tabular-nums" th:text="${item.quantity + '×'}">1×</b> <span th:text="${item.book.title}">Livro</span>
+                        </p>
+                    </td>
+                    <td class="whitespace-nowrap text-right font-bold tabular-nums" th:text="${@fmt.brl(order.totalAmount)}">R$ 0,00</td>
+                    <td><span th:replace="~{fragments/ui :: statusBadge(status=${order.status}, id=${'admin-order-status-' + order.id})}"></span></td>
+                    <td class="text-right">
+                        <form th:if="${order.status == 'APROVADA'}" th:action="@{/admin/orders/{id}/dispatch(id=${order.id})}" method="POST" class="m-0 inline-block">
+                            <button type="submit" th:id="'btn-dispatch-' + ${order.id}" class="btn-primary whitespace-nowrap">Despachar (EM TRANSPORTE)</button>
+                        </form>
+                        <form th:if="${order.status == 'EM TRANSPORTE'}" th:action="@{/admin/orders/{id}/deliver(id=${order.id})}" method="POST" class="m-0 inline-block">
+                            <button type="submit" th:id="'btn-deliver-' + ${order.id}" class="btn-primary whitespace-nowrap">Confirmar Entrega (ENTREGUE)</button>
+                        </form>
+                        <span th:if="${order.status != 'APROVADA' and order.status != 'EM TRANSPORTE'}" class="text-xs text-slate-400" aria-label="Nenhuma ação">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
 </body>
 </html>

@@ -23,8 +23,15 @@ public class AnalyzeSalesHistory {
     private static final DateTimeFormatter KEY_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM");
     private static final DateTimeFormatter LABEL_FORMATTER = DateTimeFormatter.ofPattern("MM/yyyy");
 
+    public static final int MAX_PERIOD_MONTHS = 24;
+
     private final OrderRepository orderRepository;
     private final CategoryRepository categoryRepository;
+
+    /** Quantidade de meses do calendário tocados pelo período (jan/2026 a jun/2026 = 6). */
+    public static long monthsCovered(LocalDate startDate, LocalDate endDate) {
+        return java.time.temporal.ChronoUnit.MONTHS.between(YearMonth.from(startDate), YearMonth.from(endDate)) + 1;
+    }
 
     public AnalyzeSalesHistory(OrderRepository orderRepository, CategoryRepository categoryRepository) {
         this.orderRepository = orderRepository;
@@ -40,6 +47,10 @@ public class AnalyzeSalesHistory {
         }
         if (endDate.isBefore(startDate)) {
             throw new IllegalArgumentException("A data de fim não pode ser anterior à data de início.");
+        }
+        // RN0072: o período cobre de 1 a 24 meses do calendário (o gráfico tem um ponto por mês)
+        if (monthsCovered(startDate, endDate) > MAX_PERIOD_MONTHS) {
+            throw new IllegalArgumentException("O período pode ter no máximo " + MAX_PERIOD_MONTHS + " meses.");
         }
         if (categoryIds == null || categoryIds.isEmpty()) {
             throw new IllegalArgumentException("Selecione ao menos uma categoria de produto para comparação.");
