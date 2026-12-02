@@ -27,9 +27,14 @@
                 <input name="author" th:value="${filterAuthor}" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="Autor">
                 <select name="category" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400">
                     <option value="">Categoria</option>
-                    <option value="Ficção científica" th:selected="${filterCategory == 'Ficção científica'}">Ficção científica</option>
-                    <option value="Aventura" th:selected="${filterCategory == 'Aventura'}">Aventura</option>
+                    <option value="Ficção Científica" th:selected="${filterCategory == 'Ficção Científica'}">Ficção Científica</option>
                     <option value="Fantasia" th:selected="${filterCategory == 'Fantasia'}">Fantasia</option>
+                    <option value="Terror" th:selected="${filterCategory == 'Terror'}">Terror</option>
+                    <option value="Biografia" th:selected="${filterCategory == 'Biografia'}">Biografia</option>
+                    <option value="Tecnologia" th:selected="${filterCategory == 'Tecnologia'}">Tecnologia</option>
+                    <option value="Desenvolvimento Pessoal" th:selected="${filterCategory == 'Desenvolvimento Pessoal'}">Desenvolvimento Pessoal</option>
+                    <option value="História" th:selected="${filterCategory == 'História'}">História</option>
+                    <option value="Romance" th:selected="${filterCategory == 'Romance'}">Romance</option>
                 </select>
                 <div class="flex gap-2">
                     <button type="submit" class="flex-1 rounded-xl bg-slate-800 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700 transition">Buscar</button>
