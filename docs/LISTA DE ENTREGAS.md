@@ -491,7 +491,7 @@ Os cenários abaixo devem ser apresentados por meio de testes funcionais automat
 - **Data de conclusão:** 10 de novembro de 2026 às 19:00
 - **Arquivos anexados:** Nenhum
 - **Entrega:** Nenhum
-- **Status:** Em breve
+- **Status:** Concluída
 
 ### Descrição
 
@@ -545,3 +545,65 @@ Os cenários abaixo devem ser apresentados EM CHAMADA ONLINE COM O PROFESSOR por
 6. Compra que passa a `ENTREGUE` dentro do período refletida na consulta seguinte.
 7. Acesso ao gráfico permitido ao administrador e negado a outros perfis.
 8. Tempo de resposta da consulta de até 1 segundo.
+
+---
+
+## 12. [PRESENCIAL] Chatbot de Recomendação com IA Generativa
+
+- **Data de conclusão:** 23 de novembro de 2026 às 23:59
+- **Arquivos anexados:** Nenhum
+- **Entrega:** Vários envios permitidos
+- **Status:** Em andamento
+
+### Descrição
+
+#### Instruções
+
+##### 1. Objetivo
+
+Implementar o chatbot de recomendação personalizada de livros do e-commerce, com integração a uma IA generativa. A implementação deve atender ao requisito do DRS e ser rastreável a ele. A funcionalidade será testada presencialmente pelo professor durante a apresentação.
+
+##### 2. Requisito contemplado
+
+- **RNF0044 Recomendação com IA Generativa:**
+  1. O sistema deve integrar uma IA generativa para oferecer recomendações personalizadas de livros aos clientes com base no histórico de compras e preferências.
+  2. A IA deve permitir a interação via chatbot para auxiliar na busca por livros, responder dúvidas e sugerir conteúdos relevantes.
+  3. O modelo de IA deve ser treinado com base em dados de vendas e feedback dos usuários, garantindo personalização contínua.
+
+##### 3. Critérios definidos para esta atividade
+
+Para que todos os grupos implementem a mesma funcionalidade, valem os critérios abaixo:
+- a) O chatbot é utilizado pelo perfil cliente.
+- b) A IA generativa utilizada é de livre escolha do grupo, que deve justificar a escolha.
+- c) O modelo deve passar por treinamento ou ajuste fino com dados de vendas e feedback dos usuários. Não basta enviar esses dados como contexto das perguntas.
+- d) O feedback dos usuários é obtido por meio da avaliação das respostas no próprio chat (ex.: útil ou não útil).
+- e) O DRS não define como as preferências do cliente são obtidas. O grupo deve decidir, documentar e justificar essa escolha.
+
+##### 4. O que deve ser implementado
+
+- a) Integração do sistema com a IA generativa escolhida (RNF0044, item 1).
+- b) Recomendações personalizadas de livros para o cliente, com base no histórico de compras e nas preferências (RNF0044, item 1).
+- c) Interação via chatbot para auxiliar na busca por livros, responder dúvidas e sugerir conteúdos relevantes (RNF0044, item 2).
+- d) Avaliação de cada resposta do chatbot pelo cliente, com registro do feedback (RNF0044, item 3).
+- e) Treinamento ou ajuste fino do modelo com os dados de vendas e o feedback registrado, de forma que novos dados continuem sendo incorporados para garantir personalização contínua (RNF0044, item 3).
+
+##### 5. Massa de dados para teste
+
+O sistema deve conter pelo menos dois clientes com históricos de compras distintos, além de vendas e feedback registrados em quantidade suficiente para o treinamento ou ajuste fino realizado.
+
+##### 6. Fora do escopo
+
+Funcionalidades não previstas no DRS, como recomendação fora do chat e integração com outros canais de atendimento.
+
+##### 7. Roteiro de demonstração (Apresentação presencial)
+
+O professor testará a funcionalidade ao vivo. O grupo deve apresentar o sistema em execução e preparado para uso, sem depender de ajustes durante a apresentação. O professor poderá fazer perguntas livres ao chatbot, além dos cenários abaixo:
+
+1. Demonstração da integração com a IA generativa escolhida e justificativa da escolha.
+2. Recomendação personalizada para um cliente, coerente com seu histórico de compras e preferências.
+3. Recomendações diferentes para dois clientes com históricos distintos.
+4. Ajuda na busca por livros pelo chat.
+5. Resposta a dúvidas sobre livros feitas pelo professor.
+6. Sugestão de conteúdos relevantes pelo chatbot.
+7. Avaliação de uma resposta como útil ou não útil, com demonstração do feedback registrado.
+8. Apresentação do treinamento ou ajuste fino: dados utilizados, procedimento realizado e como novos dados de vendas e feedback passam a ser incorporados ao modelo.
