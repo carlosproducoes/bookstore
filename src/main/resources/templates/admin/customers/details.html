@@ -1,12 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Detalhes do cliente</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/css/app.css">
-  </head>
+  <head th:replace="~{fragments/layout :: head('Detalhes do cliente')}"></head>
   <body class="bg-slate-50">
     <header class="border-b bg-white"><div class="mx-auto flex max-w-7xl justify-between px-4 py-3"><a href="/admin/customers" class="font-extrabold">Livraria LES</a><a href="/admin/customers" class="text-sm font-semibold text-slate-600">Voltar</a></div></header>
     <main class="mx-auto max-w-7xl px-4 py-8">

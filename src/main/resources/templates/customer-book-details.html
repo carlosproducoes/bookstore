@@ -1,13 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Detalhes do Livro - Livraria LES</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <link rel="stylesheet" href="/css/app.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Detalhes do Livro')}"></head>
 <body class="bg-slate-50 text-slate-800">
     <div th:replace="~{fragments/simulation-header :: header}"></div>
 

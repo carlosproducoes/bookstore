@@ -1,12 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pedido Realizado - Livraria LES</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/css/app.css">
-</head>
+<head th:replace="~{fragments/layout :: head('Pedido Realizado')}"></head>
 <body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
 
     <div th:replace="~{fragments/simulation-header :: header}"></div>

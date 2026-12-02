@@ -1,13 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Pagamento - Livraria LES</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="/css/app.css">
-    <script src="/js/checkout-fluid.js" defer></script>
-</head>
+<head th:replace="~{fragments/layout :: head('Pagamento')}"></head>
 <body class="bg-slate-50 text-slate-800">
     <!-- Overlay Loader -->
     <div id="checkout-loader" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center backdrop-blur-sm transition-all">
@@ -246,5 +239,6 @@
         </div>
     </main>
 
+    <script src="/js/checkout-fluid.js"></script>
 </body>
 </html>

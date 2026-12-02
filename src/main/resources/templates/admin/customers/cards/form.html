@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title th:text="${cardId == null ? 'Novo cartão' : 'Editar cartão'}">Cartão</title><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="/css/app.css"></head>
+  <head th:replace="~{fragments/layout :: head(${cardId == null ? 'Novo cartão' : 'Editar cartão'})}"></head>
   <body class="bg-slate-50">
     <header class="border-b bg-white"><div class="mx-auto flex max-w-5xl justify-between px-4 py-3"><a href="/admin/customers" class="font-extrabold">Livraria LES</a><a th:href="@{/admin/customers/{code}/cards(code=${customerCode})}" class="text-sm font-semibold text-slate-600">Voltar</a></div></header>
     <main class="mx-auto max-w-2xl px-4 py-8"><h1 class="mb-6 text-3xl font-black" th:text="${cardId == null ? 'Novo cartão' : 'Editar cartão'}">Cartão</h1>
