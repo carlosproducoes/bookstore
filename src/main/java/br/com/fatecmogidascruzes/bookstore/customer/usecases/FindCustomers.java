@@ -19,12 +19,18 @@ public class FindCustomers implements br.com.fatecmogidascruzes.bookstore.core.u
 
     public record Input(String code, String name, String cpf, String email, String status) {}
 
+    /** status: "ATIVO", "INATIVO" ou vazio (todos). CPF é comparado só pelos dígitos, como está no banco. */
     @Override
     @Transactional(readOnly = true)
     public List<Customer> execute(Input input) {
-        return customerRepository.findByCodeContainingIgnoreCaseAndNameContainingIgnoreCaseAndCpfContainingAndEmailContainingIgnoreCaseAndStatusContainingIgnoreCase(
-                normalize(input.code()), normalize(input.name()), normalize(input.cpf()), normalize(input.email()), normalize(input.status()));
+        Boolean isActive = switch (normalize(input.status()).toUpperCase(Locale.ROOT)) {
+            case "ATIVO" -> true;
+            case "INATIVO" -> false;
+            default -> null;
+        };
+        return customerRepository.search(normalize(input.code()), normalize(input.name()),
+                CreateCustomer.digits(input.cpf()), normalize(input.email()), isActive);
     }
 
-    private String normalize(String value) { return value == null ? "" : value.trim().toLowerCase(Locale.ROOT); }
+    private String normalize(String value) { return value == null ? "" : value.trim(); }
 }

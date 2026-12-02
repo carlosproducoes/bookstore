@@ -27,7 +27,7 @@ public class ChangeCustomerPassword implements br.com.fatecmogidascruzes.booksto
             throw new IllegalArgumentException("A senha deve ter 8 caracteres, maiúscula, minúscula, especial e confirmação igual.");
         }
         Customer customer = findCustomerByCode.execute(input.code());
-        customer.setPasswordHash(passwordEncoder.encode(input.password()));
+        customer.setPassword(passwordEncoder.encode(input.password()));
         customerRepository.save(customer);
         return null;
     }

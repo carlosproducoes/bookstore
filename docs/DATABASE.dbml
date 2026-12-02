@@ -1,6 +1,10 @@
 Project Bookstore {
   database_type: 'MySQL'
-  Note: 'Database schema for e-commerce bookstore'
+  Note: '''
+  Database schema for e-commerce bookstore. Fonte da verdade: as entidades JPA seguem este schema
+  (mesmo nome de coluna em camelCase; ddl-auto=validate). Colunas de domínio guardam códigos de enum
+  em inglês e MAIÚSCULAS; o rótulo em português fica no enum (getLabel). Exceção: status do DRS.
+  '''
 }
 
 Table authors {
@@ -40,14 +44,14 @@ Table users {
 Table customers {
   id int [pk, increment]
   code varchar [unique, not null, note: 'RNF0035 - Código único de cliente']
-  gender varchar [not null]
+  gender varchar [not null, note: 'RN0026 - MALE, FEMALE, OTHER']
   name varchar [not null]
   birth_date date [not null]
-  cpf varchar [unique, not null]
+  cpf varchar [unique, not null, note: 'só dígitos']
   email varchar [unique, not null]
-  password varchar [not null]
+  password varchar [not null, note: 'RNF0033 - hash BCrypt']
   ranking int [note: 'RN0027 - Ranking numérico']
-  is_active boolean [default: true]
+  is_active boolean [default: true, note: 'RF0023 - false = INATIVO']
   created_at timestamp
   updated_at timestamp
 }
@@ -104,22 +108,22 @@ Table books {
 Table customer_telephones {
   id int [pk, increment]
   customer_id int
-  type varchar [not null]
-  ddd varchar [not null]
-  number varchar [not null]
+  type varchar [not null, note: 'RN0026 - MOBILE, RESIDENTIAL, COMMERCIAL']
+  ddd varchar [not null, note: 'só dígitos']
+  number varchar [not null, note: 'só dígitos']
 }
 
 Table customer_addresses {
   id int [pk, increment]
   customer_id int
   alias varchar [note: 'Nome curto, ex: Minha Casa']
-  type varchar [note: 'BILLING, DELIVERY, RESIDENTIAL']
-  residence_type varchar [not null, note: 'Casa, Apartamento, etc']
-  street_type varchar [not null, note: 'Rua, Avenida, etc']
+  type varchar [note: 'RESIDENTIAL (RN0026), DELIVERY (RN0022), BILLING (RN0021) - todo cliente tem os três']
+  residence_type varchar [not null, note: 'RN0023 - HOUSE, APARTMENT, OTHER']
+  street_type varchar [not null, note: 'RN0023 - STREET, AVENUE, BOULEVARD, LANE, HIGHWAY, SQUARE, ROAD']
   street varchar [not null]
   number varchar [not null]
   neighborhood varchar [not null]
-  zip_code varchar [not null]
+  zip_code varchar [not null, note: 'só dígitos']
   city varchar [not null]
   state varchar [not null]
   country varchar [not null]
@@ -130,10 +134,10 @@ Table customer_credit_cards {
   id int [pk, increment]
   customer_id int
   brand_id int
-  card_number varchar [not null]
+  card_number varchar [not null, note: 'RN0024 - só dígitos']
   printed_name varchar [not null]
-  security_code varchar [not null]
-  is_preferred boolean [default: false]
+  security_code varchar [not null, note: 'hash BCrypt do CVV']
+  is_preferred boolean [default: false, note: 'RF0027 - um preferencial por cliente']
 }
 
 Table exchange_coupons {

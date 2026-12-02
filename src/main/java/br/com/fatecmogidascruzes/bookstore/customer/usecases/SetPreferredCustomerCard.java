@@ -22,8 +22,8 @@ public class SetPreferredCustomerCard implements br.com.fatecmogidascruzes.books
     @Transactional
     public Void execute(Input input) {
         CustomerCard card = findCustomerCardById.execute(new FindCustomerCardById.Input(input.customerCode(), input.id()));
-        cardRepository.findByCustomer_CodeOrderByPreferredDescId(input.customerCode()).forEach(c -> c.setPreferred(c == card));
-        card.setPreferred(true);
+        cardRepository.findByCustomer_CodeOrderByIsPreferredDescId(input.customerCode()).forEach(c -> c.setIsPreferred(c == card));
+        card.setIsPreferred(true);
         cardRepository.save(card);
         return null;
     }

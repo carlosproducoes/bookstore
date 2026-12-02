@@ -1,9 +1,13 @@
 package br.com.fatecmogidascruzes.bookstore.customer.controllers;
 
+import br.com.fatecmogidascruzes.bookstore.customer.entities.AddressType;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerAddress;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.ResidenceType;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.StreetType;
 import br.com.fatecmogidascruzes.bookstore.customer.usecases.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -108,31 +112,32 @@ public class AddressController {
         return "admin/customers/addresses/form";
     }
 
+    /** Nomes iguais às colunas de customer_addresses (alias, zipCode, observations). */
     public record AddressForm(
-            @NotBlank(message = "Informe a identificação do endereço.") String label,
-            @NotBlank(message = "Selecione o tipo de endereço.") String type,
-            @NotBlank(message = "Selecione o tipo de residência.") String residenceType,
-            @NotBlank(message = "Selecione o tipo de logradouro.") String streetType,
+            @NotBlank(message = "Informe a identificação do endereço.") String alias,
+            @NotNull(message = "Selecione o tipo de endereço.") AddressType type,
+            @NotNull(message = "Selecione o tipo de residência.") ResidenceType residenceType,
+            @NotNull(message = "Selecione o tipo de logradouro.") StreetType streetType,
             @NotBlank(message = "Informe o logradouro.") String street,
             @NotBlank(message = "Informe o número.") String number,
             @NotBlank(message = "Informe o bairro.") String neighborhood,
-            @NotBlank(message = "Informe o CEP.") String cep,
+            @NotBlank(message = "Informe o CEP.") String zipCode,
             @NotBlank(message = "Selecione a cidade.") String city,
             @NotBlank(message = "Selecione o estado.") String state,
-            String notes) {
+            String observations) {
         public AddressForm() {
             this(null, null, null, null, null, null, null, null, null, null, null);
         }
 
         private CreateCustomerAddress.AddressData toData() {
-            return new CreateCustomerAddress.AddressData(label, type, residenceType, streetType, street, number,
-                    neighborhood, cep, city, state, notes);
+            return new CreateCustomerAddress.AddressData(alias, type, residenceType, streetType, street, number,
+                    neighborhood, zipCode, city, state, observations);
         }
 
         private static AddressForm from(CustomerAddress address) {
-            return new AddressForm(address.getLabel(), address.getType(), address.getResidenceType(),
+            return new AddressForm(address.getAlias(), address.getType(), address.getResidenceType(),
                     address.getStreetType(), address.getStreet(), address.getNumber(), address.getNeighborhood(),
-                    address.getCep(), address.getCity(), address.getState(), address.getNotes());
+                    address.getZipCode(), address.getCity(), address.getState(), address.getObservations());
         }
     }
 }

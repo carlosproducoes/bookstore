@@ -40,8 +40,8 @@ public class CreateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     }
 
     private void setPreferredForCustomer(String customerCode, CustomerCard selected) {
-        cardRepository.findByCustomer_CodeOrderByPreferredDescId(customerCode).forEach(c -> c.setPreferred(c == selected));
-        selected.setPreferred(true);
+        cardRepository.findByCustomer_CodeOrderByIsPreferredDescId(customerCode).forEach(c -> c.setIsPreferred(c == selected));
+        selected.setIsPreferred(true);
     }
 
     private void validate(CardData data, boolean requireSensitiveData) {
@@ -66,12 +66,12 @@ public class CreateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     private void apply(CustomerCard card, CardData data) {
         if (!blank(data.cardNumber())) {
             String number = digits(data.cardNumber());
-            card.setCardNumber(encoder.encode(number));
+            card.setCardNumber(number); // só dígitos: permite exibir "•••• 1234"
         }
         card.setPrintedName(data.printedName().trim().toUpperCase());
-        if (!blank(data.securityCode())) card.setSecurityCode(encoder.encode(data.securityCode()));
+        if (!blank(data.securityCode())) card.setSecurityCode(encoder.encode(data.securityCode())); // CVV em BCrypt
         card.setBrand(brandRepository.findById(data.brandId()).orElseThrow());
-        card.setPreferred(data.preferred());
+        card.setIsPreferred(data.preferred());
     }
 
     private boolean validLuhn(String number) {

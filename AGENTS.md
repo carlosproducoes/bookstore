@@ -42,6 +42,21 @@ Os nomes das tabelas devem seguir essas regras:
 - para nome de foreing key, deve seguir o padrão `fk_tabela_chave`. Exemplo: `customer_addresses.customer_id` => `fk_customer_addresses_customer_id`.
     - Quando o nome ultrapassar a quantidade de caracteres permitidos, abrevie o nome da tabela. Exemplo: `order_payment_transaction_item_statuses.order_payment_transaction_item_id` => `fk_order_payment_transaction_item_statuses_order_payment_transaction_item_id`
 
+### Banco como fonte da verdade
+
+O banco respeita o [REQUISITOS.md](docs/REQUISITOS.md) e as **entidades seguem o banco**, nunca o contrário.
+
+1. Ordem de toda mudança de dados: `REQUISITOS.md` → `docs/DATABASE.dbml` → `database/create/` → `database/populate/` → entidade JPA.
+2. `spring.jpa.hibernate.ddl-auto=validate`: o Hibernate não cria nem altera colunas. Se o app não subir com erro de schema, corrija a entidade ou crie o script — nunca volte para `update`.
+3. A propriedade da entidade tem o **nome da coluna em camelCase** (`birth_date` → `birthDate`, `is_active` → `isActive`, `zip_code` → `zipCode`, `password` → `password`). É proibido `@Column(name = "...")` para dar outro nome à coluna; `name` só para escapar palavra reservada (`year`, `key`). Booleanos `is_x` viram `isX` com `getIsX()`/`setIsX()`.
+4. Valores de domínio (tipo, gênero, categoria de algo) são `enum` Java com `@Enumerated(EnumType.STRING)`:
+   - **o código do enum é sempre em inglês e em MAIÚSCULAS** (`FEMALE`, `MOBILE`, `HOUSE`, `STREET`, `DELIVERY`);
+   - o rótulo pode ser em português, em `getLabel()`, e é o único texto mostrado na tela;
+   - a tela nunca grava o rótulo; os códigos válidos ficam na nota da coluna no `DATABASE.dbml` e são os mesmos do seed.
+   - Exceção: status definidos no DRS (`EM PROCESSAMENTO`, `APROVADA`...) continuam com o nome exato do documento.
+5. CPF, CEP, DDD, telefone e número de cartão são gravados **só com dígitos**; a tela formata com `@fmt`.
+6. Seeds (`database/populate/`) devem cumprir as regras de negócio (ex.: todo cliente com endereço residencial, de entrega e de cobrança). Linhas novas entram no fim do arquivo para não mudar ids referenciados por outros scripts.
+
 ## Regras
 
 Algumas das regras que esse sistema deve seguir:

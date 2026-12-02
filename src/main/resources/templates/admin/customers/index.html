@@ -73,8 +73,8 @@
           <td class="font-semibold" th:text="${customer.name}">Cliente</td>
           <td class="whitespace-nowrap" th:text="${@fmt.cpf(customer.cpf)}">000.000.000-00</td>
           <td th:text="${customer.email}">cliente@example.com</td>
-          <td class="whitespace-nowrap" th:text="${@fmt.telefone(customer.ddd, customer.phoneNumber)}">(00) 00000-0000</td>
-          <td th:text="${customer.rank ?: 0}">0</td>
+          <td class="whitespace-nowrap" th:text="${customer.telephone != null ? @fmt.telefone(customer.telephone.ddd, customer.telephone.number) : '—'}">(00) 00000-0000</td>
+          <td th:text="${customer.ranking ?: 0}">0</td>
           <td><span th:replace="~{fragments/ui :: statusBadge(status=${customer.status})}"></span></td>
           <td class="text-right">
             <a th:href="@{/admin/customers/{code}(code=${customer.code})}" class="btn-secondary px-3 py-1.5 text-xs"

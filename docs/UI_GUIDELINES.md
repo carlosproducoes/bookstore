@@ -52,11 +52,12 @@ Fonte única do padrão visual. Toda tela nova ou alterada segue este guia, seja
 5. **Status:** nomes exatamente como no DRS (`EM PROCESSAMENTO`, `APROVADA`, `REPROVADA`, `EM TRANSPORTE`, `ENTREGUE`, `EM TROCA`, `TROCA AUTORIZADA`, `TROCADO`, `ATIVO`, `INATIVO`), sempre por `ui :: statusBadge`.
 6. **Texto:** a tela não mostra códigos de requisito (RF/RN/RNF). A rastreabilidade fica nos testes e na documentação.
 7. **Ids:** `id` em kebab-case em todo elemento acionável ou validado. Um `id` existente nunca é renomeado, porque os testes Selenium dependem dele.
-8. **Valores:** `${@fmt.brl(v)}`, `${@fmt.cpf(v)}`, `${@fmt.telefone(ddd, numero)}`, `${@fmt.data(d)}`, `${@fmt.dataHora(d)}`.
-9. **Demonstração:** ferramentas de apresentação (simular expiração, resultado da operadora, bastidores da IA) ficam só dentro de `ui :: simulacao`.
-10. **Destrutivo:** excluir ou inativar usa `data-confirm="Clique de novo para ..."` (dois cliques). É proibido usar `confirm()`, `alert()` e `prompt()`.
-11. **Capas:** sempre `ui :: bookCover`. Nenhuma imagem de capa nem URL externa.
-12. **Offline:** nada de CDN. Uma biblioteca nova entra em `static/vendor/` com a versão no nome do arquivo.
+8. **Valores:** `${@fmt.brl(v)}`, `${@fmt.cpf(v)}`, `${@fmt.cep(v)}`, `${@fmt.telefone(ddd, numero)}`, `${@fmt.data(d)}`, `${@fmt.dataHora(d)}`. CPF, CEP e telefone ficam no banco só com dígitos.
+9. **Enums:** selects de domínio usam `${@customerOptions.xxx()}` (valor = código em inglês, texto = `.label`); para exibir, `${address.type.label}`. Nunca mostre o código.
+10. **Demonstração:** ferramentas de apresentação (simular expiração, resultado da operadora, bastidores da IA) ficam só dentro de `ui :: simulacao`.
+11. **Destrutivo:** excluir ou inativar usa `data-confirm="Clique de novo para ..."` (dois cliques). É proibido usar `confirm()`, `alert()` e `prompt()`.
+12. **Capas:** sempre `ui :: bookCover`. Nenhuma imagem de capa nem URL externa.
+13. **Offline:** nada de CDN. Uma biblioteca nova entra em `static/vendor/` com a versão no nome do arquivo.
 
 ## 4. Componentes
 

@@ -18,14 +18,26 @@
       <div th:replace="~{fragments/customer-fields :: password(name='password', confirmName='passwordConfirmation')}"></div>
     </section>
 
-    <section class="card" aria-labelledby="sec-delivery">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="sec-delivery" class="text-lg font-bold">Endereço de entrega</h2>
-        <label class="flex items-center gap-2 text-sm font-semibold text-slate-700">
-          <input th:field="*{sameAddress}" id="same-address" type="checkbox" class="h-4 w-4 rounded border-slate-300">
+    <section class="card" aria-labelledby="sec-residential">
+      <h2 id="sec-residential" class="text-lg font-bold">Endereço residencial</h2>
+      <p class="field-help mb-4">Onde o cliente mora. Pode ser usado também para entrega e cobrança.</p>
+      <div th:replace="~{fragments/address-fields :: fields(prefix='residentialAddress.', idPrefix='residential-')}"></div>
+      <div class="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm font-semibold text-slate-700 sm:flex-row sm:gap-6">
+        <label class="flex items-center gap-2">
+          <input th:field="*{deliverySameAsResidential}" id="same-delivery" type="checkbox" class="h-4 w-4 rounded border-slate-300"
+                 data-same-target="delivery-section">
+          Usar também como endereço de entrega
+        </label>
+        <label class="flex items-center gap-2">
+          <input th:field="*{billingSameAsResidential}" id="same-address" type="checkbox" class="h-4 w-4 rounded border-slate-300"
+                 data-same-target="billing-section">
           Usar também como endereço de cobrança
         </label>
       </div>
+    </section>
+
+    <section id="delivery-section" class="card" aria-labelledby="sec-delivery">
+      <h2 id="sec-delivery" class="mb-4 text-lg font-bold">Endereço de entrega</h2>
       <div th:replace="~{fragments/address-fields :: fields(prefix='deliveryAddress.', idPrefix='delivery-')}"></div>
     </section>
 
@@ -41,17 +53,16 @@
   </form>
 </main>
 <script>
-  // Cobrança = entrega: oculta e desativa a seção (campos desativados não são enviados nem validados).
-  (function () {
-    const sameAddress = document.getElementById('same-address');
-    const billingSection = document.getElementById('billing-section');
+  // Endereço igual ao residencial: oculta e desativa a seção (campos desativados não são enviados nem validados).
+  document.querySelectorAll('[data-same-target]').forEach(checkbox => {
+    const section = document.getElementById(checkbox.dataset.sameTarget);
     function sync() {
-      billingSection.hidden = sameAddress.checked;
-      billingSection.querySelectorAll('input, select').forEach(f => { f.disabled = sameAddress.checked; });
+      section.hidden = checkbox.checked;
+      section.querySelectorAll('input, select').forEach(f => { f.disabled = checkbox.checked; });
     }
-    sameAddress.addEventListener('change', sync);
+    checkbox.addEventListener('change', sync);
     sync();
-  })();
+  });
 </script>
 </body>
 </html>

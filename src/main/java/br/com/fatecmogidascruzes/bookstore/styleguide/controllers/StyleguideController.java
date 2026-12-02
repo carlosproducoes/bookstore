@@ -1,5 +1,10 @@
 package br.com.fatecmogidascruzes.bookstore.styleguide.controllers;
 
+import br.com.fatecmogidascruzes.bookstore.customer.entities.AddressType;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.Gender;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.PhoneType;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.ResidenceType;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.StreetType;
 import br.com.fatecmogidascruzes.bookstore.catalog.entities.Book;
 import br.com.fatecmogidascruzes.bookstore.catalog.repositories.BookRepository;
 import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
@@ -64,30 +69,30 @@ public class StyleguideController {
         }
     }
 
-    /** Objeto de formulário só para exibir os fragmentos de campo. */
+    /** Objeto de formulário só para exibir os fragmentos de campo (mesmos nomes dos formulários reais). */
     public static class DemoForm {
         private String name = "Maria da Silva";
         private String email = "email-invalido";
         private String cpf = "12345678901";
-        private String label = "Casa";
-        private String type = "Entrega";
-        private String residenceType = "Casa";
-        private String streetType = "Rua";
+        private String alias = "Casa";
+        private AddressType type = AddressType.DELIVERY;
+        private ResidenceType residenceType = ResidenceType.HOUSE;
+        private StreetType streetType = StreetType.STREET;
         private String street = "das Flores";
         private String number = "123";
         private String neighborhood = "Centro";
-        private String cep = "08780000";
+        private String zipCode = "08780000";
         private String state = "SP";
         private String city = "Mogi das Cruzes";
-        private String notes;
+        private String observations;
         private String cardNumber;
         private String printedName = "MARIA DA SILVA";
         private Long brandId;
         private String securityCode;
         private boolean preferred = true;
-        private String gender = "Feminino";
-        private java.time.LocalDate birth = java.time.LocalDate.of(1990, 5, 20);
-        private String phoneType = "Celular";
+        private Gender gender = Gender.FEMALE;
+        private java.time.LocalDate birthDate = java.time.LocalDate.of(1990, 5, 20);
+        private PhoneType phoneType = PhoneType.MOBILE;
         private String ddd = "11";
         private String phoneNumber = "912345678";
         private String password;
@@ -99,28 +104,28 @@ public class StyleguideController {
         public void setEmail(String email) { this.email = email; }
         public String getCpf() { return cpf; }
         public void setCpf(String cpf) { this.cpf = cpf; }
-        public String getLabel() { return label; }
-        public void setLabel(String label) { this.label = label; }
-        public String getType() { return type; }
-        public void setType(String type) { this.type = type; }
-        public String getResidenceType() { return residenceType; }
-        public void setResidenceType(String residenceType) { this.residenceType = residenceType; }
-        public String getStreetType() { return streetType; }
-        public void setStreetType(String streetType) { this.streetType = streetType; }
+        public String getAlias() { return alias; }
+        public void setAlias(String alias) { this.alias = alias; }
+        public AddressType getType() { return type; }
+        public void setType(AddressType type) { this.type = type; }
+        public ResidenceType getResidenceType() { return residenceType; }
+        public void setResidenceType(ResidenceType residenceType) { this.residenceType = residenceType; }
+        public StreetType getStreetType() { return streetType; }
+        public void setStreetType(StreetType streetType) { this.streetType = streetType; }
         public String getStreet() { return street; }
         public void setStreet(String street) { this.street = street; }
         public String getNumber() { return number; }
         public void setNumber(String number) { this.number = number; }
         public String getNeighborhood() { return neighborhood; }
         public void setNeighborhood(String neighborhood) { this.neighborhood = neighborhood; }
-        public String getCep() { return cep; }
-        public void setCep(String cep) { this.cep = cep; }
+        public String getZipCode() { return zipCode; }
+        public void setZipCode(String zipCode) { this.zipCode = zipCode; }
         public String getState() { return state; }
         public void setState(String state) { this.state = state; }
         public String getCity() { return city; }
         public void setCity(String city) { this.city = city; }
-        public String getNotes() { return notes; }
-        public void setNotes(String notes) { this.notes = notes; }
+        public String getObservations() { return observations; }
+        public void setObservations(String observations) { this.observations = observations; }
         public String getCardNumber() { return cardNumber; }
         public void setCardNumber(String cardNumber) { this.cardNumber = cardNumber; }
         public String getPrintedName() { return printedName; }
@@ -131,12 +136,12 @@ public class StyleguideController {
         public void setSecurityCode(String securityCode) { this.securityCode = securityCode; }
         public boolean isPreferred() { return preferred; }
         public void setPreferred(boolean preferred) { this.preferred = preferred; }
-        public String getGender() { return gender; }
-        public void setGender(String gender) { this.gender = gender; }
-        public java.time.LocalDate getBirth() { return birth; }
-        public void setBirth(java.time.LocalDate birth) { this.birth = birth; }
-        public String getPhoneType() { return phoneType; }
-        public void setPhoneType(String phoneType) { this.phoneType = phoneType; }
+        public Gender getGender() { return gender; }
+        public void setGender(Gender gender) { this.gender = gender; }
+        public java.time.LocalDate getBirthDate() { return birthDate; }
+        public void setBirthDate(java.time.LocalDate birthDate) { this.birthDate = birthDate; }
+        public PhoneType getPhoneType() { return phoneType; }
+        public void setPhoneType(PhoneType phoneType) { this.phoneType = phoneType; }
         public String getDdd() { return ddd; }
         public void setDdd(String ddd) { this.ddd = ddd; }
         public String getPhoneNumber() { return phoneNumber; }

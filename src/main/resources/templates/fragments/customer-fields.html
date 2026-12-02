@@ -1,6 +1,6 @@
 <!--/*
   Campos do cliente — fonte única para cadastro (admin/customers/new) e edição (admin/customers/edit).
-  Precisa de th:object com name, gender, birth, cpf, email, phoneType, ddd, phoneNumber
+  Precisa de th:object com name, gender, birthDate, cpf, email, phoneType, ddd, phoneNumber
   (e password, passwordConfirmation para o fragmento password).
 
     <div th:replace="~{fragments/customer-fields :: personal}"></div>
@@ -15,15 +15,13 @@
         <label class="label" for="gender">Gênero</label>
         <select th:field="*{gender}" id="gender" required class="field" th:errorclass="field-invalid">
             <option value="">Selecione</option>
-            <option value="Feminino">Feminino</option>
-            <option value="Masculino">Masculino</option>
-            <option value="Outro">Outro</option>
+            <option th:each="o : ${@customerOptions.genders()}" th:value="${o}" th:text="${o.label}">Feminino</option>
         </select>
         <div th:replace="~{fragments/ui :: fieldError(name='gender')}"></div>
     </div>
 
     <div class="md:col-span-2">
-        <div th:replace="~{fragments/ui :: field(label='Data de nascimento', name='birth', type='date', required=true)}"></div>
+        <div th:replace="~{fragments/ui :: field(label='Data de nascimento', name='birthDate', type='date', required=true, id='birth')}"></div>
     </div>
 
     <div class="md:col-span-2">
@@ -38,9 +36,7 @@
         <label class="label" for="phoneType">Tipo de telefone</label>
         <select th:field="*{phoneType}" id="phoneType" required class="field" th:errorclass="field-invalid">
             <option value="">Selecione</option>
-            <option value="Celular">Celular</option>
-            <option value="Residencial">Residencial</option>
-            <option value="Comercial">Comercial</option>
+            <option th:each="o : ${@customerOptions.phoneTypes()}" th:value="${o}" th:text="${o.label}">Celular</option>
         </select>
         <div th:replace="~{fragments/ui :: fieldError(name='phoneType')}"></div>
     </div>

@@ -22,6 +22,6 @@ public class FindCustomerCards implements br.com.fatecmogidascruzes.bookstore.co
     @Transactional(readOnly = true)
     public List<CustomerCard> execute(String customerCode) {
         findCustomerByCode.execute(customerCode);
-        return cardRepository.findByCustomer_CodeOrderByPreferredDescId(customerCode);
+        return cardRepository.findByCustomer_CodeOrderByIsPreferredDescId(customerCode);
     }
 }

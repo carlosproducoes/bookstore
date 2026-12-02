@@ -28,17 +28,17 @@ public class UpdateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     public CustomerCard execute(Input input) {
         CustomerCard card = findCustomerCardById.execute(new FindCustomerCardById.Input(input.customerCode(), input.id()));
         validate(input.data(), false);
-        boolean wasPreferred = Boolean.TRUE.equals(card.isPreferred());
+        boolean wasPreferred = Boolean.TRUE.equals(card.getIsPreferred());
         apply(card, input.data());
         // Sempre há um preferencial: para trocá-lo, defina outro cartão como preferencial.
-        if (wasPreferred) card.setPreferred(true);
+        if (wasPreferred) card.setIsPreferred(true);
         if (input.data().preferred()) setPreferredForCustomer(input.customerCode(), card);
         return cardRepository.save(card);
     }
 
     private void setPreferredForCustomer(String customerCode, CustomerCard selected) {
-        cardRepository.findByCustomer_CodeOrderByPreferredDescId(customerCode).forEach(c -> c.setPreferred(c == selected));
-        selected.setPreferred(true);
+        cardRepository.findByCustomer_CodeOrderByIsPreferredDescId(customerCode).forEach(c -> c.setIsPreferred(c == selected));
+        selected.setIsPreferred(true);
     }
 
     private void validate(CreateCustomerCard.CardData data, boolean requireSensitiveData) {
@@ -63,12 +63,12 @@ public class UpdateCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     private void apply(CustomerCard card, CreateCustomerCard.CardData data) {
         if (!blank(data.cardNumber())) {
             String number = digits(data.cardNumber());
-            card.setCardNumber(encoder.encode(number));
+            card.setCardNumber(number); // só dígitos: permite exibir "•••• 1234"
         }
         card.setPrintedName(data.printedName().trim().toUpperCase());
-        if (!blank(data.securityCode())) card.setSecurityCode(encoder.encode(data.securityCode()));
+        if (!blank(data.securityCode())) card.setSecurityCode(encoder.encode(data.securityCode())); // CVV em BCrypt
         card.setBrand(brandRepository.findById(data.brandId()).orElseThrow());
-        card.setPreferred(data.preferred());
+        card.setIsPreferred(data.preferred());
     }
 
     private boolean validLuhn(String number) {

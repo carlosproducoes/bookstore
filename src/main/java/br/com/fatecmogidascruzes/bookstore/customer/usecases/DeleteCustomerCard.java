@@ -23,13 +23,13 @@ public class DeleteCustomerCard implements br.com.fatecmogidascruzes.bookstore.c
     @Transactional
     public CustomerCard execute(Input input) {
         CustomerCard card = findCustomerCardById.execute(new FindCustomerCardById.Input(input.customerCode(), input.id()));
-        boolean wasPreferred = Boolean.TRUE.equals(card.isPreferred());
+        boolean wasPreferred = Boolean.TRUE.equals(card.getIsPreferred());
         cardRepository.delete(card);
         if (!wasPreferred) return null;
-        return cardRepository.findByCustomer_CodeOrderByPreferredDescId(input.customerCode()).stream()
+        return cardRepository.findByCustomer_CodeOrderByIsPreferredDescId(input.customerCode()).stream()
                 .findFirst()
                 .map(replacement -> {
-                    replacement.setPreferred(true);
+                    replacement.setIsPreferred(true);
                     return cardRepository.save(replacement);
                 })
                 .orElse(null);

@@ -15,17 +15,17 @@
     <article th:each="address : ${addresses}" class="address-card card flex flex-col" th:id="${'address-' + address.id}">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold" th:text="${address.label}">Casa</h2>
-          <p class="text-sm text-slate-500" th:text="${address.residenceType}">Casa</p>
+          <h2 class="text-lg font-bold" th:text="${address.alias}">Casa</h2>
+          <p class="text-sm text-slate-500" th:text="${address.residenceType?.label}">Casa</p>
         </div>
-        <span class="badge bg-slate-100 text-slate-700" th:text="${address.type}">Entrega</span>
+        <span class="badge bg-slate-100 text-slate-700" th:text="${address.type?.label}">Entrega</span>
       </div>
       <p class="mt-3 flex-1 text-sm leading-relaxed text-slate-700">
-        <span th:text="${address.streetType + ' ' + address.street + ', ' + address.number}">Rua das Flores, 10</span><br>
+        <span th:text="${address.streetType?.label + ' ' + address.street + ', ' + address.number}">Rua das Flores, 10</span><br>
         <span th:text="${address.neighborhood}">Centro</span><br>
-        <span th:text="${address.cep + ' · ' + address.city + '/' + address.state}">01000-000 · São Paulo/SP</span><br>
+        <span th:text="${@fmt.cep(address.zipCode) + ' · ' + address.city + '/' + address.state}">01000-000 · São Paulo/SP</span><br>
         <span th:text="${address.country}">Brasil</span>
-        <th:block th:if="${address.notes != null and !#strings.isEmpty(address.notes)}"><br><span class="text-slate-500" th:text="${address.notes}">Obs.</span></th:block>
+        <th:block th:if="${address.observations != null and !#strings.isEmpty(address.observations)}"><br><span class="text-slate-500" th:text="${address.observations}">Obs.</span></th:block>
       </p>
       <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
         <a th:href="@{/admin/customers/{code}/addresses/{id}/edit(code=${customerCode},id=${address.id})}" class="btn-secondary px-3 py-1.5 text-xs">Editar</a>

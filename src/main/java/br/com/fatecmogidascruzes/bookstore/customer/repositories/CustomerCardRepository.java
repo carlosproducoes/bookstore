@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface CustomerCardRepository extends JpaRepository<CustomerCard, Long> {
-    List<CustomerCard> findByCustomer_CodeOrderByPreferredDescId(String customerCode);
+    List<CustomerCard> findByCustomer_CodeOrderByIsPreferredDescId(String customerCode);
     Optional<CustomerCard> findByIdAndCustomer_Code(Long id, String customerCode);
     long countByCustomer_Code(String customerCode);
-    long countByCustomer_CodeAndPreferredTrue(String customerCode);
+    long countByCustomer_CodeAndIsPreferredTrue(String customerCode);
 }

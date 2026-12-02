@@ -20,7 +20,7 @@ public class InactivateCustomer implements br.com.fatecmogidascruzes.bookstore.c
     @Transactional
     public Void execute(String code) {
         Customer customer = findCustomerByCode.execute(code);
-        customer.setStatus("INATIVO");
+        customer.setIsActive(false);
         customerRepository.save(customer);
         return null;
     }

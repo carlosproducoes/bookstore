@@ -50,7 +50,7 @@ db\:reset:
 	@$(MAKE) db:clear
 	@$(MAKE) db:create
 	@$(MAKE) db:populate
-	@echo "Reiniciando o app para aplicar ddl-auto do Spring..."
+	@echo "Reiniciando o app (ddl-auto=validate confere as entidades com o banco recriado)..."
 	@docker compose restart app
 
 .PHONY: test apresentar \

@@ -22,23 +22,15 @@ public class UpdateCustomerAddress implements br.com.fatecmogidascruzes.bookstor
     @Transactional
     public CustomerAddress execute(Input input) {
         CustomerAddress address = findCustomerAddressById.execute(new FindCustomerAddressById.Input(input.customerCode(), input.id()));
-        if (!address.getType().equals(input.data().type())
+        if (input.data() == null) throw new IllegalArgumentException("Preencha todos os campos obrigatórios do endereço.");
+        input.data().validate();
+        // RN0021/RN0022/RN0026: não pode deixar o cliente sem nenhum endereço do tipo atual.
+        if (address.getType() != input.data().type()
                 && addressRepository.countByCustomer_CodeAndType(input.customerCode(), address.getType()) <= 1) {
-            throw new IllegalArgumentException("O cliente deve manter ao menos um endereço de " + address.getType() + ".");
+            throw new IllegalArgumentException("O cliente deve manter ao menos um endereço "
+                    + address.getType().getLabel().toLowerCase() + ".");
         }
-        
-        address.setLabel(input.data().label().trim());
-        address.setType(input.data().type());
-        address.setResidenceType(input.data().residenceType());
-        address.setStreetType(input.data().streetType());
-        address.setStreet(input.data().street().trim());
-        address.setNumber(input.data().number().trim());
-        address.setNeighborhood(input.data().neighborhood().trim());
-        address.setCep(input.data().cep().trim());
-        address.setCity(input.data().city().trim());
-        address.setState(input.data().state().toUpperCase());
-        address.setNotes(input.data().notes() == null ? null : input.data().notes().trim());
-        
+        input.data().applyTo(address);
         return addressRepository.save(address);
     }
 }

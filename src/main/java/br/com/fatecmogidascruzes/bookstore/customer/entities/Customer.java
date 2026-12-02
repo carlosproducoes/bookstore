@@ -1,8 +1,11 @@
 package br.com.fatecmogidascruzes.bookstore.customer.entities;
 
 import br.com.fatecmogidascruzes.bookstore.catalog.entities.Category;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -10,15 +13,21 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.Table;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.CascadeType;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import java.time.LocalDate;
-
+/**
+ * Tabela customers (database/create/007). Cada propriedade tem o nome da coluna em camelCase.
+ * Telefone (RN0026) fica em customer_telephones; endereços em customer_addresses.
+ */
 @Entity
 @Table(name = "customers")
 public class Customer {
@@ -26,44 +35,41 @@ public class Customer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(nullable = false, unique = true)
     private String code;
 
-    @Column(nullable = false, length = 120)
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Gender gender;
+
+    @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, length = 30)
-    private String gender;
+    @Column(nullable = false)
+    private LocalDate birthDate;
 
-    @Column(length = 255)
-    private LocalDate birth;
-
-    @Column(nullable = false, unique = true, length = 14)
+    @Column(nullable = false, unique = true)
     private String cpf;
 
-    @Column(nullable = false, unique = true, length = 160)
+    @Column(nullable = false, unique = true)
     private String email;
 
-    @Column(length = 30)
-    private String phone;
+    /** Hash BCrypt da senha (RNF0033). */
+    @Column(nullable = false)
+    private String password;
 
-    @Column(name = "phone_type", length = 20)
-    private String phoneType;
+    /** Ranking numérico pelo perfil de compra (RN0027). */
+    private Integer ranking;
 
-    @Column(nullable = false, length = 3)
-    private String ddd;
+    private Boolean isActive;
 
-    @Column(name = "phone_number", length = 20)
-    private String phoneNumber;
+    private LocalDateTime createdAt;
 
-    @Column(name = "password_hash", length = 100)
-    private String passwordHash;
+    private LocalDateTime updatedAt;
 
-    @Column(nullable = false, length = 20)
-    private String status = "ATIVO";
-
-    @Column(name = "rank_value")
-    private Integer rank = 0;
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id")
+    private List<CustomerTelephone> telephones = new ArrayList<>();
 
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CustomerAddress> addresses = new ArrayList<>();
@@ -79,139 +85,65 @@ public class Customer {
     )
     private List<Category> preferredCategories = new ArrayList<>();
 
-    @Column(length = 120)
-    private String street;
-
-    @Column(name = "address_number", length = 20)
-    private String number;
-
-    @Column(length = 80)
-    private String city;
-
-    @Column(length = 2)
-    private String state;
-
     @PrePersist
-    private void assignDefaultValues() {
-        if (status == null) {
-            status = "ATIVO";
-        }
-        if (rank == null) {
-            rank = 0;
-        }
+    private void beforeInsert() {
+        if (isActive == null) isActive = true;
+        if (ranking == null) ranking = 0;
+        createdAt = LocalDateTime.now();
+        updatedAt = createdAt;
     }
 
-    public Long getId() {
-        return id;
+    @PreUpdate
+    private void beforeUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getGender() { return gender; }
-    public void setGender(String gender) { this.gender = gender; }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public LocalDate getBirth() {
-        return birth;
-    }
-
-    public void setBirth(LocalDate birth) {
-        this.birth = birth;
-    }
-
-    public String getCpf() {
-        return cpf;
-    }
-
-    public void setCpf(String cpf) {
-        this.cpf = cpf;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public String getPhoneType() { return phoneType; }
-    public void setPhoneType(String phoneType) { this.phoneType = phoneType; }
-    public String getDdd() { return ddd; }
-    public void setDdd(String ddd) { this.ddd = ddd; }
-    public String getPhoneNumber() { return phoneNumber; }
-    public void setPhoneNumber(String phoneNumber) { this.phoneNumber = phoneNumber; }
-
-    public String getPasswordHash() {
-        return passwordHash;
-    }
-
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
-    }
-
+    /** Status com os nomes do DRS, derivado de is_active. */
     public String getStatus() {
-        return status;
+        return Boolean.FALSE.equals(isActive) ? "INATIVO" : "ATIVO";
     }
 
-    public void setStatus(String status) { this.status = status; }
-
-    public Integer getRank() {
-        return rank;
+    /** Telefone principal (o primeiro cadastrado) ou null. */
+    public CustomerTelephone getTelephone() {
+        return telephones.isEmpty() ? null : telephones.get(0);
     }
 
-    public String getStreet() {
-        return street;
+    /** Cria ou atualiza o telefone principal. */
+    public void setTelephone(PhoneType type, String ddd, String number) {
+        CustomerTelephone telephone = getTelephone();
+        if (telephone == null) {
+            telephone = new CustomerTelephone();
+            telephone.setCustomer(this);
+            telephones.add(telephone);
+        }
+        telephone.setType(type);
+        telephone.setDdd(ddd);
+        telephone.setNumber(number);
     }
 
-    public void setStreet(String street) {
-        this.street = street;
-    }
+    public Long getId() { return id; }
+    public String getCode() { return code; }
+    public void setCode(String code) { this.code = code; }
+    public Gender getGender() { return gender; }
+    public void setGender(Gender gender) { this.gender = gender; }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+    public LocalDate getBirthDate() { return birthDate; }
+    public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
+    public String getCpf() { return cpf; }
+    public void setCpf(String cpf) { this.cpf = cpf; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
+    public Integer getRanking() { return ranking; }
+    public void setRanking(Integer ranking) { this.ranking = ranking; }
+    public Boolean getIsActive() { return isActive; }
+    public void setIsActive(Boolean isActive) { this.isActive = isActive; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
 
-    public String getNumber() {
-        return number;
-    }
-
-    public void setNumber(String number) {
-        this.number = number;
-    }
-
-    public String getCity() {
-        return city;
-    }
-
-    public void setCity(String city) {
-        this.city = city;
-    }
-
-    public String getState() {
-        return state;
-    }
-
-    public void setState(String state) {
-        this.state = state;
-    }
+    public List<CustomerTelephone> getTelephones() { return telephones; }
 
     public List<CustomerAddress> getAddresses() { return addresses; }
     public void addAddress(CustomerAddress address) {
@@ -225,11 +157,6 @@ public class Customer {
         cards.add(card);
     }
 
-    public List<Category> getPreferredCategories() {
-        return preferredCategories;
-    }
-
-    public void setPreferredCategories(List<Category> preferredCategories) {
-        this.preferredCategories = preferredCategories;
-    }
+    public List<Category> getPreferredCategories() { return preferredCategories; }
+    public void setPreferredCategories(List<Category> preferredCategories) { this.preferredCategories = preferredCategories; }
 }

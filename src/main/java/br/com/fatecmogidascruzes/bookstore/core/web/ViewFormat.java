@@ -39,6 +39,15 @@ public class ViewFormat {
         return digits.substring(0, 3) + "." + digits.substring(3, 6) + "." + digits.substring(6, 9) + "-" + digits.substring(9);
     }
 
+    /** "01310100" -> "01310-100" (devolve o valor original se não tiver 8 dígitos) */
+    public String cep(String value) {
+        String digits = onlyDigits(value);
+        if (digits.length() != 8) {
+            return value == null ? "" : value;
+        }
+        return digits.substring(0, 5) + "-" + digits.substring(5);
+    }
+
     /** ("11", "987654321") -> "(11) 98765-4321" */
     public String telefone(String ddd, String numero) {
         String digits = onlyDigits(numero);

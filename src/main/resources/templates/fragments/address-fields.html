@@ -1,10 +1,13 @@
 <!--/*
-  Campos de endereço — fonte única para cadastro de cliente, endereços do cliente e checkout.
+  Campos de endereço — fonte única para cadastro de cliente, endereços do cliente e checkout (RN0023).
   Ordem fixa: identificação → CEP → UF → cidade → bairro → tipo de logradouro → logradouro → número → residência → país → observações.
-  Precisa de th:object no <form>. Estados e cidades são carregados por static/js/app.js (dados locais em /data/municipios).
+  Precisa de th:object no <form> com as propriedades das colunas de customer_addresses:
+  alias, type, residenceType, streetType, street, number, neighborhood, zipCode, city, state, observations.
+  Opções dos selects vêm de @customerOptions (valor = código em inglês, texto = rótulo).
+  Estados e cidades são carregados por static/js/app.js (dados locais em /data/municipios).
 
     <div th:replace="~{fragments/address-fields :: fields(prefix='', showType=true)}"></div>
-    <div th:replace="~{fragments/address-fields :: fields(prefix='deliveryAddress.')}"></div>
+    <div th:replace="~{fragments/address-fields :: fields(prefix='residentialAddress.', idPrefix='residential-')}"></div>
 
   Parâmetros (nomeados, opcionais):
     prefix:    caminho da propriedade no th:object, terminando em ponto ('' = o próprio objeto)
@@ -19,26 +22,25 @@
 
     <div class="md:col-span-3">
         <label class="label" th:for="${ip + 'address-label'}">Identificação</label>
-        <input th:field="*{__${px}__label}" th:id="${ip + 'address-label'}" required maxlength="100"
+        <input th:field="*{__${px}__alias}" th:id="${ip + 'address-label'}" required maxlength="100"
                class="field" th:errorclass="field-invalid" placeholder="Ex.: Casa, Trabalho">
-        <div th:replace="~{fragments/ui :: fieldError(name=${px + 'label'})}"></div>
+        <div th:replace="~{fragments/ui :: fieldError(name=${px + 'alias'})}"></div>
     </div>
 
     <div class="md:col-span-3" th:if="${showType == true}">
         <label class="label" th:for="${ip + 'address-type'}">Tipo de endereço</label>
         <select th:field="*{__${px}__type}" th:id="${ip + 'address-type'}" required class="field" th:errorclass="field-invalid">
             <option value="">Selecione</option>
-            <option value="Entrega">Entrega</option>
-            <option value="Cobrança">Cobrança</option>
+            <option th:each="o : ${@customerOptions.addressTypes()}" th:value="${o}" th:text="${o.label}">Entrega</option>
         </select>
         <div th:replace="~{fragments/ui :: fieldError(name=${px + 'type'})}"></div>
     </div>
 
     <div class="md:col-span-2">
         <label class="label" th:for="${ip + 'address-cep'}">CEP</label>
-        <input th:field="*{__${px}__cep}" th:id="${ip + 'address-cep'}" data-mask="cep" inputmode="numeric" maxlength="9" required
+        <input th:field="*{__${px}__zipCode}" th:id="${ip + 'address-cep'}" data-mask="cep" inputmode="numeric" maxlength="9" required
                class="field" th:errorclass="field-invalid" placeholder="00000-000">
-        <div th:replace="~{fragments/ui :: fieldError(name=${px + 'cep'})}"></div>
+        <div th:replace="~{fragments/ui :: fieldError(name=${px + 'zipCode'})}"></div>
     </div>
 
     <div class="md:col-span-2">
@@ -72,12 +74,7 @@
         <label class="label" th:for="${ip + 'address-street-type'}">Tipo de logradouro</label>
         <select th:field="*{__${px}__streetType}" th:id="${ip + 'address-street-type'}" required class="field" th:errorclass="field-invalid">
             <option value="">Selecione</option>
-            <option value="Rua">Rua</option>
-            <option value="Avenida">Avenida</option>
-            <option value="Alameda">Alameda</option>
-            <option value="Travessa">Travessa</option>
-            <option value="Rodovia">Rodovia</option>
-            <option value="Praça">Praça</option>
+            <option th:each="o : ${@customerOptions.streetTypes()}" th:value="${o}" th:text="${o.label}">Rua</option>
         </select>
         <div th:replace="~{fragments/ui :: fieldError(name=${px + 'streetType'})}"></div>
     </div>
@@ -86,8 +83,7 @@
         <label class="label" th:for="${ip + 'address-residence-type'}">Tipo de residência</label>
         <select th:field="*{__${px}__residenceType}" th:id="${ip + 'address-residence-type'}" required class="field" th:errorclass="field-invalid">
             <option value="">Selecione</option>
-            <option value="Casa">Casa</option>
-            <option value="Apartamento">Apartamento</option>
+            <option th:each="o : ${@customerOptions.residenceTypes()}" th:value="${o}" th:text="${o.label}">Casa</option>
         </select>
         <div th:replace="~{fragments/ui :: fieldError(name=${px + 'residenceType'})}"></div>
     </div>
@@ -113,7 +109,7 @@
 
     <div class="md:col-span-4" th:unless="${showNotes == false}">
         <label class="label" th:for="${ip + 'address-notes'}">Observações <span class="font-normal normal-case text-slate-400">(opcional)</span></label>
-        <input th:field="*{__${px}__notes}" th:id="${ip + 'address-notes'}" maxlength="255"
+        <input th:field="*{__${px}__observations}" th:id="${ip + 'address-notes'}" maxlength="255"
                class="field" th:errorclass="field-invalid" placeholder="Ex.: portão azul">
     </div>
 </div>

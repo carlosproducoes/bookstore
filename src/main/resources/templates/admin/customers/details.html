@@ -25,11 +25,14 @@
         <div><dt class="label">CPF</dt><dd class="font-semibold" th:text="${@fmt.cpf(customer.cpf)}">000.000.000-00</dd></div>
         <div><dt class="label">E-mail</dt><dd class="font-semibold break-all" th:text="${customer.email}">cliente@example.com</dd></div>
         <div><dt class="label">Telefone</dt><dd class="font-semibold">
-          <span th:text="${@fmt.telefone(customer.ddd, customer.phoneNumber)}">(00) 00000-0000</span>
-          <span class="font-normal text-slate-500" th:if="${customer.phoneType != null}" th:text="${'· ' + customer.phoneType}">· Celular</span></dd></div>
-        <div><dt class="label">Gênero</dt><dd class="font-semibold" th:text="${customer.gender ?: '—'}">Feminino</dd></div>
-        <div><dt class="label">Nascimento</dt><dd class="font-semibold" th:text="${@fmt.data(customer.birth)}">26/02/2005</dd></div>
-        <div><dt class="label">Ranking</dt><dd class="font-semibold" th:text="${customer.rank ?: 0}">0</dd></div>
+          <th:block th:if="${customer.telephone != null}">
+            <span th:text="${@fmt.telefone(customer.telephone.ddd, customer.telephone.number)}">(00) 00000-0000</span>
+            <span class="font-normal text-slate-500" th:text="${'· ' + customer.telephone.type.label}">· Celular</span>
+          </th:block>
+          <span th:if="${customer.telephone == null}">—</span></dd></div>
+        <div><dt class="label">Gênero</dt><dd class="font-semibold" th:text="${customer.gender?.label ?: '—'}">Feminino</dd></div>
+        <div><dt class="label">Nascimento</dt><dd class="font-semibold" th:text="${@fmt.data(customer.birthDate)}">26/02/2005</dd></div>
+        <div><dt class="label">Ranking</dt><dd class="font-semibold" th:text="${customer.ranking ?: 0}">0</dd></div>
       </dl>
     </section>
 
@@ -41,11 +44,11 @@
       <div class="mt-4 space-y-3">
         <div th:each="address : ${customer.addresses}" class="address-card rounded-xl border border-slate-200 p-3 text-sm">
           <div class="flex items-center justify-between gap-2">
-            <b th:text="${address.label}">Casa</b>
-            <span class="badge bg-slate-100 text-slate-700" th:text="${address.type}">Entrega</span>
+            <b th:text="${address.alias}">Casa</b>
+            <span class="badge bg-slate-100 text-slate-700" th:text="${address.type?.label}">Entrega</span>
           </div>
           <p class="mt-1 text-slate-600">
-            <span th:text="${address.streetType + ' ' + address.street + ', ' + address.number}">Rua das Flores, 10</span><br>
+            <span th:text="${address.streetType?.label + ' ' + address.street + ', ' + address.number}">Rua das Flores, 10</span><br>
             <span th:text="${address.neighborhood + ' · ' + address.city + '/' + address.state}">Centro · São Paulo/SP</span>
           </p>
         </div>
@@ -60,12 +63,12 @@
       </div>
       <div class="mt-4 space-y-3">
         <div th:each="card : ${customer.cards}" class="flex items-center justify-between gap-2 rounded-xl border p-3 text-sm"
-             th:classappend="${card.preferred} ? 'border-slate-900' : 'border-slate-200'">
+             th:classappend="${card.isPreferred} ? 'border-slate-900' : 'border-slate-200'">
           <div>
-            <b th:text="${card.brand.name}">Visa</b>
+            <b th:text="${card.brand.name + ' •••• ' + card.lastFour}">Visa •••• 1234</b>
             <div class="text-xs uppercase text-slate-500" th:text="${card.printedName}">NOME</div>
           </div>
-          <span th:if="${card.preferred}" class="badge bg-emerald-100 text-emerald-800">Preferencial</span>
+          <span th:if="${card.isPreferred}" class="badge bg-emerald-100 text-emerald-800">Preferencial</span>
         </div>
         <p th:if="${#lists.isEmpty(customer.cards)}" class="text-sm text-slate-500">Nenhum cartão cadastrado.</p>
       </div>

@@ -119,7 +119,7 @@ public class CardController {
             return new CreateCustomerCard.CardData(cardNumber, printedName, brandId, securityCode, preferred);
         }
         private static CardForm from(CustomerCard card) {
-            return new CardForm("", card.getPrintedName(), card.getBrand().getId(), "", Boolean.TRUE.equals(card.isPreferred()));
+            return new CardForm("", card.getPrintedName(), card.getBrand().getId(), "", Boolean.TRUE.equals(card.getIsPreferred()));
         }
     }
 }

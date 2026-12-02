@@ -1,6 +1,10 @@
 package br.com.fatecmogidascruzes.bookstore.customer.controllers;
 
 import br.com.fatecmogidascruzes.bookstore.customer.entities.Customer;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.Gender;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.PhoneType;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.ResidenceType;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.StreetType;
 import br.com.fatecmogidascruzes.bookstore.customer.usecases.*;
 import br.com.fatecmogidascruzes.bookstore.order.usecases.FindOrdersByCustomer;
 import org.springframework.stereotype.Controller;
@@ -69,21 +73,21 @@ public class CustomerController {
     @PostMapping("/admin/customers")
     public String store(@Valid @ModelAttribute("customerForm") CustomerForm form,
                         BindingResult bindingResult, Model model, RedirectAttributes redirect) {
-        // Com "usar também para cobrança" marcado, os campos de cobrança vêm vazios e não são validados.
+        // Seções que reaproveitam o endereço residencial vêm desativadas (sem campos) e não são validadas.
         boolean hasErrors = bindingResult.hasGlobalErrors() || bindingResult.getFieldErrors().stream()
-                .anyMatch(e -> !(form.sameAddress() && e.getField().startsWith("billingAddress")));
+                .anyMatch(e -> !(form.deliverySameAsResidential() && e.getField().startsWith("deliveryAddress"))
+                        && !(form.billingSameAsResidential() && e.getField().startsWith("billingAddress")));
         if (hasErrors) {
             return "admin/customers/new";
         }
 
         try {
-            var deliveryData = form.deliveryAddress().toData();
-            var billingData = form.sameAddress() ? deliveryData : form.billingAddress().toData();
-
             createCustomer.execute(new CreateCustomer.Input(
-                    form.name(), form.gender(), form.birth(), form.cpf(), form.email(),
+                    form.name(), form.gender(), form.birthDate(), form.cpf(), form.email(),
                     form.phoneType(), form.ddd(), form.phoneNumber(), form.password(), form.passwordConfirmation(),
-                    deliveryData, billingData));
+                    form.residentialAddress().toData(),
+                    form.deliveryAddress().toData(), form.deliverySameAsResidential(),
+                    form.billingAddress().toData(), form.billingSameAsResidential()));
         } catch (IllegalArgumentException exception) {
             model.addAttribute("error", exception.getMessage());
             return "admin/customers/new";
@@ -131,8 +135,12 @@ public class CustomerController {
     public String edit(@PathVariable String id, Model model) {
         var customer = findCustomerByCode.execute(id);
         model.addAttribute("customerCode", id);
-        model.addAttribute("customerForm", new EditForm(customer.getName(), customer.getGender(), customer.getBirth(),
-                customer.getCpf(), customer.getEmail(), customer.getPhoneType(), customer.getDdd(), customer.getPhoneNumber()));
+        var telephone = customer.getTelephone();
+        model.addAttribute("customerForm", new EditForm(customer.getName(), customer.getGender(), customer.getBirthDate(),
+                customer.getCpf(), customer.getEmail(),
+                telephone == null ? null : telephone.getType(),
+                telephone == null ? null : telephone.getDdd(),
+                telephone == null ? null : telephone.getNumber()));
         return "admin/customers/edit";
     }
 
@@ -144,7 +152,7 @@ public class CustomerController {
             return "admin/customers/edit";
         }
         try {
-            updateCustomer.execute(new UpdateCustomer.Input(id, form.name(), form.gender(), form.birth(), form.cpf(), form.email(),
+            updateCustomer.execute(new UpdateCustomer.Input(id, form.name(), form.gender(), form.birthDate(), form.cpf(), form.email(),
                     form.phoneType(), form.ddd(), form.phoneNumber()));
         } catch (IllegalArgumentException exception) {
             model.addAttribute("error", exception.getMessage());
@@ -163,59 +171,68 @@ public class CustomerController {
 
     private static String trim(String value) { return value == null ? "" : value.trim(); }
 
+    /**
+     * Cadastro (RN0026): endereço residencial obrigatório; entrega (RN0022) e cobrança (RN0021)
+     * podem reaproveitar o residencial. Nomes iguais às colunas (birthDate, alias, zipCode...).
+     */
     public record CustomerForm(
             @NotBlank(message = "Informe o nome.") String name,
-            @NotBlank(message = "Selecione o gênero.") String gender,
-            @NotNull(message = "Informe a data de nascimento.") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate birth,
+            @NotNull(message = "Selecione o gênero.") Gender gender,
+            @NotNull(message = "Informe a data de nascimento.") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate birthDate,
             @NotBlank(message = "Informe o CPF.") String cpf,
             @NotBlank(message = "Informe o e-mail.") @Email(message = "E-mail inválido.") String email,
-            @NotBlank(message = "Selecione o tipo de telefone.") String phoneType,
+            @NotNull(message = "Selecione o tipo de telefone.") PhoneType phoneType,
             @NotBlank(message = "Informe o DDD.") String ddd,
             @NotBlank(message = "Informe o número do telefone.") String phoneNumber,
             @NotBlank(message = "Informe a senha.") String password,
             @NotBlank(message = "Confirme a senha.") String passwordConfirmation,
+            @Valid AddressForm residentialAddress,
             @Valid AddressForm deliveryAddress,
+            boolean deliverySameAsResidential,
             @Valid AddressForm billingAddress,
-            boolean sameAddress) {
-        public record AddressForm(
-                @NotBlank(message = "Informe a identificação do endereço.") String label,
-                @NotBlank(message = "Selecione o tipo de residência.") String residenceType,
-                @NotBlank(message = "Selecione o tipo de logradouro.") String streetType,
-                @NotBlank(message = "Informe o logradouro.") String street,
-                @NotBlank(message = "Informe o número.") String number,
-                @NotBlank(message = "Informe o bairro.") String neighborhood,
-                @NotBlank(message = "Informe o CEP.") String cep,
-                @NotBlank(message = "Selecione a cidade.") String city,
-                @NotBlank(message = "Selecione o estado.") String state,
-                String notes) {
-            public AddressForm() {
-                this(null, null, null, null, null, null, null, null, null, null);
-            }
+            boolean billingSameAsResidential) {
 
-            private CreateCustomer.AddressData toData() {
-                return new CreateCustomer.AddressData(label, residenceType, streetType, street, number,
-                    neighborhood, cep, city, state, notes);
-            }
-        }
-
-        /** Endereços nunca nulos: a seção de cobrança desativada não envia campos, e o template lê billingAddress.*. */
+        /** Endereços nunca nulos: a seção desativada não envia campos, e o template lê *Address.*. */
         public CustomerForm {
+            if (residentialAddress == null) residentialAddress = new AddressForm();
             if (deliveryAddress == null) deliveryAddress = new AddressForm();
             if (billingAddress == null) billingAddress = new AddressForm();
         }
 
         public CustomerForm() {
             this(null, null, null, null, null, null, null, null, null, null,
-                    new AddressForm(), new AddressForm(), false);
+                    new AddressForm(), new AddressForm(), true, new AddressForm(), true);
+        }
+
+        /** Endereço do cadastro (o tipo é definido pelo use case). */
+        public record AddressForm(
+                @NotBlank(message = "Informe a identificação do endereço.") String alias,
+                @NotNull(message = "Selecione o tipo de residência.") ResidenceType residenceType,
+                @NotNull(message = "Selecione o tipo de logradouro.") StreetType streetType,
+                @NotBlank(message = "Informe o logradouro.") String street,
+                @NotBlank(message = "Informe o número.") String number,
+                @NotBlank(message = "Informe o bairro.") String neighborhood,
+                @NotBlank(message = "Informe o CEP.") String zipCode,
+                @NotBlank(message = "Selecione a cidade.") String city,
+                @NotBlank(message = "Selecione o estado.") String state,
+                String observations) {
+            public AddressForm() {
+                this(null, null, null, null, null, null, null, null, null, null);
+            }
+
+            private CreateCustomerAddress.AddressData toData() {
+                return new CreateCustomerAddress.AddressData(alias, null, residenceType, streetType, street, number,
+                        neighborhood, zipCode, city, state, observations);
+            }
         }
     }
 
     public record EditForm(@NotBlank(message = "Informe o nome.") String name,
-                           @NotBlank(message = "Selecione o gênero.") String gender,
-                           @NotNull(message = "Informe a data de nascimento.") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate birth,
+                           @NotNull(message = "Selecione o gênero.") Gender gender,
+                           @NotNull(message = "Informe a data de nascimento.") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate birthDate,
                            @NotBlank(message = "Informe o CPF.") String cpf,
                            @NotBlank(message = "Informe o e-mail.") @Email(message = "E-mail inválido.") String email,
-                           @NotBlank(message = "Selecione o tipo de telefone.") String phoneType,
+                           @NotNull(message = "Selecione o tipo de telefone.") PhoneType phoneType,
                            @NotBlank(message = "Informe o DDD.") String ddd,
                            @NotBlank(message = "Informe o número do telefone.") String phoneNumber) {}
 

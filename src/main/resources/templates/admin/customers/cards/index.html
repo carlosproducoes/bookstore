@@ -15,22 +15,22 @@
   <!-- A lista já vem com o preferencial primeiro (findByCustomer_CodeOrderByPreferredDescId). -->
   <div class="mt-6 grid gap-4 md:grid-cols-2">
     <article th:each="card : ${cards}" class="card flex flex-col" th:id="${'card-' + card.id}"
-             th:classappend="${card.preferred} ? 'border-2 border-slate-900' : ''">
+             th:classappend="${card.isPreferred} ? 'border-2 border-slate-900' : ''">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <h2 class="text-lg font-bold" th:text="${card.brand.name}">Visa</h2>
+          <h2 class="text-lg font-bold" th:text="${card.brand.name + ' •••• ' + card.lastFour}">Visa •••• 1234</h2>
           <p class="text-sm uppercase tracking-wide text-slate-500" th:text="${card.printedName}">NOME</p>
         </div>
-        <span th:if="${card.preferred}" class="badge bg-emerald-100 text-emerald-800">Preferencial</span>
+        <span th:if="${card.isPreferred}" class="badge bg-emerald-100 text-emerald-800">Preferencial</span>
       </div>
       <div class="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
         <a th:href="@{/admin/customers/{code}/cards/{id}/edit(code=${customerCode},id=${card.id})}" class="btn-secondary px-3 py-1.5 text-xs">Editar</a>
-        <form th:unless="${card.preferred}" th:action="@{/admin/customers/{code}/cards/{id}/preferred(code=${customerCode},id=${card.id})}" method="post" class="m-0">
+        <form th:unless="${card.isPreferred}" th:action="@{/admin/customers/{code}/cards/{id}/preferred(code=${customerCode},id=${card.id})}" method="post" class="m-0">
           <button type="submit" class="btn-secondary px-3 py-1.5 text-xs">Definir como preferencial</button>
         </form>
         <form th:action="@{/admin/customers/{code}/cards/{id}/delete(code=${customerCode},id=${card.id})}" method="post" class="m-0">
           <button type="submit" class="btn-danger px-3 py-1.5 text-xs"
-                  th:attr="data-confirm=${card.preferred and #lists.size(cards) > 1} ? 'Clique de novo — outro cartão vira o preferencial' : 'Clique de novo para excluir'">Excluir</button>
+                  th:attr="data-confirm=${card.isPreferred and #lists.size(cards) > 1} ? 'Clique de novo — outro cartão vira o preferencial' : 'Clique de novo para excluir'">Excluir</button>
         </form>
       </div>
     </article>

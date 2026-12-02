@@ -7,15 +7,19 @@ import br.com.fatecmogidascruzes.bookstore.checkout.entities.PromotionalCoupon;
 import br.com.fatecmogidascruzes.bookstore.checkout.repositories.ExchangeCouponRepository;
 import br.com.fatecmogidascruzes.bookstore.checkout.repositories.PromotionalCouponRepository;
 import br.com.fatecmogidascruzes.bookstore.checkout.usecases.GetCart;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.AddressType;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.CardBrand;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.Customer;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerAddress;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.CustomerCard;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.ResidenceType;
+import br.com.fatecmogidascruzes.bookstore.customer.entities.StreetType;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CardBrandRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerAddressRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerCardRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerRepository;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,6 +33,8 @@ import java.util.Map;
 
 @Controller
 public class CheckoutController {
+    private static final BCryptPasswordEncoder CVV_ENCODER = new BCryptPasswordEncoder();
+
 
     private final GetCart getCart;
     private final CustomerRepository customerRepository;
@@ -85,8 +91,12 @@ public class CheckoutController {
         Customer customer = customerRepository.findById(customerId).orElseThrow();
         CheckoutSession checkoutSession = getCheckoutSession(session);
 
-        if (checkoutSession.getSelectedAddressId() == null && !customer.getAddresses().isEmpty()) {
-            checkoutSession.setSelectedAddressId(customer.getAddresses().get(0).getId());
+        // RF0035: o cliente escolhe entre os endereços de ENTREGA do perfil.
+        List<CustomerAddress> deliveryAddresses = customer.getAddresses().stream()
+                .filter(a -> a.getType() == AddressType.DELIVERY)
+                .toList();
+        if (checkoutSession.getSelectedAddressId() == null && !deliveryAddresses.isEmpty()) {
+            checkoutSession.setSelectedAddressId(deliveryAddresses.get(0).getId());
         }
 
         List<ExchangeCoupon> myExchangeCoupons = exchangeCouponRepository.findByCustomerIdAndIsUsedFalse(customerId);
@@ -94,6 +104,7 @@ public class CheckoutController {
         List<CardBrand> brands = cardBrandRepository.findAll();
 
         model.addAttribute("customer", customer);
+        model.addAttribute("deliveryAddresses", deliveryAddresses);
         model.addAttribute("cart", cart);
         model.addAttribute("checkoutSession", checkoutSession);
         model.addAttribute("myExchangeCoupons", myExchangeCoupons);
@@ -171,18 +182,18 @@ public class CheckoutController {
 
         CustomerAddress address = new CustomerAddress();
         address.setCustomer(customer);
-        address.setLabel(label);
+        address.setAlias(label);
         address.setStreet(street);
         address.setNumber(number);
         address.setNeighborhood(neighborhood);
-        address.setCep(cep);
+        address.setZipCode(cep.replaceAll("\\D", ""));
         address.setCity(city);
         address.setState(state);
-        address.setType("Entrega");
-        address.setResidenceType("Casa");
-        address.setStreetType("Rua");
+        address.setType(AddressType.DELIVERY);
+        // Tipo de residência e de logradouro entram no formulário do checkout na Fase 5 (RN0023).
+        address.setResidenceType(ResidenceType.HOUSE);
+        address.setStreetType(StreetType.STREET);
         address.setCountry("Brasil");
-        address.setNotes("");
 
         if (saveToProfile) {
             customer.addAddress(address);
@@ -230,10 +241,10 @@ public class CheckoutController {
             CustomerCard card = new CustomerCard();
             card.setCustomer(customer);
             card.setBrand(brand);
-            card.setCardNumber(cardNumber);
+            card.setCardNumber(cardNumber.replaceAll("\\D", "")); // só dígitos
             card.setPrintedName(printedName);
-            card.setSecurityCode(securityCode);
-            card.setPreferred(customer.getCards().isEmpty());
+            card.setSecurityCode(CVV_ENCODER.encode(securityCode)); // CVV em BCrypt
+            card.setIsPreferred(customer.getCards().isEmpty());
             
             customer.addCard(card);
             customerRepository.save(customer);

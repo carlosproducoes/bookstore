@@ -24,7 +24,8 @@ public class DeleteCustomerAddress implements br.com.fatecmogidascruzes.bookstor
         CustomerAddress address = findCustomerAddressById.execute(new FindCustomerAddressById.Input(input.customerCode(), input.id()));
         long sameType = addressRepository.countByCustomer_CodeAndType(input.customerCode(), address.getType());
         if (sameType <= 1) {
-            throw new IllegalArgumentException("O cliente deve manter ao menos um endereço de " + address.getType() + ".");
+            throw new IllegalArgumentException("O cliente deve manter ao menos um endereço "
+                    + address.getType().getLabel().toLowerCase() + ".");
         }
         addressRepository.delete(address);
         return null;

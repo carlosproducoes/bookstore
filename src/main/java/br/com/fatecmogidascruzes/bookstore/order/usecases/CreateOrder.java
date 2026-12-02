@@ -34,6 +34,10 @@ import java.util.UUID;
 
 @Service
 public class CreateOrder {
+    /** Simulação da operadora: CVV 999 é recusado. O CVV dos cartões salvos fica em BCrypt. */
+    private static final org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder REJECTED_CVV_MATCHER =
+            new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+
     private final CustomerRepository customerRepository;
     private final CustomerAddressRepository addressRepository;
     private final CustomerCardRepository cardRepository;
@@ -186,7 +190,7 @@ public class CreateOrder {
             if (entry.getValue() != null && entry.getValue().compareTo(BigDecimal.ZERO) > 0) {
                 CustomerCard cc = cardRepository.findById(entry.getKey()).orElseThrow();
                 if ((cc.getCardNumber() != null && cc.getCardNumber().endsWith("0000"))
-                        || "999".equals(cc.getSecurityCode())) {
+                        || REJECTED_CVV_MATCHER.matches("999", cc.getSecurityCode())) { // CVV salvo em BCrypt
                     cardRejectedByRule = true;
                 }
                 OrderPayment op = new OrderPayment();

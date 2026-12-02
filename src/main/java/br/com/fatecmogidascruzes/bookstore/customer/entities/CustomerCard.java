@@ -9,6 +9,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+/** Tabela customer_credit_cards (database/create/015). Número só com dígitos; código de segurança em BCrypt (RN0024). */
 @Entity
 @Table(name = "customer_credit_cards")
 public class CustomerCard {
@@ -24,17 +25,16 @@ public class CustomerCard {
     @JoinColumn(name = "brand_id", nullable = false)
     private CardBrand brand;
 
-    @Column(name = "card_number", nullable = false)
+    @Column(nullable = false)
     private String cardNumber;
 
-    @Column(name = "printed_name", nullable = false)
+    @Column(nullable = false)
     private String printedName;
 
-    @Column(name = "security_code", nullable = false)
+    @Column(nullable = false)
     private String securityCode;
 
-    @Column(name = "is_preferred")
-    private Boolean preferred = false;
+    private Boolean isPreferred = false;
 
     public Long getId() { return id; }
     public Customer getCustomer() { return customer; }
@@ -47,6 +47,13 @@ public class CustomerCard {
     public void setPrintedName(String printedName) { this.printedName = printedName; }
     public String getSecurityCode() { return securityCode; }
     public void setSecurityCode(String securityCode) { this.securityCode = securityCode; }
-    public Boolean isPreferred() { return preferred; }
-    public void setPreferred(Boolean preferred) { this.preferred = preferred; }
+    public Boolean getIsPreferred() { return isPreferred; }
+    public void setIsPreferred(Boolean isPreferred) { this.isPreferred = isPreferred; }
+
+    /** Últimos 4 dígitos do número (gravado só com dígitos), para exibir "•••• 1234". */
+    public String getLastFour() {
+        if (cardNumber == null) return "";
+        String digits = cardNumber.replaceAll("\\D", "");
+        return digits.length() <= 4 ? digits : digits.substring(digits.length() - 4);
+    }
 }
