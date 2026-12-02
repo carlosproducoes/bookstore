@@ -221,7 +221,16 @@ Table chat_messages {
   session_id int
   sender varchar [note: 'USER, AI']
   message text
+  recommended_book_ids varchar
+  ai_engine varchar
+  feedback varchar [note: 'HELPFUL, UNHELPFUL']
+  feedback_at timestamp
   created_at timestamp
+}
+
+Table category_customer {
+  customer_id int [pk]
+  category_id int [pk]
 }
 
 Table order_items {
@@ -308,3 +317,6 @@ Ref fk_book_reviews_book_id: book_reviews.book_id > books.id
 Ref fk_chat_sessions_customer_id: chat_sessions.customer_id > customers.id
 
 Ref fk_chat_messages_session_id: chat_messages.session_id > chat_sessions.id
+
+Ref fk_category_customer_customer_id: category_customer.customer_id > customers.id
+Ref fk_category_customer_category_id: category_customer.category_id > categories.id
