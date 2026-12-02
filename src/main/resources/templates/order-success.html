@@ -1,47 +1,45 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Pedido Realizado')}"></head>
-<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
-
-    <div th:replace="~{fragments/simulation-header :: header}"></div>
-
-    <main class="flex-grow flex items-center justify-center p-4">
-        <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-100 p-8 text-center relative overflow-hidden">
-            <!-- Circulo decorativo -->
-            <div class="absolute -top-10 -right-10 w-40 h-40 bg-emerald-100 rounded-full blur-3xl opacity-50"></div>
-            
-            <div th:if="${order == null or order.status != 'REPROVADA'}" class="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-emerald-100">
-                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-            </div>
-
-            <div th:if="${order != null and order.status == 'REPROVADA'}" class="w-20 h-20 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-rose-100">
-                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"></path></svg>
-            </div>
-
-            <h1 class="text-3xl font-black text-slate-900 mb-2" th:text="${order != null and order.status == 'REPROVADA' ? 'Compra Reprovada' : 'Pedido Recebido!'}">Pedido Recebido!</h1>
-            <p class="text-slate-500 mb-6" th:text="${order != null and order.status == 'REPROVADA' ? 'O pagamento não foi autorizado pela operadora. Os itens foram desbloqueados e mantidos em estoque (RN0028 / RN0038).' : 'A sua compra foi validada com sucesso e o estoque foi atualizado.'}">A sua compra foi processada com sucesso.</p>
-
-            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-6 inline-block w-full">
-                <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Número do Pedido</div>
-                <div class="text-2xl font-black text-indigo-600 tracking-wider">#<span id="order-id" th:text="${orderId}">12345</span></div>
-                <div th:if="${order != null}" class="mt-2">
-                    <span class="text-xs font-bold uppercase px-3 py-1 rounded-full"
-                          id="order-status"
-                          th:classappend="${order.status == 'APROVADA' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}"
-                          th:text="${order.status}">APROVADA</span>
-                </div>
-            </div>
-
-            <div class="space-y-3">
-                <a href="/orders" class="block w-full bg-indigo-600 text-white font-bold rounded-xl py-3.5 hover:bg-indigo-700 transition shadow-sm">
-                    Acompanhar Meus Pedidos e Cupons
-                </a>
-                <a href="/customer-home" class="block w-full bg-slate-900 text-white font-bold rounded-xl py-3.5 hover:bg-slate-800 transition shadow-md">
-                    Voltar para Vitrine
-                </a>
-            </div>
+<head th:replace="~{fragments/layout :: head(${order != null and order.status == 'REPROVADA' ? 'Pagamento reprovado' : 'Pedido realizado'})}"></head>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active='pedidos')}"></header>
+<main class="page" th:with="rejected=${order != null and order.status == 'REPROVADA'}">
+    <section class="card mx-auto max-w-lg text-center" aria-labelledby="order-result-title">
+        <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border"
+             th:classappend="${rejected} ? 'border-rose-200 bg-rose-50 text-rose-600' : 'border-emerald-200 bg-emerald-50 text-emerald-600'"
+             aria-hidden="true">
+            <svg th:unless="${rejected}" class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+            <svg th:if="${rejected}" class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>
         </div>
-    </main>
 
+        <h1 id="order-result-title" class="text-2xl font-black tracking-tight sm:text-3xl"
+            th:text="${rejected} ? 'Pagamento reprovado' : 'Pedido recebido!'">Pedido recebido!</h1>
+        <p class="mx-auto mt-2 max-w-sm text-slate-600"
+           th:text="${rejected} ? 'A operadora não autorizou o pagamento. Nenhum valor foi cobrado e os livros voltaram ao estoque.' : 'Recebemos seu pedido e o pagamento foi registrado. Acompanhe a entrega em Meus Pedidos.'">
+            Recebemos seu pedido.</p>
+
+        <dl class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Número do pedido</dt>
+            <dd class="mt-1 text-2xl font-black tabular-nums">#<span id="order-id" th:text="${orderId}">12345</span></dd>
+            <th:block th:if="${order != null}">
+                <dt class="sr-only">Situação</dt>
+                <dd class="mt-2"><span th:replace="~{fragments/ui :: statusBadge(status=${order.status}, id='order-status')}"></span></dd>
+                <dt class="sr-only">Total</dt>
+                <dd class="mt-2 text-sm text-slate-500" th:text="${'Total ' + @fmt.brl(order.totalAmount)}">Total R$ 0,00</dd>
+            </th:block>
+        </dl>
+
+        <div class="mt-6 flex flex-col gap-2">
+            <th:block th:unless="${rejected}">
+                <a href="/orders" id="btn-go-orders" class="btn-primary w-full">Acompanhar meus pedidos</a>
+                <a href="/customer-home" id="btn-continue-shopping" class="btn-secondary w-full">Continuar comprando</a>
+            </th:block>
+            <th:block th:if="${rejected}">
+                <a href="/customer-home" id="btn-try-again" class="btn-primary w-full">Escolher os livros novamente</a>
+                <a href="/orders" id="btn-go-orders" class="btn-secondary w-full">Ver meus pedidos</a>
+            </th:block>
+        </div>
+    </section>
+</main>
 </body>
 </html>

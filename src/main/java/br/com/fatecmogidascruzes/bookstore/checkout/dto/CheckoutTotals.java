@@ -9,6 +9,7 @@ public class CheckoutTotals {
     private String remainderFormatted;
     private String totalFormatted;
     private BigDecimal remainderRaw;
+    private BigDecimal balanceDueRaw;
 
     private String cardsTotalFormatted;
     private String balanceDueFormatted;
@@ -24,6 +25,8 @@ public class CheckoutTotals {
     public String getTotalFormatted() { return totalFormatted; }
     public void setTotalFormatted(String totalFormatted) { this.totalFormatted = totalFormatted; }
     public BigDecimal getRemainderRaw() { return remainderRaw; }
+    public BigDecimal getBalanceDueRaw() { return balanceDueRaw; }
+    public void setBalanceDueRaw(BigDecimal balanceDueRaw) { this.balanceDueRaw = balanceDueRaw; }
     public void setRemainderRaw(BigDecimal remainderRaw) { this.remainderRaw = remainderRaw; }
     public String getCardsTotalFormatted() { return cardsTotalFormatted; }
     public void setCardsTotalFormatted(String cardsTotalFormatted) { this.cardsTotalFormatted = cardsTotalFormatted; }

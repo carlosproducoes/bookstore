@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.catalog.controllers;
 
+import br.com.fatecmogidascruzes.bookstore.catalog.repositories.CategoryRepository;
 import br.com.fatecmogidascruzes.bookstore.catalog.usecases.FindActiveBooks;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,9 +11,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class CatalogController {
 
     private final FindActiveBooks findActiveBooks;
+    private final CategoryRepository categoryRepository;
 
-    public CatalogController(FindActiveBooks findActiveBooks) {
+    public CatalogController(FindActiveBooks findActiveBooks, CategoryRepository categoryRepository) {
         this.findActiveBooks = findActiveBooks;
+        this.categoryRepository = categoryRepository;
     }
 
     @GetMapping("/customer-home")
@@ -25,6 +28,9 @@ public class CatalogController {
         
         model.addAttribute("books", findActiveBooks.execute(title, isbn, author, category));
         
+        model.addAttribute("categories", categoryRepository.findAllByOrderByNameAsc());
+        model.addAttribute("hasFilter", hasText(title) || hasText(isbn) || hasText(author) || hasText(category));
+
         // Mantém o estado dos filtros na tela
         model.addAttribute("filterTitle", title);
         model.addAttribute("filterIsbn", isbn);
@@ -32,5 +38,9 @@ public class CatalogController {
         model.addAttribute("filterCategory", category);
         
         return "customer-home";
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 }

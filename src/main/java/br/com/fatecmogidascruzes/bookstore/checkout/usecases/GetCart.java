@@ -126,11 +126,11 @@ public class GetCart {
 
             if (physicalStock <= 0) {
                 String title = book != null ? book.getTitle() : "Item";
-                alerts.add("O livro '" + title + "' ficou indisponível em estoque e foi removido do carrinho (RN0032).");
+                alerts.add("O livro '" + title + "' ficou indisponível em estoque e foi removido do carrinho.");
                 it.remove();
             } else if (item.getQuantity() > physicalStock) {
                 alerts.add("O estoque do livro '" + book.getTitle() + "' mudou. A quantidade foi atualizada de "
-                        + item.getQuantity() + " para " + physicalStock + " unidade(s) (RN0032).");
+                        + item.getQuantity() + " para " + physicalStock + " unidade(s).");
                 item.setQuantity(physicalStock);
             }
         }

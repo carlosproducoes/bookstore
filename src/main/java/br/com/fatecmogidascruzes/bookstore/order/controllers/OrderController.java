@@ -127,7 +127,7 @@ public class OrderController {
 
         try {
             requestExchange.execute(customerId, orderId, fullOrder, orderItemId, quantity);
-            redirectAttributes.addFlashAttribute("success", "Solicitação de troca registrada com sucesso! Status alterado para EM TROCA (RF0040 / RN0041).");
+            redirectAttributes.addFlashAttribute("success", "Solicitação de troca registrada com sucesso! Status alterado para EM TROCA.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }

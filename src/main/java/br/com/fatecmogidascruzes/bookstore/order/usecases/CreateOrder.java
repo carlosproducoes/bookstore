@@ -96,7 +96,7 @@ public class CreateOrder {
         if (cs.getPromotionalCouponId() != null) {
             promo = promoRepository.findById(cs.getPromotionalCouponId()).orElse(null);
             if (promo == null || (promo.getValidUntil() != null && promo.getValidUntil().isBefore(LocalDate.now()))) {
-                throw new IllegalArgumentException("Cupom promocional inválido ou expirado (RN0037).");
+                throw new IllegalArgumentException("Cupom promocional inválido ou expirado.");
             }
             totalDescontos = totalDescontos.add(promo.getDiscountValue());
         }
@@ -105,10 +105,10 @@ public class CreateOrder {
         for (Long ecId : cs.getExchangeCouponIds()) {
             ExchangeCoupon ec = exchangeRepository.findById(ecId).orElse(null);
             if (ec == null || Boolean.TRUE.equals(ec.getIsUsed())) {
-                throw new IllegalArgumentException("Cupom de troca inválido ou já utilizado (RN0037).");
+                throw new IllegalArgumentException("Cupom de troca inválido ou já utilizado.");
             }
             if (totalDescontos.compareTo(totalCompra) >= 0) {
-                throw new IllegalArgumentException("Não é permitido o uso desnecessário de cupons além do valor da compra (RN0036).");
+                throw new IllegalArgumentException("Não é permitido o uso desnecessário de cupons além do valor da compra.");
             }
             totalDescontos = totalDescontos.add(ec.getValue());
             usedExchangeCoupons.add(ec);
@@ -131,7 +131,7 @@ public class CreateOrder {
             if (val != null && val.compareTo(BigDecimal.ZERO) > 0) {
                 cardsUsedCount++;
                 if (remainder.compareTo(new BigDecimal("10.00")) >= 0 && val.compareTo(new BigDecimal("10.00")) < 0) {
-                    throw new IllegalArgumentException("O valor mínimo de pagamento por cartão é de R$ 10,00 (RN0034).");
+                    throw new IllegalArgumentException("O valor mínimo de pagamento por cartão é de R$ 10,00.");
                 }
                 totalCards = totalCards.add(val);
             }
@@ -141,13 +141,13 @@ public class CreateOrder {
             BigDecimal val = cs.getNewCardPaymentValue();
             cardsUsedCount++;
             if (remainder.compareTo(new BigDecimal("10.00")) >= 0 && val.compareTo(new BigDecimal("10.00")) < 0) {
-                throw new IllegalArgumentException("O valor mínimo de pagamento por cartão é de R$ 10,00 (RN0034).");
+                throw new IllegalArgumentException("O valor mínimo de pagamento por cartão é de R$ 10,00.");
             }
             totalCards = totalCards.add(val);
         }
 
         if (remainder.compareTo(new BigDecimal("10.00")) < 0 && cardsUsedCount > 1) {
-            throw new IllegalArgumentException("Com mais de um cartão, o valor mínimo é de R$ 10,00 por cartão (RN0034/RN0035).");
+            throw new IllegalArgumentException("Com mais de um cartão, o valor mínimo é de R$ 10,00 por cartão.");
         }
 
         if (remainder.compareTo(totalCards) != 0) {

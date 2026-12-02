@@ -1,165 +1,133 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Meus Pedidos e Cupons')}"></head>
-<body class="bg-slate-50 text-slate-800">
-    <div th:replace="~{fragments/simulation-header :: header}"></div>
+<head th:replace="~{fragments/layout :: head('Meus pedidos e cupons')}"></head>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active='pedidos')}"></header>
+<main class="page">
+    <div th:replace="~{fragments/ui :: pageHeader(title='Meus pedidos e cupons', subtitle='Acompanhe suas compras, solicite trocas e consulte seus cupons de troca.')}"></div>
 
-    <main class="mx-auto max-w-7xl px-4 py-8 space-y-8">
+    <!-- Mensagens (ids mantidos para os testes) -->
+    <div class="mb-6 space-y-3" th:if="${error != null or success != null or not #lists.isEmpty(authorizedExchanges)}">
+        <th:block th:if="${error != null}"><div th:replace="~{fragments/ui :: alert(type='error', message=${error}, id='exchange-error-alert')}"></div></th:block>
+        <th:block th:if="${success != null}"><div th:replace="~{fragments/ui :: alert(type='success', message=${success}, id='exchange-success-alert')}"></div></th:block>
 
-        <!-- Alertas de Erro (Ex: RN0043 - Tentativa de troca fora de ENTREGUE) -->
-        <div th:if="${error}" id="exchange-error-alert" class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 shadow-sm">
-            <span class="font-bold">Atenção:</span> <span th:text="${error}"></span>
+        <!-- Aviso de troca autorizada pelo administrador -->
+        <div th:if="${not #lists.isEmpty(authorizedExchanges)}" id="exchange-authorized-notification" role="status"
+             class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <p class="font-bold">Troca autorizada</p>
+            <p th:each="ex : ${authorizedExchanges}" class="mt-1">
+                Sua troca <b th:text="${'#' + ex.id}">#1</b> do <b th:text="${'pedido #' + ex.order.id}">pedido #1</b> foi autorizada.
+                Envie os livros para concluirmos a troca e gerarmos o seu cupom.
+            </p>
         </div>
+    </div>
 
-        <div th:if="${success}" id="exchange-success-alert" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 shadow-sm">
-            <span class="font-bold">Sucesso:</span> <span th:text="${success}"></span>
-        </div>
+    <div class="grid gap-8 lg:grid-cols-[1fr_340px]">
 
-        <!-- Notificação de Autorização de Troca (RNF0046) -->
-        <div th:if="${not #lists.isEmpty(authorizedExchanges)}" id="exchange-authorized-notification" class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-5 shadow-sm">
-            <div class="flex items-start gap-3">
-                <div class="text-2xl">🔔</div>
-                <div class="space-y-1">
-                    <h2 class="text-base font-black text-amber-900">Notificação de Troca Autorizada (RNF0046)</h2>
-                    <p th:each="ex : ${authorizedExchanges}" class="text-sm text-amber-800">
-                        Sua solicitação de troca <b>#<span th:text="${ex.id}"></span></b> referente ao <b>Pedido #<span th:text="${ex.order.id}"></span></b> foi <b>TROCA AUTORIZADA</b> pelo administrador! Você já pode encaminhar os itens para conclusão da troca e geração do seu cupom.
-                    </p>
-                </div>
-            </div>
-        </div>
+        <!-- Pedidos -->
+        <section class="space-y-4" aria-labelledby="orders-title">
+            <h2 id="orders-title" class="text-xl font-bold">Histórico de pedidos</h2>
 
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <a href="/customer-home" class="text-sm font-semibold text-slate-500 hover:text-slate-800 mb-1 inline-block">← Voltar ao Catálogo</a>
-                <h1 class="text-3xl font-black">Meus Pedidos &amp; Cupons</h1>
-                <p class="text-slate-600">Acompanhe o status das suas compras, solicite trocas e consulte seus cupons de troca.</p>
-            </div>
-        </div>
+            <th:block th:if="${#lists.isEmpty(orders)}">
+                <div th:replace="~{fragments/ui :: emptyState(title='Você ainda não fez nenhum pedido', text='Quando comprar, seus pedidos aparecem aqui.', actionUrl='/customer-home', actionLabel='Ir ao catálogo', id='orders-empty')}"></div>
+            </th:block>
 
-        <div class="grid gap-8 lg:grid-cols-[1fr_360px]">
-
-            <!-- COLUNA ESQUERDA: LISTA DE PEDIDOS -->
-            <section class="space-y-6">
-                <h2 class="text-xl font-bold text-slate-800">Histórico de Pedidos</h2>
-
-                <div th:if="${#lists.isEmpty(orders)}" class="rounded-2xl border bg-white p-10 text-center text-slate-500 shadow-sm">
-                    Você ainda não realizou nenhum pedido.
-                </div>
-
-                <article th:each="order : ${orders}" th:id="'order-card-' + ${order.id}" class="rounded-2xl border bg-white p-6 shadow-sm space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-                        <div>
-                            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Pedido</div>
-                            <div class="text-xl font-black text-slate-900">#<span th:text="${order.id}">1</span></div>
-                            <div class="text-xs text-slate-500 mt-0.5" th:if="${order.deliveryAddress != null}"
-                                 th:text="${'Entrega: ' + order.deliveryAddress.alias + ' (' + order.deliveryAddress.city + '/' + order.deliveryAddress.state + ')'}"></div>
-                        </div>
-
-                        <div class="flex flex-col items-end gap-1">
-                            <span th:id="'order-status-' + ${order.id}"
-                                  class="rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider"
-                                  th:classappend="${order.status == 'APROVADA' or order.status == 'ENTREGUE' or order.status == 'TROCADO' ? 'bg-emerald-100 text-emerald-800' : (order.status == 'REPROVADA' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')}"
-                                  th:text="${order.status}">STATUS</span>
-                            <div class="text-sm font-bold text-slate-700">
-                                Total: <span class="text-emerald-700" th:text="${'R$ ' + #numbers.formatDecimal(order.totalAmount, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</span>
-                                <span class="text-xs text-slate-400 font-normal" th:text="${'(Frete: R$ ' + #numbers.formatDecimal(order.freightValue, 1, 'POINT', 2, 'COMMA') + ')'}"></span>
-                            </div>
-                        </div>
+            <article th:each="order : ${orders}" th:id="'order-card-' + ${order.id}" class="card space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+                    <div>
+                        <p class="text-xl font-black">Pedido #<span th:text="${order.id}">1</span></p>
+                        <p class="text-sm text-slate-500" th:if="${order.createdAt != null}" th:text="${'Feito em ' + @fmt.dataHora(order.createdAt)}">Feito em 01/01/2026 10:00</p>
+                        <p class="text-xs text-slate-500" th:if="${order.deliveryAddress != null}"
+                           th:text="${'Entrega: ' + order.deliveryAddress.alias + ' — ' + order.deliveryAddress.city + '/' + order.deliveryAddress.state}">Entrega: Casa</p>
                     </div>
+                    <div class="flex flex-col items-end gap-1 text-right">
+                        <span th:replace="~{fragments/ui :: statusBadge(status=${order.status}, id=${'order-status-' + order.id})}"></span>
+                        <p class="text-sm font-bold tabular-nums" th:text="${'Total ' + @fmt.brl(order.totalAmount)}">Total R$ 0,00</p>
+                        <p class="text-xs text-slate-500 tabular-nums" th:text="${'Frete ' + @fmt.brl(order.freightValue)}">Frete R$ 0,00</p>
+                    </div>
+                </div>
 
-                    <!-- Itens do Pedido -->
-                    <div class="space-y-3">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Itens da Compra</div>
-                        <div th:each="item : ${order.items}" class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50 p-3">
+                <!-- Itens -->
+                <ul class="space-y-3" aria-label="Itens do pedido">
+                    <li th:each="item : ${order.items}" class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-100 bg-slate-50 p-3">
+                        <div class="flex items-center gap-3">
+                            <div th:replace="~{fragments/ui :: bookCover(book=${item.book}, size='sm')}"></div>
                             <div>
-                                <div class="font-bold text-slate-800" th:text="${item.book.title}">Livro</div>
-                                <div class="text-xs text-slate-500">
-                                    Quantidade: <b th:text="${item.quantity}">1</b> |
-                                    Unitário: <b th:text="${'R$ ' + #numbers.formatDecimal(item.unitPrice, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</b> |
-                                    Status do Item: <b th:text="${item.status}">NORMAL</b>
-                                </div>
+                                <p class="font-bold" th:text="${item.book.title}">Livro</p>
+                                <p class="text-xs text-slate-500 tabular-nums" th:text="${item.quantity + ' × ' + @fmt.brl(item.unitPrice)}">1 × R$ 0,00</p>
+                                <!-- Situação do item só quando difere da do pedido (ex.: um item em troca) -->
+                                <th:block th:if="${item.status != null and item.status != order.status and item.status != 'NORMAL'}">
+                                    <span class="mt-1 inline-block" th:insert="~{fragments/ui :: statusBadge(status=${item.status})}"></span>
+                                </th:block>
                             </div>
-
-                            <!-- Troca individual de item quando o pedido está ENTREGUE (RF0040, RN0041, RN0043) -->
-                            <form th:if="${order.status == 'ENTREGUE' and item.status != 'EM TROCA' and item.status != 'TROCADO'}"
-                                  action="/order/exchange" method="POST" class="flex items-center gap-2 m-0">
-                                <input type="hidden" name="orderId" th:value="${order.id}">
-                                <input type="hidden" name="fullOrder" value="false">
-                                <input type="hidden" name="orderItemId" th:value="${item.id}">
-                                <label class="text-xs font-semibold text-slate-600">Qtd:</label>
-                                <input type="number" name="quantity" min="1" th:max="${item.quantity}" value="1"
-                                       class="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center text-xs font-bold">
-                                <button type="submit" th:id="'btn-exchange-item-' + ${item.id}"
-                                        class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 transition">
-                                    Solicitar Troca do Item
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Rodapé do Pedido: Troca da compra inteira (ou tentativa bloqueada para demonstrar RN0043 / Cenário 8) -->
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
-                        <div class="text-xs text-slate-500">
-                            <span th:if="${order.status == 'ENTREGUE'}">Pedido elegível para solicitação de troca (RN0043).</span>
-                            <span th:if="${order.status != 'ENTREGUE'}" th:text="${'Status atual (' + order.status + '): troca permitida apenas quando ENTREGUE (RN0043).'}"></span>
                         </div>
 
-                        <!-- Botão para trocar compra inteira quando ENTREGUE -->
-                        <form th:if="${order.status == 'ENTREGUE'}" action="/order/exchange" method="POST" class="m-0">
+                        <!-- Troca de um item (pedido ENTREGUE) -->
+                        <form th:if="${order.status == 'ENTREGUE' and item.status != 'EM TROCA' and item.status != 'TROCADO'}"
+                              action="/order/exchange" method="POST" class="m-0 flex items-center gap-2">
                             <input type="hidden" name="orderId" th:value="${order.id}">
-                            <input type="hidden" name="fullOrder" value="true">
-                            <button type="submit" th:id="'btn-exchange-full-' + ${order.id}"
-                                    class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition shadow-sm">
-                                Solicitar Troca de Toda a Compra
-                            </button>
+                            <input type="hidden" name="fullOrder" value="false">
+                            <input type="hidden" name="orderItemId" th:value="${item.id}">
+                            <label class="text-xs font-semibold text-slate-600" th:for="${'exchange-qty-' + item.id}">Qtd.</label>
+                            <input type="number" name="quantity" min="1" th:max="${item.quantity}" value="1" th:id="${'exchange-qty-' + item.id}"
+                                   class="field w-16 px-2 py-1 text-center">
+                            <button type="submit" th:id="'btn-exchange-item-' + ${item.id}" class="btn-secondary">Trocar este item</button>
                         </form>
+                    </li>
+                </ul>
 
-                        <!-- Botão para tentar solicitar troca quando NÃO está ENTREGUE (será bloqueado pelo backend - RN0043 / Cenário 8) -->
-                        <form th:if="${order.status != 'ENTREGUE' and order.status != 'EM TROCA' and order.status != 'TROCA AUTORIZADA' and order.status != 'TROCADO'}"
-                              action="/order/exchange" method="POST" class="m-0">
-                            <input type="hidden" name="orderId" th:value="${order.id}">
-                            <input type="hidden" name="fullOrder" value="true">
-                            <button type="submit" th:id="'btn-exchange-blocked-' + ${order.id}"
-                                    class="rounded-xl border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-200 transition">
-                                Solicitar Troca
-                            </button>
-                        </form>
-                    </div>
-                </article>
-            </section>
+                <!-- Troca do pedido inteiro -->
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3">
+                    <p class="text-xs text-slate-500"
+                       th:text="${order.status == 'ENTREGUE'} ? 'Você pode trocar o pedido inteiro ou só alguns itens.' : 'A troca fica disponível depois que o pedido for entregue.'">
+                        A troca fica disponível depois que o pedido for entregue.</p>
 
-            <!-- COLUNA DIREITA: MEUS CUPONS DE TROCA (RF0044) -->
-            <aside class="space-y-4">
-                <div class="rounded-2xl border bg-white p-6 shadow-sm sticky top-24">
-                    <h2 class="text-lg font-bold text-slate-800 border-b pb-3 mb-4">Meus Cupons de Troca (RF0044)</h2>
+                    <form th:if="${order.status == 'ENTREGUE'}" action="/order/exchange" method="POST" class="m-0">
+                        <input type="hidden" name="orderId" th:value="${order.id}">
+                        <input type="hidden" name="fullOrder" value="true">
+                        <button type="submit" th:id="'btn-exchange-full-' + ${order.id}" class="btn-primary">Trocar pedido inteiro</button>
+                    </form>
 
-                    <div th:if="${#lists.isEmpty(exchangeCoupons)}" class="text-sm text-slate-500 italic py-4 text-center">
-                        Você não possui cupons de troca registrados.
-                    </div>
-
-                    <div class="space-y-3" id="customer-coupons-list">
-                        <div th:each="coupon : ${exchangeCoupons}" class="rounded-xl border p-4 transition"
-                             th:classappend="${coupon.isUsed ? 'bg-slate-50 border-slate-200 opacity-60' : 'bg-emerald-50/40 border-emerald-300'}">
-                            <div class="flex items-center justify-between">
-                                <span class="font-black text-slate-900 text-sm coupon-code" th:text="${coupon.code}">TROCA-123</span>
-                                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase"
-                                      th:classappend="${coupon.isUsed ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-800'}"
-                                      th:text="${coupon.isUsed ? 'Utilizado' : 'Disponível'}">Disponível</span>
-                            </div>
-                            <div class="mt-2 flex items-center justify-between">
-                                <span class="text-xs text-slate-500">Valor do Cupom:</span>
-                                <b class="text-base text-emerald-700 coupon-value" th:text="${'R$ ' + #numbers.formatDecimal(coupon.value, 1, 'POINT', 2, 'COMMA')}">R$ 0,00</b>
-                            </div>
-                        </div>
-                    </div>
-
-                    <a href="/customer-home" class="mt-6 block w-full rounded-xl bg-slate-900 px-4 py-3 text-center text-xs font-bold text-white hover:bg-slate-800 transition">
-                        Usar Cupons em Nova Compra
-                    </a>
+                    <!-- Mantido para demonstrar o bloqueio: o sistema recusa troca fora de ENTREGUE -->
+                    <form th:if="${order.status != 'ENTREGUE' and order.status != 'EM TROCA' and order.status != 'TROCA AUTORIZADA' and order.status != 'TROCADO'}"
+                          action="/order/exchange" method="POST" class="m-0">
+                        <input type="hidden" name="orderId" th:value="${order.id}">
+                        <input type="hidden" name="fullOrder" value="true">
+                        <button type="submit" th:id="'btn-exchange-blocked-' + ${order.id}" class="btn-secondary">Solicitar troca</button>
+                    </form>
                 </div>
-            </aside>
+            </article>
+        </section>
 
-        </div>
-    </main>
+        <!-- Cupons de troca -->
+        <aside class="h-fit lg:sticky lg:top-24" aria-labelledby="coupons-title">
+            <div class="card">
+                <h2 id="coupons-title" class="mb-1 text-lg font-bold">Meus cupons de troca</h2>
+                <p class="mb-4 text-sm text-slate-500">Use os cupons disponíveis como desconto no pagamento.</p>
+
+                <p th:if="${#lists.isEmpty(exchangeCoupons)}" id="coupons-empty" class="rounded-xl border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">
+                    Você ainda não tem cupons de troca.</p>
+
+                <ul class="space-y-3" id="customer-coupons-list">
+                    <li th:each="coupon : ${exchangeCoupons}" class="rounded-xl border p-4"
+                        th:classappend="${coupon.isUsed} ? 'border-slate-200 bg-slate-50 text-slate-500' : 'border-emerald-200 bg-emerald-50'">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="coupon-code font-mono text-sm font-bold tracking-wide" th:text="${coupon.code}">TROCA-123</span>
+                            <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                                  th:classappend="${coupon.isUsed} ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-800'"
+                                  th:text="${coupon.isUsed} ? 'Utilizado' : 'Disponível'">Disponível</span>
+                        </div>
+                        <p class="mt-2 flex items-baseline justify-between text-sm">
+                            <span>Valor</span>
+                            <b class="coupon-value text-base tabular-nums" th:text="${@fmt.brl(coupon.value)}">R$ 0,00</b>
+                        </p>
+                    </li>
+                </ul>
+
+                <a href="/customer-home" id="btn-use-coupons" class="btn-secondary mt-5 w-full">Usar cupons em uma nova compra</a>
+            </div>
+        </aside>
+    </div>
+</main>
 </body>
 </html>

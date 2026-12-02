@@ -18,11 +18,13 @@ import br.com.fatecmogidascruzes.bookstore.customer.repositories.CardBrandReposi
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerAddressRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerCardRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerRepository;
+import br.com.fatecmogidascruzes.bookstore.customer.usecases.CreateCustomerAddress.AddressData;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -34,6 +36,25 @@ import java.util.Map;
 @Controller
 public class CheckoutController {
     private static final BCryptPasswordEncoder CVV_ENCODER = new BCryptPasswordEncoder();
+
+    /** Endereço de entrega novo (campos de fragments/address-fields.html, mesmos nomes de customer_addresses). */
+    public record NewAddressForm(String alias, ResidenceType residenceType, StreetType streetType, String street,
+                                 String number, String neighborhood, String zipCode, String city, String state,
+                                 String observations, Boolean saveToProfile) {
+        static NewAddressForm empty() {
+            return new NewAddressForm(null, ResidenceType.HOUSE, StreetType.STREET, null, null, null, null, null, null, null, true);
+        }
+
+        AddressData toData() {
+            return new AddressData(alias, AddressType.DELIVERY, residenceType, streetType, street, number,
+                    neighborhood, zipCode, city, state, observations);
+        }
+    }
+
+    /** Cartão novo (campos de fragments/card-fields.html + valor a pagar). */
+    public record NewCardForm(String cardNumber, String printedName, Long brandId, String securityCode,
+                              BigDecimal paymentValue, Boolean saveToProfile) {
+    }
 
 
     private final GetCart getCart;
@@ -110,6 +131,7 @@ public class CheckoutController {
         model.addAttribute("myExchangeCoupons", myExchangeCoupons);
         model.addAttribute("allPromotionalCoupons", allPromotionalCoupons);
         model.addAttribute("cardBrands", brands);
+        model.addAttribute("addressForm", NewAddressForm.empty());
 
         BigDecimal subtotal = cart.getSubtotal();
         BigDecimal freight = BigDecimal.ZERO;
@@ -155,6 +177,7 @@ public class CheckoutController {
         model.addAttribute("balanceDue", balanceDue);
         model.addAttribute("discounts", discounts);
         model.addAttribute("remainder", remainder);
+        model.addAttribute("cardForm", new NewCardForm(null, null, null, null, balanceDue, true));
 
         return "customer-checkout";
     }
@@ -166,36 +189,24 @@ public class CheckoutController {
     }
 
     @PostMapping("/checkout/address/add")
-    public String addAddress(
-            @RequestParam("label") String label,
-            @RequestParam("street") String street,
-            @RequestParam("number") String number,
-            @RequestParam("neighborhood") String neighborhood,
-            @RequestParam("cep") String cep,
-            @RequestParam("city") String city,
-            @RequestParam("state") String state,
-            @RequestParam(value = "saveToProfile", required = false) boolean saveToProfile,
-            HttpSession session) {
-        
+    public String addAddress(@ModelAttribute NewAddressForm form, HttpSession session, RedirectAttributes redirectAttributes) {
         Long customerId = (Long) session.getAttribute("LOGGED_CUSTOMER_ID");
+        if (customerId == null) return "redirect:/customer-home";
         Customer customer = customerRepository.findById(customerId).orElseThrow();
 
-        CustomerAddress address = new CustomerAddress();
-        address.setCustomer(customer);
-        address.setAlias(label);
-        address.setStreet(street);
-        address.setNumber(number);
-        address.setNeighborhood(neighborhood);
-        address.setZipCode(cep.replaceAll("\\D", ""));
-        address.setCity(city);
-        address.setState(state);
-        address.setType(AddressType.DELIVERY);
-        // Tipo de residência e de logradouro entram no formulário do checkout na Fase 5 (RN0023).
-        address.setResidenceType(ResidenceType.HOUSE);
-        address.setStreetType(StreetType.STREET);
-        address.setCountry("Brasil");
+        AddressData data = form.toData();
+        try {
+            data.validate();
+        } catch (IllegalArgumentException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            return "redirect:/checkout";
+        }
 
-        if (saveToProfile) {
+        CustomerAddress address = new CustomerAddress();
+        data.applyTo(address); // tipo DELIVERY, CEP só com dígitos, país Brasil
+        address.setCustomer(customer);
+
+        if (Boolean.TRUE.equals(form.saveToProfile())) {
             customer.addAddress(address);
             customerRepository.save(customer);
             Long newAddressId = customer.getAddresses().get(customer.getAddresses().size() - 1).getId();
@@ -205,6 +216,7 @@ public class CheckoutController {
             getCheckoutSession(session).setSelectedAddressId(address.getId());
         }
 
+        redirectAttributes.addFlashAttribute("success", "Endereço de entrega cadastrado e selecionado.");
         return "redirect:/checkout";
     }
 

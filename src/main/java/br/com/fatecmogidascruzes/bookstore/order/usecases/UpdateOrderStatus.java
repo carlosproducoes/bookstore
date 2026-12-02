@@ -25,7 +25,7 @@ public class UpdateOrderStatus {
                 .orElseThrow(() -> new NotFoundException("Pedido não encontrado."));
 
         if (!"APROVADA".equalsIgnoreCase(order.getStatus())) {
-            throw new IllegalArgumentException("Somente pedidos com status APROVADA podem ser despachados (RN0039). Status atual: " + order.getStatus());
+            throw new IllegalArgumentException("Somente pedidos com status APROVADA podem ser despachados. Status atual: " + order.getStatus());
         }
 
         String oldStatus = order.getStatus();
@@ -43,7 +43,7 @@ public class UpdateOrderStatus {
                 .orElseThrow(() -> new NotFoundException("Pedido não encontrado."));
 
         if (!"EM TRANSPORTE".equalsIgnoreCase(order.getStatus())) {
-            throw new IllegalArgumentException("Somente pedidos com status EM TRANSPORTE podem ter entrega confirmada (RN0040). Status atual: " + order.getStatus());
+            throw new IllegalArgumentException("Somente pedidos com status EM TRANSPORTE podem ter entrega confirmada. Status atual: " + order.getStatus());
         }
 
         String oldStatus = order.getStatus();

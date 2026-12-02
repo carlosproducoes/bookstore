@@ -1,43 +1,29 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
-
 <head th:replace="~{fragments/layout :: head('Início')}"></head>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active='')}"></header>
+<main class="page">
+    <div class="mx-auto max-w-3xl py-10 text-center">
+        <div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-slate-900 text-2xl font-black text-white" aria-hidden="true">L</div>
+        <h1 class="text-4xl font-black tracking-tight">Livraria LES</h1>
+        <p class="mt-2 text-slate-600">Escolha por qual visão começar a navegação.</p>
 
-<body class="min-h-screen bg-slate-50">
-    <main class="mx-auto flex min-h-screen max-w-4xl items-center px-4">
-        <div class="w-full text-center">
-
-            <div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-slate-900 text-2xl font-black text-white">
-                L
-            </div>
-
-            <h1 class="text-4xl font-black">Livraria LES</h1>
-            <p class="mt-2 text-slate-600">Selecione o módulo para iniciar a navegação</p>
-
-            <div class="mt-8 grid gap-5 md:grid-cols-2">
-
-                <!-- Botão Cliente -->
-                <a href="/simulate/start-customer"
-                    class="rounded-2xl border bg-white p-6 text-left shadow-sm hover:shadow-md cursor-pointer block">
-                    <div class="text-sm text-slate-500">Visão</div>
-                    <div class="mt-1 text-2xl font-black">Cliente</div>
-                    <p class="mt-2 text-sm text-slate-600">
-                        Catálogo, carrinho, checkout, pedidos, cupons e trocas.
-                    </p>
-                </a>
-
-                <!-- Botão Administrador -->
-                <a href="/simulate/start-admin"
-                    class="rounded-2xl border bg-white p-6 text-left shadow-sm hover:shadow-md cursor-pointer block">
-                    <div class="text-sm text-slate-500">Visão</div>
-                    <div class="mt-1 text-2xl font-black">Administrador</div>
-                    <p class="mt-2 text-sm text-slate-600">
-                        Clientes, pedidos, trocas e análise de vendas.
-                    </p>
-                </a>
-
-            </div>
+        <div class="mt-8 grid gap-5 text-left md:grid-cols-2">
+            <a href="/simulate/start-customer" id="btn-start-customer"
+               class="card block transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                <p class="text-sm text-slate-500">Visão</p>
+                <p class="mt-1 text-2xl font-black">Cliente</p>
+                <p class="mt-2 text-sm text-slate-600">Catálogo, carrinho, pagamento, pedidos, cupons e trocas.</p>
+            </a>
+            <a href="/simulate/start-admin" id="btn-start-admin"
+               class="card block transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                <p class="text-sm text-slate-500">Visão</p>
+                <p class="mt-1 text-2xl font-black">Administrador</p>
+                <p class="mt-2 text-sm text-slate-600">Clientes, pedidos, trocas e análise de vendas.</p>
+            </a>
         </div>
-    </main>
+    </div>
+</main>
 </body>
 </html>

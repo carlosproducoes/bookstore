@@ -54,7 +54,7 @@ public class AdminOrderController {
     public String dispatchOrder(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {
             updateOrderStatus.dispatchOrder(id);
-            redirectAttributes.addFlashAttribute("success", "Pedido #" + id + " despachado! Status alterado para EM TRANSPORTE (RF0038 / RN0039).");
+            redirectAttributes.addFlashAttribute("success", "Pedido #" + id + " despachado! Status alterado para EM TRANSPORTE.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
@@ -65,7 +65,7 @@ public class AdminOrderController {
     public String deliverOrder(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {
             updateOrderStatus.confirmDelivery(id);
-            redirectAttributes.addFlashAttribute("success", "Entrega do Pedido #" + id + " confirmada! Status alterado para ENTREGUE (RF0039 / RN0040).");
+            redirectAttributes.addFlashAttribute("success", "Entrega do Pedido #" + id + " confirmada! Status alterado para ENTREGUE.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
@@ -76,7 +76,7 @@ public class AdminOrderController {
     public String authorizeExchange(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         try {
             manageExchange.authorizeExchange(id);
-            redirectAttributes.addFlashAttribute("success", "Troca #" + id + " autorizada! Status alterado para TROCA AUTORIZADA e cliente notificado (RF0041 / RNF0046).");
+            redirectAttributes.addFlashAttribute("success", "Troca #" + id + " autorizada! Status alterado para TROCA AUTORIZADA e cliente notificado.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
@@ -91,7 +91,7 @@ public class AdminOrderController {
         try {
             String couponCode = manageExchange.confirmReceipt(id, returnToInventory);
             redirectAttributes.addFlashAttribute("success",
-                    "Recebimento da Troca #" + id + " confirmado! Status alterado para TROCADO, cupom " + couponCode + " emitido ao cliente e itens reintegrados ao estoque (RF0043 / RN0042 / RF0044 / RF0054).");
+                    "Recebimento da Troca #" + id + " confirmado! Status alterado para TROCADO, cupom " + couponCode + " emitido ao cliente e itens reintegrados ao estoque.");
         } catch (IllegalArgumentException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }

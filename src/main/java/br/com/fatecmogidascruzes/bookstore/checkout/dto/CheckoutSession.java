@@ -37,5 +37,12 @@ public class CheckoutSession implements Serializable {
     public String getNewCardSecurityCode() { return newCardSecurityCode; }
     public void setNewCardSecurityCode(String newCardSecurityCode) { this.newCardSecurityCode = newCardSecurityCode; }
     public BigDecimal getNewCardPaymentValue() { return newCardPaymentValue; }
+
+    /** Últimos 4 dígitos do cartão não salvo (exibição "•••• 1234"). */
+    public String getNewCardLastFour() {
+        if (newCardNumber == null) return "";
+        String digits = newCardNumber.replaceAll("\\D", "");
+        return digits.length() <= 4 ? digits : digits.substring(digits.length() - 4);
+    }
     public void setNewCardPaymentValue(BigDecimal newCardPaymentValue) { this.newCardPaymentValue = newCardPaymentValue; }
 }

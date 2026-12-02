@@ -37,7 +37,7 @@ public class RequestExchange {
 
         // RN0043: Somente itens de pedidos com status ENTREGUE poderão receber solicitação de troca
         if (!"ENTREGUE".equalsIgnoreCase(order.getStatus())) {
-            throw new IllegalArgumentException("Somente pedidos com status ENTREGUE podem solicitar troca (RN0043). Status atual: " + order.getStatus());
+            throw new IllegalArgumentException("Somente pedidos com status ENTREGUE podem solicitar troca. Status atual: " + order.getStatus());
         }
 
         Exchange exchange = new Exchange();

@@ -52,7 +52,7 @@ Fonte única do padrão visual. Toda tela nova ou alterada segue este guia, seja
 5. **Status:** nomes exatamente como no DRS (`EM PROCESSAMENTO`, `APROVADA`, `REPROVADA`, `EM TRANSPORTE`, `ENTREGUE`, `EM TROCA`, `TROCA AUTORIZADA`, `TROCADO`, `ATIVO`, `INATIVO`), sempre por `ui :: statusBadge`.
 6. **Texto:** a tela não mostra códigos de requisito (RF/RN/RNF). A rastreabilidade fica nos testes e na documentação.
 7. **Ids:** `id` em kebab-case em todo elemento acionável ou validado. Um `id` existente nunca é renomeado, porque os testes Selenium dependem dele.
-8. **Valores:** `${@fmt.brl(v)}`, `${@fmt.cpf(v)}`, `${@fmt.cep(v)}`, `${@fmt.telefone(ddd, numero)}`, `${@fmt.data(d)}`, `${@fmt.dataHora(d)}`. CPF, CEP e telefone ficam no banco só com dígitos.
+8. **Valores:** `${@fmt.brl(v)}`, `${@fmt.cpf(v)}`, `${@fmt.cep(v)}`, `${@fmt.telefone(ddd, numero)}`, `${@fmt.data(d)}`, `${@fmt.dataHora(d)}`, `${@fmt.decimal(v)}` (medidas e pesos). CPF, CEP e telefone ficam no banco só com dígitos.
 9. **Enums:** selects de domínio usam `${@customerOptions.xxx()}` (valor = código em inglês, texto = `.label`); para exibir, `${address.type.label}`. Nunca mostre o código.
 10. **Demonstração:** ferramentas de apresentação (simular expiração, resultado da operadora, bastidores da IA) ficam só dentro de `ui :: simulacao`.
 11. **Destrutivo:** excluir ou inativar usa `data-confirm="Clique de novo para ..."` (dois cliques). É proibido usar `confirm()`, `alert()` e `prompt()`.
@@ -129,6 +129,8 @@ Carregado em toda página pelo `layout :: head`. Não precisa incluir.
 | Dois cliques | `<button class="btn-danger" data-confirm="Clique de novo para excluir">Excluir</button>` |
 | Mostrar/ocultar | `<button data-toggle-target="filtros" aria-controls="filtros" aria-expanded="false">` |
 | Estados e cidades | automático dentro de `address-fields :: fields` (dados em `/data/municipios/UF.json`) |
+| Quantidade (+/−) | `<button data-qty-step="1" data-qty-target="id-do-input">+</button>`; `data-qty-submit` envia o form ao mudar; `data-qty-autosubmit` no input envia ao digitar. Respeita `min`/`max` |
+| Contagem regressiva | `<span data-countdown-seconds="900" data-countdown-warn="id-do-aviso">` mostra mm:ss, revela o aviso aos 5 min e recarrega a página ao zerar |
 | Regras de senha | `data-password-rules="id-da-lista"` na senha e `data-password-confirm="id-da-senha"` na confirmação (já incluso em `customer-fields :: password`) |
 
 ## 7. Erros: onde cada um aparece

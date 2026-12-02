@@ -1,80 +1,76 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Catálogo')}"></head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
-    <div th:replace="~{fragments/simulation-header :: header}"></div>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active='catalogo')}"></header>
+<main class="page">
+    <div th:replace="~{fragments/ui :: pageHeader(title='Encontre seu próximo livro', subtitle='Clique em um livro para ver os detalhes e adicionar ao carrinho.')}"></div>
+    <div th:replace="~{fragments/ui :: flash}"></div>
 
-    <main class="mx-auto max-w-7xl px-4 py-8">
-        <div class="mb-8 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div>
-                <p class="text-sm font-semibold text-slate-500">Catálogo</p>
-                <h1 class="text-3xl font-black">Encontre seu próximo livro</h1>
+    <section class="card mb-6" aria-label="Filtros do catálogo">
+        <form method="GET" action="/customer-home" id="catalog-filter-form" class="grid gap-4 md:grid-cols-12 md:items-end">
+            <div class="md:col-span-3">
+                <label class="label" for="filter-title">Título</label>
+                <input id="filter-title" name="title" th:value="${filterTitle}" class="field" placeholder="Ex.: Duna">
             </div>
-            <a href="/cart" class="rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white hover:bg-slate-800 transition">Ver carrinho</a>
-        </div>
-
-        <!-- Filtros Funcionais -->
-        <section class="mb-6 rounded-2xl border bg-white p-4 shadow-sm">
-            <form method="GET" action="/customer-home" class="grid gap-3 md:grid-cols-5 items-center">
-                <input name="title" th:value="${filterTitle}" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="Título">
-                <input name="isbn" th:value="${filterIsbn}" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="ISBN">
-                <input name="author" th:value="${filterAuthor}" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400" placeholder="Autor">
-                <select name="category" class="rounded-xl border px-3 py-2 text-sm outline-none focus:border-slate-400">
-                    <option value="">Categoria</option>
-                    <option value="Ficção Científica" th:selected="${filterCategory == 'Ficção Científica'}">Ficção Científica</option>
-                    <option value="Fantasia" th:selected="${filterCategory == 'Fantasia'}">Fantasia</option>
-                    <option value="Terror" th:selected="${filterCategory == 'Terror'}">Terror</option>
-                    <option value="Biografia" th:selected="${filterCategory == 'Biografia'}">Biografia</option>
-                    <option value="Tecnologia" th:selected="${filterCategory == 'Tecnologia'}">Tecnologia</option>
-                    <option value="Desenvolvimento Pessoal" th:selected="${filterCategory == 'Desenvolvimento Pessoal'}">Desenvolvimento Pessoal</option>
-                    <option value="História" th:selected="${filterCategory == 'História'}">História</option>
-                    <option value="Romance" th:selected="${filterCategory == 'Romance'}">Romance</option>
+            <div class="md:col-span-2">
+                <label class="label" for="filter-isbn">ISBN</label>
+                <input id="filter-isbn" name="isbn" th:value="${filterIsbn}" class="field" inputmode="numeric" placeholder="Ex.: 9788576573135">
+            </div>
+            <div class="md:col-span-3">
+                <label class="label" for="filter-author">Autor</label>
+                <input id="filter-author" name="author" th:value="${filterAuthor}" class="field" placeholder="Ex.: Frank Herbert">
+            </div>
+            <div class="md:col-span-2">
+                <label class="label" for="filter-category">Categoria</label>
+                <select id="filter-category" name="category" class="field">
+                    <option value="">Todas</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.name}" th:text="${cat.name}"
+                            th:selected="${cat.name == filterCategory}">Romance</option>
                 </select>
-                <div class="flex gap-2">
-                    <button type="submit" class="flex-1 rounded-xl bg-slate-800 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700 transition">Buscar</button>
-                    <a href="/customer-home" class="rounded-xl border px-4 py-2 text-sm font-bold text-slate-600 hover:bg-slate-50 transition">Limpar</a>
-                </div>
-            </form>
-        </section>
+            </div>
+            <div class="flex gap-2 md:col-span-2">
+                <button type="submit" id="btn-catalog-search" class="btn-primary flex-1">Buscar</button>
+                <a href="/customer-home" id="btn-catalog-clear" class="btn-secondary">Limpar</a>
+            </div>
+        </form>
+    </section>
 
-        <!-- Grid de Livros Dinâmico -->
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            
-            <article th:each="book : ${books}" class="overflow-hidden rounded-2xl border bg-white shadow-sm hover:shadow-md transition">
-                <img th:src="@{'https://placehold.co/400x500/0f172a/ffffff?text=' + ${#uris.escapeQueryParam(book.title)}}" 
-                     class="w-full h-64 object-cover bg-slate-100" alt="Capa">
-                
-                <div class="space-y-2 p-4">
-                    <div class="flex flex-wrap gap-1">
-                        <!-- Iterando pelas categorias -->
-                        <span th:each="cat : ${book.categories}" class="rounded-full bg-slate-100 px-2 py-1 text-[11px]" th:text="${cat.name}"></span>
-                    </div>
-                    
-                    <h3 class="font-bold text-slate-800 leading-tight" th:text="${book.title}">Título</h3>
-                    <p class="text-sm text-slate-500" th:text="${book.author.name}">Autor</p>
-                    
-                    <div class="flex items-center justify-between pt-4 mt-auto border-t">
-                        <strong class="text-lg text-emerald-700" th:text="${'R$ ' + #numbers.formatDecimal(book.sellingPrice, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</strong>
-                        
-                        <!-- Botão  (Envia direto para a rota de adicionar) -->
-                        <a th:if="${book.availableStock > 0}" th:href="@{/books/{id}(id=${book.id})}" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 transition shadow-sm">Ver Detalhes</a>
-                            <!-- removed -->
-                                
-                            </button>
-                        
-                        
-                        <span th:if="${book.availableStock <= 0}" class="rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400">
-                            Esgotado
-                        </span>
-                    </div>
-                </div>
-            </article>
+    <p th:unless="${#lists.isEmpty(books)}" id="catalog-count" class="mb-4 text-sm font-semibold text-slate-500"
+       th:text="${#lists.size(books) == 1 ? '1 livro encontrado' : #lists.size(books) + ' livros encontrados'}">8 livros encontrados</p>
 
-            <div th:if="${#lists.isEmpty(books)}" class="col-span-full rounded-2xl border bg-white p-8 text-center text-slate-500">
-                Nenhum livro ativo no catálogo no momento.
+    <div th:unless="${#lists.isEmpty(books)}" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <a th:each="book : ${books}"
+           th:href="@{/books/{id}(id=${book.id})}"
+           th:id="${'book-card-' + book.id}"
+           th:with="soldOut=${book.availableStock <= 0}"
+           class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+            <div class="flex justify-center bg-slate-100 p-5">
+                <div th:replace="~{fragments/ui :: bookCover(book=${book}, size='md', muted=${soldOut})}"></div>
             </div>
 
-        </div>
-    </main>
+            <div class="flex flex-1 flex-col gap-2 p-4">
+                <div class="flex flex-wrap gap-1">
+                    <span th:each="cat : ${book.categories}" class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600" th:text="${cat.name}">Categoria</span>
+                </div>
+                <h2 class="font-bold leading-tight text-slate-900 group-hover:underline" th:text="${book.title}">Título</h2>
+                <p class="text-sm text-slate-500" th:text="${book.author.name}">Autor</p>
+
+                <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-3">
+                    <strong class="text-lg tabular-nums text-slate-900" th:text="${@fmt.brl(book.sellingPrice)}">R$ 0,00</strong>
+                    <span th:if="${soldOut}" class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">Esgotado</span>
+                    <span th:unless="${soldOut}" class="text-sm font-bold text-indigo-600">Ver detalhes <span aria-hidden="true">→</span></span>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <th:block th:if="${#lists.isEmpty(books) and hasFilter}">
+        <div th:replace="~{fragments/ui :: emptyState(title='Nenhum livro encontrado para esses filtros', text='Confira a grafia ou remova algum filtro para ver mais resultados.', actionUrl='/customer-home', actionLabel='Limpar filtros', id='catalog-empty-filter')}"></div>
+    </th:block>
+    <th:block th:if="${#lists.isEmpty(books) and not hasFilter}">
+        <div th:replace="~{fragments/ui :: emptyState(title='Nenhum livro disponível no momento', text='O catálogo está vazio. Volte mais tarde.', id='catalog-empty')}"></div>
+    </th:block>
+</main>
 </body>
 </html>

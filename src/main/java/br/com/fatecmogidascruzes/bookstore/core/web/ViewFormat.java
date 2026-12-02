@@ -30,6 +30,17 @@ public class ViewFormat {
         return "R$ " + format.format(amount);
     }
 
+    /** 12.5 -> "12,50" (medidas e pesos; a unidade fica no template) */
+    public String decimal(Number value) {
+        if (value == null) {
+            return "";
+        }
+        NumberFormat format = NumberFormat.getNumberInstance(PT_BR);
+        format.setMinimumFractionDigits(2);
+        format.setMaximumFractionDigits(2);
+        return format.format(new BigDecimal(value.toString()));
+    }
+
     /** "12345678901" -> "123.456.789-01" (devolve o valor original se não tiver 11 dígitos) */
     public String cpf(String value) {
         String digits = onlyDigits(value);

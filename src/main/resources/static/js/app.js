@@ -13,6 +13,11 @@
  *   [data-address-fields] .state-select / .city-select -> estados e cidades locais (/data/municipios/UF.json)
  *   data-password-rules="id-da-lista"   -> marca ao vivo as regras da senha (itens [data-rule] da lista)
  *   data-password-confirm="id-da-senha" -> confere a confirmação com a senha (mensagem em #<id>-match)
+ *   data-qty-step="1|-1"                -> botão +/− de quantidade (respeita min/max do input[type=number] do mesmo form
+ *                                          ou de data-qty-target="id"); data-qty-submit envia o form quando o valor muda
+ *   data-qty-autosubmit                 -> no input de quantidade: envia o form ao alterar o valor digitado
+ *   data-countdown-seconds="N"          -> contagem regressiva mm:ss no próprio elemento; data-countdown-warn="id" mostra o
+ *                                          elemento quando faltar 5 min ou menos; ao zerar, recarrega a página
  */
 window.App = window.App || {};
 
@@ -229,5 +234,65 @@ window.App = window.App || {};
             document.querySelectorAll(`[data-password-confirm="${t.id}"]`).forEach(checkConfirm);
         }
         if (t.matches('[data-password-confirm]')) checkConfirm(t);
+    });
+})();
+
+/* ---------- Quantidade (+ / −) ---------- */
+(function () {
+    function clamp(input, value) {
+        const min = input.min !== '' ? parseInt(input.min, 10) : 1;
+        const max = input.max !== '' ? parseInt(input.max, 10) : Infinity;
+        return Math.min(max, Math.max(min, value));
+    }
+
+    document.addEventListener('click', e => {
+        const btn = e.target.closest && e.target.closest('[data-qty-step]');
+        if (!btn) return;
+        const input = btn.dataset.qtyTarget
+            ? document.getElementById(btn.dataset.qtyTarget)
+            : btn.closest('form') && btn.closest('form').querySelector('input[type="number"]');
+        if (!input) return;
+        const current = parseInt(input.value, 10) || 1;
+        const next = clamp(input, current + parseInt(btn.dataset.qtyStep, 10));
+        if (next === current) return;
+        input.value = next;
+        if (btn.hasAttribute('data-qty-submit') && input.form) input.form.submit();
+    });
+
+    document.addEventListener('change', e => {
+        const input = e.target;
+        if (!input.matches || !input.matches('[data-qty-autosubmit]')) return;
+        input.value = clamp(input, parseInt(input.value, 10) || 1);
+        if (input.form) input.form.submit();
+    });
+})();
+
+/* ---------- Contagem regressiva ---------- */
+(function () {
+    const WARN_SECONDS = 5 * 60;
+
+    function format(total) {
+        const m = Math.floor(total / 60);
+        const s = total % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-countdown-seconds]').forEach(el => {
+            const initial = parseInt(el.dataset.countdownSeconds, 10) || 0;
+            const endsAt = Date.now() + initial * 1000;
+            const warn = el.dataset.countdownWarn ? document.getElementById(el.dataset.countdownWarn) : null;
+            const tick = () => {
+                const left = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+                el.textContent = format(left);
+                if (warn && left <= WARN_SECONDS) warn.hidden = false;
+                if (left === 0) {
+                    clearInterval(timer);
+                    if (initial > 0) setTimeout(() => window.location.reload(), 1000); // evita recarregar em loop
+                }
+            };
+            const timer = setInterval(tick, 1000);
+            tick();
+        });
     });
 })();

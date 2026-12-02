@@ -85,7 +85,7 @@ public class CheckoutApiController {
             ExchangeCoupon ec = exchangeCouponRepository.findById(ecId).orElse(null);
             if (ec != null && !Boolean.TRUE.equals(ec.getIsUsed())) {
                 if (discounts.compareTo(total) >= 0) {
-                    response.addError("GLOBAL", null, "Não é permitido o uso desnecessário de cupons além do valor da compra (RN0036).");
+                    response.addError("GLOBAL", null, "Não é permitido o uso desnecessário de cupons além do valor da compra.");
                 } else {
                     discounts = discounts.add(ec.getValue());
                     validExchangeIds.add(ecId);
@@ -109,7 +109,7 @@ public class CheckoutApiController {
             if (val != null && val.compareTo(BigDecimal.ZERO) > 0) {
                 cardsUsedCount++;
                 if (val.compareTo(new BigDecimal("10.00")) < 0 && remainder.compareTo(new BigDecimal("10.00")) >= 0) {
-                    response.addError("FIELD", "paymentValue_" + entry.getKey(), "O valor do cartão deve ser no mínimo R$ 10,00 (RN0034).");
+                    response.addError("FIELD", "paymentValue_" + entry.getKey(), "O valor do cartão deve ser no mínimo R$ 10,00.");
                 }
                 totalCards = totalCards.add(val);
             }
@@ -118,13 +118,13 @@ public class CheckoutApiController {
             BigDecimal val = cs.getNewCardPaymentValue();
             cardsUsedCount++;
             if (val.compareTo(new BigDecimal("10.00")) < 0 && remainder.compareTo(new BigDecimal("10.00")) >= 0) {
-                response.addError("FIELD", "paymentValue_0", "O valor do cartão deve ser no mínimo R$ 10,00 (RN0034).");
+                response.addError("FIELD", "paymentValue_0", "O valor do cartão deve ser no mínimo R$ 10,00.");
             }
             totalCards = totalCards.add(val);
         }
 
         if (remainder.compareTo(new BigDecimal("10.00")) < 0 && cardsUsedCount > 1) {
-            response.addError("GLOBAL", null, "Com mais de um cartão, o valor mínimo por cartão é de R$ 10,00 (RN0034/RN0035).");
+            response.addError("GLOBAL", null, "Com mais de um cartão, o valor mínimo por cartão é de R$ 10,00.");
         }
         
         if (totalCards.compareTo(remainder) > 0) {
@@ -140,8 +140,9 @@ public class CheckoutApiController {
         response.getTotals().setRemainderRaw(remainder);
         BigDecimal balanceDue = remainder.subtract(totalCards);
         if (balanceDue.compareTo(BigDecimal.ZERO) < 0) balanceDue = BigDecimal.ZERO;
-        response.getTotals().setCardsTotalFormatted("- " + df.format(totalCards));
+        response.getTotals().setCardsTotalFormatted(df.format(totalCards));
         response.getTotals().setBalanceDueFormatted(df.format(balanceDue));
+        response.getTotals().setBalanceDueRaw(balanceDue);
 
         return response;
     }

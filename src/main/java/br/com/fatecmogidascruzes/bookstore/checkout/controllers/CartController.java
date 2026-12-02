@@ -49,11 +49,12 @@ public class CartController {
 
         boolean expiringSoon = false;
         long remainingMinutes = expirationMinutes;
+        long remainingSeconds = 0;
         if (cart.getLastBlockedAt() != null && !cart.getActiveItems().isEmpty()) {
             LocalDateTime expiresAt = cart.getLastBlockedAt().plusMinutes(expirationMinutes);
-            long mins = Duration.between(LocalDateTime.now(), expiresAt).toMinutes();
-            remainingMinutes = Math.max(0, mins);
-            if (remainingMinutes <= 5) {
+            remainingSeconds = Math.max(0, Duration.between(LocalDateTime.now(), expiresAt).getSeconds());
+            remainingMinutes = remainingSeconds / 60;
+            if (remainingMinutes < 5) {
                 expiringSoon = true;
             }
         }
@@ -61,6 +62,7 @@ public class CartController {
         model.addAttribute("cart", cart);
         model.addAttribute("expirationMinutes", expirationMinutes);
         model.addAttribute("remainingMinutes", remainingMinutes);
+        model.addAttribute("remainingSeconds", remainingSeconds); // contagem regressiva na tela
         model.addAttribute("expiringSoon", expiringSoon);
 
         BigDecimal freight = cart.getActiveItems().isEmpty() ? BigDecimal.ZERO : new BigDecimal("15.00");

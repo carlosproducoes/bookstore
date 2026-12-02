@@ -47,7 +47,7 @@ public class ManageExchange {
                 .orElseThrow(() -> new NotFoundException("Solicitação de troca não encontrada."));
 
         if (!"EM TROCA".equalsIgnoreCase(exchange.getStatus())) {
-            throw new IllegalArgumentException("Somente solicitações com status EM TROCA podem ser autorizadas (RF0041). Status atual: " + exchange.getStatus());
+            throw new IllegalArgumentException("Somente solicitações com status EM TROCA podem ser autorizadas. Status atual: " + exchange.getStatus());
         }
 
         String oldStatus = exchange.getStatus();
@@ -70,7 +70,7 @@ public class ManageExchange {
                 .orElseThrow(() -> new NotFoundException("Solicitação de troca não encontrada."));
 
         if (!"TROCA AUTORIZADA".equalsIgnoreCase(exchange.getStatus()) && !"EM TROCA".equalsIgnoreCase(exchange.getStatus())) {
-            throw new IllegalArgumentException("Somente trocas com status TROCA AUTORIZADA ou EM TROCA podem ter recebimento confirmado (RF0043).");
+            throw new IllegalArgumentException("Somente trocas com status TROCA AUTORIZADA ou EM TROCA podem ter recebimento confirmado.");
         }
 
         String oldStatus = exchange.getStatus();

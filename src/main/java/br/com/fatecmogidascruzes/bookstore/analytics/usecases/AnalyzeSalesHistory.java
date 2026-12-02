@@ -36,13 +36,13 @@ public class AnalyzeSalesHistory {
         long startNs = System.nanoTime();
 
         if (startDate == null || endDate == null) {
-            throw new IllegalArgumentException("As datas de início e de fim devem ser informadas (RF0055).");
+            throw new IllegalArgumentException("As datas de início e de fim devem ser informadas.");
         }
         if (endDate.isBefore(startDate)) {
-            throw new IllegalArgumentException("A data de fim não pode ser anterior à data de início (RF0056).");
+            throw new IllegalArgumentException("A data de fim não pode ser anterior à data de início.");
         }
         if (categoryIds == null || categoryIds.isEmpty()) {
-            throw new IllegalArgumentException("Selecione ao menos uma categoria de produto para comparação (RF0055 / RF0057).");
+            throw new IllegalArgumentException("Selecione ao menos uma categoria de produto para comparação.");
         }
 
         // Mantém a ordem das categorias selecionadas ou ordena por ID para consistência visual

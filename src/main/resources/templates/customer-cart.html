@@ -1,182 +1,150 @@
 <!doctype html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Carrinho')}"></head>
-<body class="bg-slate-50 text-slate-800">
-    <div th:replace="~{fragments/simulation-header :: header}"></div>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active='carrinho')}"></header>
+<main class="page" th:with="hasActive=${not #lists.isEmpty(cart.activeItems)}, hasExpired=${cart.hasExpiredItems()}">
+    <div th:replace="~{fragments/ui :: pageHeader(title='Seu carrinho', subtitle='Revise os itens antes do pagamento.', backUrl='/customer-home', backLabel='Continuar comprando')}"></div>
 
-    <main class="mx-auto max-w-7xl px-4 py-8">
-        
-        <!-- Alertas de Erro (Ex: Tentou adicionar mais do que o estoque) -->
-        <div th:if="${error}" id="cart-error-alert" class="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-800 shadow-sm">
-            <span class="font-bold">Atenção:</span> <span th:text="${error}"></span>
+    <!-- Mensagens (ids mantidos para os testes) -->
+    <div class="mb-6 space-y-3" th:if="${error != null or warning != null or success != null}">
+        <th:block th:if="${error != null}"><div th:replace="~{fragments/ui :: alert(type='error', message=${error}, id='cart-error-alert')}"></div></th:block>
+        <th:block th:if="${warning != null}"><div th:replace="~{fragments/ui :: alert(type='warning', message=${warning}, id='cart-warning-alert')}"></div></th:block>
+        <th:block th:if="${success != null}"><div th:replace="~{fragments/ui :: alert(type='success', message=${success}, id='cart-success-alert')}"></div></th:block>
+    </div>
+
+    <!-- Reserva: contagem regressiva e aviso dos 5 minutos finais -->
+    <section th:if="${hasActive}" id="cart-reservation" class="card mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <p class="text-sm font-bold text-slate-900">Itens reservados para você</p>
+            <p class="text-sm text-slate-500" th:text="${'A reserva vale por ' + expirationMinutes + ' minutos a partir do último item incluído. Depois disso, os itens voltam ao estoque.'}">
+                A reserva vale por 15 minutos.</p>
         </div>
-
-        <div th:if="${warning}" id="cart-warning-alert" class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900 shadow-sm">
-            <span class="font-bold">Aviso de Bloqueio:</span> <span th:text="${warning}"></span>
+        <p class="text-right">
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">Tempo restante</span>
+            <span id="cart-reservation-timer" class="text-2xl font-black tabular-nums"
+                  th:attr="data-countdown-seconds=${remainingSeconds}" data-countdown-warn="cart-expiring-alert"
+                  th:text="${#numbers.formatInteger(remainingSeconds / 60, 2) + ':' + #numbers.formatInteger(remainingSeconds % 60, 2)}">15:00</span>
+        </p>
+        <div id="cart-expiring-alert" class="w-full" th:hidden="${not expiringSoon}">
+            <div th:replace="~{fragments/ui :: alert(type='warning', message='A reserva expira em menos de 5 minutos. Finalize a compra para não perder os itens.')}"></div>
         </div>
+    </section>
 
-        <div th:if="${success}" id="cart-success-alert" class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 shadow-sm">
-            <span class="font-bold">Sucesso:</span> <span th:text="${success}"></span>
-        </div>
+    <div class="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <section class="space-y-4" aria-label="Itens do carrinho">
 
-        <!-- Notificação de 5 minutos antes do bloqueio expirar (RN0044) -->
-        <div th:if="${expiringSoon}" class="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-800 shadow-sm">
-            <span class="font-bold">⏳ Atenção (RN0044):</span> O bloqueio dos itens no seu carrinho expira em menos de 5 minutos! Finalize a compra para não perder a reserva.
-        </div>
+            <!-- Itens com reserva expirada -->
+            <div th:if="${hasExpired}" id="expired-items-section" class="space-y-3 rounded-2xl border-2 border-amber-300 bg-amber-50 p-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-200 pb-3">
+                    <div>
+                        <h2 class="text-lg font-black text-amber-900">Reserva expirada</h2>
+                        <p class="text-sm text-amber-800" th:text="${'O prazo de ' + expirationMinutes + ' minutos terminou e o estoque foi liberado. Adicione os itens de novo para continuar a compra.'}">
+                            O prazo terminou.</p>
+                    </div>
+                    <form action="/cart/restore-expired" method="POST" class="m-0">
+                        <button id="btn-restore-expired" type="submit" class="btn-primary">Readicionar todos ao carrinho</button>
+                    </form>
+                </div>
 
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <a href="/customer-home" class="text-sm font-semibold text-slate-500 hover:text-slate-800 mb-2 inline-block">← Voltar ao Catálogo</a>
-                <h1 class="text-3xl font-black">Seu carrinho</h1>
-                <p class="text-slate-600">
-                    Revise seus itens antes do pagamento.
-                    <span class="text-xs font-semibold text-slate-500 ml-1" th:text="${'(Reserva garantida por ' + expirationMinutes + ' min a partir do último item incluído - RN0044)'}"></span>
-                </p>
+                <article th:each="item : ${cart.expiredItems}" class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-200 bg-white p-4">
+                    <div class="flex items-center gap-3">
+                        <div th:replace="~{fragments/ui :: bookCover(book=${item.book}, size='sm', muted=true)}"></div>
+                        <div>
+                            <p class="font-bold" th:text="${item.book.title}">Título</p>
+                            <p class="text-xs text-slate-500" th:text="${'Quantidade: ' + item.quantity + ' · Unitário: ' + @fmt.brl(item.book.sellingPrice)}">Quantidade: 1</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <form action="/cart/add" method="POST" class="m-0">
+                            <input type="hidden" name="bookId" th:value="${item.book.id}">
+                            <input type="hidden" name="quantity" th:value="${item.quantity}">
+                            <button type="submit" class="btn-secondary">Adicionar novamente</button>
+                        </form>
+                        <form action="/cart/remove" method="POST" class="m-0">
+                            <input type="hidden" name="bookId" th:value="${item.book.id}">
+                            <button type="submit" class="rounded-lg px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50">Excluir</button>
+                        </form>
+                    </div>
+                </article>
             </div>
 
-            <!-- Botão de Simulação para Expirar o Bloqueio do Carrinho (Cenário 6 / RN0044 / RNF0042) -->
-            <form th:if="${not #lists.isEmpty(cart.activeItems)}" action="/cart/expire" method="POST" class="m-0">
-                <button id="btn-simulate-expiration" type="submit" class="rounded-xl border border-amber-400 bg-amber-50 px-4 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100 transition">
-                    ⏱️ Simular Expiração do Bloqueio
-                </button>
-            </form>
-        </div>
+            <!-- Itens reservados -->
+            <article th:each="item : ${cart.activeItems}" th:id="${'cart-item-' + item.book.id}" class="card flex gap-4">
+                <a th:href="@{/books/{id}(id=${item.book.id})}" class="shrink-0" th:aria-label="${'Ver ' + item.book.title}">
+                    <div th:replace="~{fragments/ui :: bookCover(book=${item.book}, size='sm')}"></div>
+                </a>
 
-        <div class="grid gap-6 lg:grid-cols-[1fr_340px]">
-            
-            <!-- LISTA DE ITENS -->
-            <section class="space-y-4">
-
-                <!-- SEÇÃO DE ITENS REMOVIDOS POR EXPIRAÇÃO DO BLOQUEIO (RNF0042, RN0044, RNF0045) -->
-                <div th:if="${cart.hasExpiredItems()}" id="expired-items-section" class="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-5 shadow-sm space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-200 pb-3">
+                <div class="flex flex-1 flex-col gap-3">
+                    <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h2 class="text-lg font-black text-amber-900">Itens removidos por expiração do bloqueio</h2>
-                            <p class="text-xs text-amber-800" th:text="${'O prazo limite parametrizado de ' + expirationMinutes + ' minutos foi atingido (RNF0042). A opção de compra foi desabilitada e o estoque foi liberado.'}"></p>
+                            <a th:href="@{/books/{id}(id=${item.book.id})}" class="text-lg font-bold leading-tight hover:underline" th:text="${item.book.title}">Título</a>
+                            <p class="text-sm text-slate-500" th:text="${item.book.author.name}">Autor</p>
                         </div>
-                        <form action="/cart/restore-expired" method="POST" class="m-0">
-                            <button id="btn-restore-expired" type="submit" class="rounded-xl bg-amber-700 px-4 py-2 text-xs font-bold text-white hover:bg-amber-800 transition shadow-sm">
-                                ↻ Readicionar todos ao carrinho
-                            </button>
+                        <form action="/cart/remove" method="POST" class="m-0">
+                            <input type="hidden" name="bookId" th:value="${item.book.id}">
+                            <button type="submit" class="rounded-lg px-2 py-1 text-sm font-semibold text-rose-700 hover:bg-rose-50">Remover</button>
                         </form>
                     </div>
 
-                    <article th:each="item : ${cart.expiredItems}" class="rounded-xl border border-amber-200 bg-white/90 p-4 opacity-90">
-                        <div class="flex items-center justify-between gap-4">
-                            <div>
-                                <span class="inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 mb-1">Bloqueio Expirado</span>
-                                <div class="font-bold text-slate-800" th:text="${item.book.title}">Título</div>
-                                <div class="text-xs text-slate-500" th:text="${'Quantidade anterior: ' + item.quantity + ' | Preço unitário: R$ ' + #numbers.formatDecimal(item.book.sellingPrice, 1, 'POINT', 2, 'COMMA')}"></div>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <form action="/cart/add" method="POST" class="m-0">
-                                    <input type="hidden" name="bookId" th:value="${item.book.id}">
-                                    <input type="hidden" name="quantity" th:value="${item.quantity}">
-                                    <button type="submit" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 transition">
-                                        Adicionar novamente
-                                    </button>
-                                </form>
-                                <form action="/cart/remove" method="POST" class="m-0">
-                                    <input type="hidden" name="bookId" th:value="${item.book.id}">
-                                    <button type="submit" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1.5">Excluir</button>
-                                </form>
-                            </div>
-                        </div>
-                    </article>
-                </div>
-                
-                <!-- Loop dos Itens Ativos do Carrinho -->
-                <article th:each="item : ${cart.activeItems}" class="rounded-2xl border bg-white p-4 shadow-sm">
-                    <div class="flex gap-4">
-                        <img th:src="@{'https://placehold.co/150x200/0f172a/ffffff?text=' + ${#uris.escapeQueryParam(item.book.title)}}" 
-                             class="h-28 w-20 rounded-lg object-cover bg-slate-100" alt="Capa">
-                        
-                        <div class="flex-1">
-                            <div class="flex justify-between items-start">
-                                <div>
-                                    <b class="text-lg text-slate-800 leading-tight" th:text="${item.book.title}">Título</b>
-                                    <div class="text-sm text-slate-500" th:text="${item.book.author.name}">Autor</div>
-                                </div>
-                                
-                                <!-- Botão Remover -->
-                                <form action="/cart/remove" method="POST" class="m-0">
-                                    <input type="hidden" name="bookId" th:value="${item.book.id}">
-                                    <button type="submit" class="text-sm font-semibold text-rose-600 hover:text-rose-800 transition">Remover</button>
-                                </form>
-                            </div>
+                    <div class="mt-auto flex flex-wrap items-center justify-between gap-4 text-sm">
+                        <span class="text-slate-500">Unitário <b class="tabular-nums text-slate-900" th:text="${@fmt.brl(item.book.sellingPrice)}">R$ 0,00</b></span>
 
-                            <div class="mt-4 flex flex-wrap items-center justify-between gap-4 text-sm">
-                                <span class="text-slate-500">Unitário: <b class="text-slate-800" th:text="${'R$ ' + #numbers.formatDecimal(item.book.sellingPrice, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</b></span>
-                                
-                                <!-- Controle de Quantidade -->
-                                <form action="/cart/update" method="POST" class="flex items-center m-0">
-                                    <input type="hidden" name="bookId" th:value="${item.book.id}">
-                                    
-                                    <div class="flex shadow-sm rounded-lg overflow-hidden">
-                                        <!-- Botão Menos -->
-                                        <button type="button" 
-                                                onclick="this.form.quantity.value = Math.max(1, parseInt(this.form.quantity.value) - 1); this.form.submit();"
-                                                class="h-9 w-9 border border-slate-300 bg-slate-50 hover:bg-slate-100 font-bold text-slate-600 transition">−</button>
-                                        
-                                        <!-- Input Quantidade -->
-                                        <input name="quantity" type="number" min="1" th:max="${item.book.availableStock + item.quantity}" 
-                                               th:value="${item.quantity}" th:attr="value=${item.quantity}" readonly
-                                               class="h-9 w-12 border-y border-slate-300 text-center font-bold text-slate-800 bg-white outline-none">
-                                        
-                                        <!-- Botão Mais -->
-                                        <button type="button" 
-                                                onclick="this.form.quantity.value = Math.min(parseInt(this.form.quantity.max), parseInt(this.form.quantity.value) + 1); this.form.submit();"
-                                                class="h-9 w-9 border border-slate-300 bg-slate-50 hover:bg-slate-100 font-bold text-slate-600 transition">+</button>
-                                    </div>
-                                </form>
-                                
-                                <span class="text-slate-500">Subtotal: <b class="text-emerald-700 text-base" th:text="${'R$ ' + #numbers.formatDecimal(item.book.sellingPrice * item.quantity, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</b></span>
+                        <form action="/cart/update" method="POST" class="m-0 flex items-center gap-2">
+                            <input type="hidden" name="bookId" th:value="${item.book.id}">
+                            <label class="text-slate-500" th:for="${'cart-qty-' + item.book.id}">Qtd.</label>
+                            <div class="flex overflow-hidden rounded-lg">
+                                <button type="button" data-qty-step="-1" data-qty-submit aria-label="Diminuir quantidade"
+                                        class="h-9 w-9 border border-slate-300 bg-slate-50 font-bold text-slate-700 hover:bg-slate-100">−</button>
+                                <input th:id="${'cart-qty-' + item.book.id}" name="quantity" type="number" min="1"
+                                       th:max="${item.book.availableStock + item.quantity}" th:value="${item.quantity}" data-qty-autosubmit
+                                       class="h-9 w-14 border-y border-slate-300 bg-white text-center font-bold tabular-nums">
+                                <button type="button" data-qty-step="1" data-qty-submit aria-label="Aumentar quantidade"
+                                        class="h-9 w-9 border border-slate-300 bg-slate-50 font-bold text-slate-700 hover:bg-slate-100">+</button>
                             </div>
-                        </div>
-                    </div>
-                </article>
+                        </form>
 
-                <!-- Mensagem de Carrinho Vazio -->
-                <div th:if="${#lists.isEmpty(cart.activeItems) and not cart.hasExpiredItems()}" class="rounded-2xl border bg-white p-12 text-center shadow-sm">
-                    <div class="text-4xl mb-3">🛒</div>
-                    <h3 class="text-lg font-bold text-slate-800">Seu carrinho está vazio</h3>
-                    <p class="text-slate-500 mb-6">Que tal dar uma olhada no nosso catálogo e escolher sua próxima leitura?</p>
-                    <a href="/customer-home" class="inline-block rounded-xl bg-slate-900 px-6 py-3 font-bold text-white hover:bg-slate-800 transition">Explorar Catálogo</a>
-                </div>
-
-            </section>
-
-            <!-- RESUMO DA COMPRA -->
-            <aside class="h-fit rounded-2xl border bg-white p-6 shadow-sm sticky top-24">
-                <h2 class="font-bold text-lg border-b pb-3 mb-4">Resumo da Compra</h2>
-                
-                <div class="space-y-3 text-sm">
-                    <div class="flex justify-between text-slate-600">
-                        <span>Produtos</span>
-                        <b class="text-slate-800" th:text="${'R$ ' + #numbers.formatDecimal(cart.subtotal, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</b>
-                    </div>
-                    <div class="flex justify-between text-slate-600">
-                        <span>Frete</span>
-                        <b class="text-slate-800" th:text="${'R$ ' + #numbers.formatDecimal(freight, 1, 'POINT', 2, 'COMMA')}">R$ 15,00</b>
-                    </div>
-                    
-                    <div class="mt-4 pt-4 flex justify-between border-t text-base">
-                        <span class="font-bold text-slate-800">Total</span>
-                        <b class="text-xl text-emerald-700" th:text="${'R$ ' + #numbers.formatDecimal(total, 1, 'POINT', 2, 'COMMA')}">R$ 00,00</b>
+                        <span class="text-slate-500">Subtotal <b class="text-base tabular-nums text-slate-900" th:text="${@fmt.brl(item.book.sellingPrice * item.quantity)}">R$ 0,00</b></span>
                     </div>
                 </div>
-                
-                <a th:if="${not #lists.isEmpty(cart.activeItems) and not cart.hasExpiredItems()}" id="btn-checkout" href="/checkout" class="mt-6 block w-full rounded-xl bg-slate-900 px-4 py-3 text-center font-bold text-white hover:bg-slate-800 transition shadow-md">
-                    Continuar para pagamento
-                </a>
-                
-                <button th:if="${#lists.isEmpty(cart.activeItems) or cart.hasExpiredItems()}" id="btn-checkout-disabled" disabled class="mt-6 block w-full rounded-xl bg-slate-200 px-4 py-3 text-center font-bold text-slate-400 cursor-not-allowed">
-                    Continuar para pagamento
-                </button>
-            </aside>
+            </article>
 
-        </div>
-    </main>
+            <th:block th:if="${not hasActive and not hasExpired}">
+                <div th:replace="~{fragments/ui :: emptyState(title='Seu carrinho está vazio', text='Escolha um livro no catálogo para começar.', actionUrl='/customer-home', actionLabel='Explorar catálogo', id='cart-empty')}"></div>
+            </th:block>
 
+            <!-- Demonstração: expirar a reserva sem esperar o prazo -->
+            <th:block th:if="${hasActive}">
+                <div th:replace="~{fragments/ui :: simulacao(title='Expirar a reserva agora', content=~{::#simular-expiracao}, id='cart-simulation')}">
+                    <div id="simular-expiracao" th:remove="tag">
+                        <p class="mb-3 text-sm text-amber-900">Simula o fim do prazo de reserva para mostrar a liberação do estoque.</p>
+                        <form action="/cart/expire" method="POST" class="m-0">
+                            <button id="btn-simulate-expiration" type="submit" class="btn-secondary">Simular expiração da reserva</button>
+                        </form>
+                    </div>
+                </div>
+            </th:block>
+        </section>
+
+        <!-- Resumo -->
+        <aside class="card h-fit lg:sticky lg:top-24" aria-labelledby="cart-summary-title"
+               th:with="subtotalTxt=${@fmt.brl(cart.subtotal)}, freightTxt=${@fmt.brl(freight)}, totalTxt=${@fmt.brl(total)}">
+            <h2 id="cart-summary-title" class="mb-3 border-b border-slate-200 pb-3 text-lg font-bold">Resumo</h2>
+            <div th:replace="~{fragments/ui :: summaryRow(label='Subtotal', value=${subtotalTxt}, id='cart-subtotal')}"></div>
+            <div th:replace="~{fragments/ui :: summaryRow(label='Frete estimado', value=${freightTxt}, id='cart-freight')}"></div>
+            <div th:replace="~{fragments/ui :: summaryRow(label='Total', value=${totalTxt}, id='cart-total', strong=true)}"></div>
+            <p class="mt-2 text-xs text-slate-500">O frete final depende do endereço escolhido no pagamento.</p>
+
+            <a th:if="${hasActive and not hasExpired}" id="btn-checkout" href="/checkout" class="btn-primary mt-5 w-full">
+                Continuar para pagamento
+            </a>
+            <button th:if="${not hasActive or hasExpired}" id="btn-checkout-disabled" type="button" disabled
+                    class="btn-primary mt-5 w-full cursor-not-allowed opacity-50">
+                Continuar para pagamento
+            </button>
+            <p th:if="${hasExpired}" class="mt-2 text-xs text-amber-800">Readicione ou exclua os itens com reserva expirada para continuar.</p>
+        </aside>
+    </div>
+</main>
 </body>
 </html>
