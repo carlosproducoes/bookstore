@@ -171,3 +171,7 @@ cenario-11 test-11:
 
 cenario-all test-all:
 	@.venv/bin/python tests_presentation/test_roteiro_11_cenarios.py all
+
+# Verifica se os templates seguem o padrão de interface (docs/UI_GUIDELINES.md)
+ui-check:
+	@bash scripts/ui-check.sh

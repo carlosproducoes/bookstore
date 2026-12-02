@@ -1,0 +1,53 @@
+<!--/*
+  Campos de cartão de crédito — fonte única para cartões do cliente e checkout.
+  Precisa de th:object com as propriedades cardNumber, printedName, brandId, securityCode (e preferred, se showPreferred).
+  Os nomes seguem a entidade CustomerCard e são usados pelos testes Selenium (cardNumber, printedName, brandId, securityCode).
+
+    <div th:replace="~{fragments/card-fields :: fields(brands=${brands}, isNew=true, showPreferred=true)}"></div>
+
+  Parâmetros (nomeados):
+    brands:        lista de CardBrand (id, name)
+    isNew:         true exige número e código de segurança; false permite manter os atuais
+    showPreferred: true exibe "Definir como cartão preferencial"
+*/-->
+<div th:fragment="fields" class="grid gap-4 md:grid-cols-6">
+    <div class="md:col-span-4">
+        <label class="label" for="card-number">Número do cartão</label>
+        <input th:field="*{cardNumber}" id="card-number" data-mask="digits" inputmode="numeric" maxlength="16"
+               th:required="${isNew != false}" autocomplete="off"
+               class="field" th:errorclass="field-invalid" placeholder="Somente números">
+        <p th:if="${isNew == false}" class="field-help">Deixe em branco para manter o número atual.</p>
+        <div th:replace="~{fragments/ui :: fieldError(name='cardNumber')}"></div>
+    </div>
+
+    <div class="md:col-span-2">
+        <label class="label" for="card-brand">Bandeira</label>
+        <select th:field="*{brandId}" id="card-brand" required class="field" th:errorclass="field-invalid">
+            <option value="">Selecione</option>
+            <option th:each="brand : ${brands}" th:value="${brand.id}" th:text="${brand.name}">Visa</option>
+        </select>
+        <div th:replace="~{fragments/ui :: fieldError(name='brandId')}"></div>
+    </div>
+
+    <div class="md:col-span-4">
+        <label class="label" for="card-printed-name">Nome impresso no cartão</label>
+        <input th:field="*{printedName}" id="card-printed-name" required autocomplete="off"
+               class="field uppercase" th:errorclass="field-invalid" placeholder="Como aparece no cartão">
+        <div th:replace="~{fragments/ui :: fieldError(name='printedName')}"></div>
+    </div>
+
+    <div class="md:col-span-2">
+        <label class="label" for="card-security-code">Código de segurança</label>
+        <input th:field="*{securityCode}" id="card-security-code" data-mask="digits" inputmode="numeric" maxlength="4"
+               th:required="${isNew != false}" autocomplete="off"
+               class="field" th:errorclass="field-invalid" placeholder="3 ou 4 dígitos">
+        <div th:replace="~{fragments/ui :: fieldError(name='securityCode')}"></div>
+    </div>
+
+    <label th:if="${showPreferred == true}" class="flex items-center gap-2 text-sm font-semibold text-slate-700 md:col-span-6">
+        <input th:field="*{preferred}" type="checkbox" class="h-4 w-4 rounded border-slate-300">
+        Definir como cartão preferencial
+    </label>
+
+    <p class="text-xs text-slate-500 md:col-span-6">Por segurança, o número completo e o código de segurança não são exibidos após o cadastro.</p>
+</div>

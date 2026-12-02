@@ -1,0 +1,289 @@
+<!doctype html>
+<!--/* Gerado como referência viva dos componentes. Ao criar um componente novo, adicione uma seção aqui. */-->
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Guia de componentes')}"></head>
+<body class="bg-slate-50 text-slate-900">
+<header th:replace="~{fragments/layout :: header(active=null)}"></header>
+
+<main class="page space-y-8">
+    <div th:replace="~{fragments/ui :: pageHeader(title='Guia de componentes', subtitle='Referência visual de fragments/layout.html, fragments/ui.html, address-fields e card-fields. Regras em docs/UI_GUIDELINES.md.')}"></div>
+
+    <nav aria-label="Seções do guia" class="flex flex-wrap gap-1 text-sm font-semibold text-slate-600"><a href="#sg-botoes" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Botões</a><a href="#sg-campos" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Campos</a><a href="#sg-alertas" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Alertas</a><a href="#sg-status" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Status</a><a href="#sg-cabecalho" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Título e vazio</a><a href="#sg-resumo" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Valores e tabela</a><a href="#sg-simulacao" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Simulação</a><a href="#sg-capas" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Capas</a><a href="#sg-endereco" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Endereço</a><a href="#sg-cartao" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Cartão</a><a href="#sg-erros" class="rounded-lg px-2.5 py-1 hover:bg-slate-100">Erros</a></nav>
+
+    <section class="card space-y-3">
+        <h2 class="text-xl font-black">Esqueleto obrigatório de página</h2>
+        <pre class="sg-code"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;pt-BR&quot; xmlns:th=&quot;http://www.thymeleaf.org&quot;&gt;
+&lt;head th:replace=&quot;~{fragments/layout :: head(&#x27;Título da página&#x27;)}&quot;&gt;&lt;/head&gt;
+&lt;body class=&quot;bg-slate-50 text-slate-900&quot;&gt;
+&lt;header th:replace=&quot;~{fragments/layout :: header(active=&#x27;clientes&#x27;)}&quot;&gt;&lt;/header&gt;
+&lt;main class=&quot;page&quot;&gt;
+  &lt;div th:replace=&quot;~{fragments/ui :: pageHeader(title=&#x27;Título da página&#x27;)}&quot;&gt;&lt;/div&gt;
+  &lt;div th:replace=&quot;~{fragments/ui :: flash}&quot;&gt;&lt;/div&gt;
+  ... conteúdo em .card ...
+&lt;/main&gt;
+&lt;script src=&quot;/js/pagina-especifica.js&quot;&gt;&lt;/script&gt;  &lt;!-- só se precisar --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </section>
+
+        <section id="sg-botoes" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Botões</h2>
+                <p class="text-sm text-slate-500">Sempre pelas classes .btn-*. Uma ação primária por área.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+                <button type="button" class="btn-primary">Salvar cliente</button>
+                <button type="button" class="btn-secondary">Cancelar</button>
+                <button type="button" class="btn-accent">Aplicar filtro</button>
+                <button type="button" class="btn-danger" data-confirm="Clique de novo para excluir">Excluir</button>
+                <button type="button" class="btn-primary" disabled>Desabilitado</button>
+            </div>
+            <p class="text-xs text-slate-500">O botão Excluir usa <code>data-confirm</code>: o 1º clique pede confirmação, o 2º executa (sem <code>confirm()</code> nativo).</p>
+<pre class="sg-code"><code>&lt;button type=&quot;submit&quot; class=&quot;btn-primary&quot;&gt;Salvar cliente&lt;/button&gt;
+&lt;a th:href=&quot;@{/admin/customers}&quot; class=&quot;btn-secondary&quot;&gt;Cancelar&lt;/a&gt;
+&lt;button type=&quot;submit&quot; class=&quot;btn-danger&quot; data-confirm=&quot;Clique de novo para excluir&quot;&gt;Excluir&lt;/button&gt;</code></pre>
+        </section>
+
+        <section id="sg-campos" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Campos de formulário</h2>
+                <p class="text-sm text-slate-500">Rótulo visível sempre; placeholder é só exemplo. O erro aparece junto ao campo.</p>
+            </div>
+
+            <form th:object="${demoForm}" class="grid gap-4 md:grid-cols-3" onsubmit="return false">
+                <div th:replace="~{fragments/ui :: field(label='Nome completo', name='name', required=true)}"></div>
+                <div th:replace="~{fragments/ui :: field(label='E-mail', name='email', type='email', required=true, placeholder='nome@exemplo.com')}"></div>
+                <div th:replace="~{fragments/ui :: field(label='CPF', name='cpf', mask='cpf', maxlength=14, help='Somente números; a máscara é aplicada ao digitar.')}"></div>
+            </form>
+<pre class="sg-code"><code>&lt;form th:object=&quot;${customerForm}&quot; ...&gt;
+  &lt;div th:replace=&quot;~{fragments/ui :: field(label=&#x27;E-mail&#x27;, name=&#x27;email&#x27;, type=&#x27;email&#x27;, required=true, placeholder=&#x27;nome@exemplo.com&#x27;)}&quot;&gt;&lt;/div&gt;
+  &lt;div th:replace=&quot;~{fragments/ui :: field(label=&#x27;CPF&#x27;, name=&#x27;cpf&#x27;, mask=&#x27;cpf&#x27;, maxlength=14)}&quot;&gt;&lt;/div&gt;
+
+  &lt;!-- select / checkbox: .label + .field + fieldError --&gt;
+  &lt;label class=&quot;label&quot; for=&quot;gender&quot;&gt;Gênero&lt;/label&gt;
+  &lt;select th:field=&quot;*{gender}&quot; id=&quot;gender&quot; class=&quot;field&quot; th:errorclass=&quot;field-invalid&quot;&gt;...&lt;/select&gt;
+  &lt;div th:replace=&quot;~{fragments/ui :: fieldError(name=&#x27;gender&#x27;)}&quot;&gt;&lt;/div&gt;
+&lt;/form&gt;</code></pre>
+        </section>
+
+        <section id="sg-alertas" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Alertas e mensagens</h2>
+                <p class="text-sm text-slate-500">Mensagens de tela vêm de success, error, warning e info e são exibidas pelo flash.</p>
+            </div>
+
+            <div class="space-y-3">
+                <div th:replace="~{fragments/ui :: flash}"></div>
+                <div th:replace="~{fragments/ui :: alert(type='error', title='Pagamento recusado', message='O valor mínimo por cartão é R$ 10,00.')}"></div>
+                <div th:replace="~{fragments/ui :: alert(type='info', message='Os itens ficam reservados enquanto estiverem no carrinho.')}"></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" class="btn-secondary" onclick="App.notify('Endereço salvo.', 'success')">App.notify sucesso</button>
+                <button type="button" class="btn-secondary" onclick="App.notify('Não foi possível aplicar o cupom.', 'error')">App.notify erro</button>
+            </div>
+<pre class="sg-code"><code>&lt;!-- Controller --&gt;
+redirectAttributes.addFlashAttribute(&quot;success&quot;, &quot;Cliente cadastrado com sucesso.&quot;);
+
+&lt;!-- Template (logo abaixo do pageHeader) --&gt;
+&lt;div th:replace=&quot;~{fragments/ui :: flash}&quot;&gt;&lt;/div&gt;
+&lt;div th:replace=&quot;~{fragments/ui :: alert(type=&#x27;warning&#x27;, message=${aviso})}&quot;&gt;&lt;/div&gt;
+
+// JavaScript (respostas de fetch)
+if (!resp.ok) { await App.notifyHttpError(resp); }</code></pre>
+        </section>
+
+        <section id="sg-status" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Status</h2>
+                <p class="text-sm text-slate-500">Nomes exatamente como no DRS, sempre pelo statusBadge.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <th:block th:each="s : ${statuses}">
+                    <span th:replace="~{fragments/ui :: statusBadge(status=${s})}"></span>
+                </th:block>
+            </div>
+<pre class="sg-code"><code>&lt;span th:replace=&quot;~{fragments/ui :: statusBadge(status=${order.status})}&quot;&gt;&lt;/span&gt;</code></pre>
+        </section>
+
+        <section id="sg-cabecalho" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Título de página e estado vazio</h2>
+                <p class="text-sm text-slate-500">pageHeader abre todo &lt;main&gt;; emptyState para listas vazias e filtros sem resultado.</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 p-5">
+                <div th:replace="~{fragments/ui :: pageHeader(title='Detalhes do cliente', subtitle='CLI001 · Maria da Silva', backUrl='/admin/customers', actions=~{::#sg-header-actions})}">
+                    <div id="sg-header-actions" th:remove="tag">
+                        <a href="#sg-cabecalho" class="btn-secondary">Editar</a>
+                        <button type="button" class="btn-danger" data-confirm="Clique de novo para inativar">Inativar</button>
+                    </div>
+                </div>
+            </div>
+            <div th:replace="~{fragments/ui :: emptyState(title='Nenhum pedido encontrado', text='Ajuste os filtros ou limpe a busca para ver todos os pedidos.', actionUrl='/admin/orders', actionLabel='Limpar filtros')}"></div>
+<pre class="sg-code"><code>&lt;main class=&quot;page&quot;&gt;
+  &lt;!-- as ações ficam DENTRO do elemento substituído: não aparecem duas vezes --&gt;
+  &lt;div th:replace=&quot;~{fragments/ui :: pageHeader(title=&#x27;Detalhes do cliente&#x27;, backUrl=&#x27;/admin/customers&#x27;, actions=~{::#acoes})}&quot;&gt;
+    &lt;div id=&quot;acoes&quot; th:remove=&quot;tag&quot;&gt;
+      &lt;a class=&quot;btn-secondary&quot; th:href=&quot;@{/admin/customers/{c}/edit(c=${customer.code})}&quot;&gt;Editar&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  ...
+  &lt;div th:replace=&quot;~{fragments/ui :: emptyState(title=&#x27;Nenhum pedido encontrado&#x27;, text=&#x27;Ajuste os filtros.&#x27;)}&quot;&gt;&lt;/div&gt;
+&lt;/main&gt;</code></pre>
+        </section>
+
+        <section id="sg-resumo" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Resumo de valores e tabela</h2>
+                <p class="text-sm text-slate-500">Valores sempre por @fmt.brl. Ids dos valores são lidos pelos testes.</p>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+                <div class="rounded-xl border border-slate-200 p-4"
+                     th:with="subtotal=${@fmt.brl(189.70)}, frete=${@fmt.brl(15)}, desconto=${'- ' + @fmt.brl(20)}, total=${@fmt.brl(184.70)}">
+                    <div th:replace="~{fragments/ui :: summaryRow(label='Subtotal', value=${subtotal})}"></div>
+                    <div th:replace="~{fragments/ui :: summaryRow(label='Frete', value=${frete})}"></div>
+                    <div th:replace="~{fragments/ui :: summaryRow(label='Descontos', value=${desconto}, tone='positive')}"></div>
+                    <div th:replace="~{fragments/ui :: summaryRow(label='Total a pagar', value=${total}, strong=true)}"></div>
+                </div>
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="table">
+                        <thead><tr><th>Pedido</th><th>Data</th><th>Status</th><th class="text-right">Total</th></tr></thead>
+                        <tbody>
+                            <tr><td class="font-bold">#29</td><td th:text="${@fmt.data(today)}">01/01/2026</td>
+                                <td><span th:replace="~{fragments/ui :: statusBadge(status='APROVADA')}"></span></td>
+                                <td class="text-right tabular-nums" th:text="${@fmt.brl(184.70)}">R$ 0,00</td></tr>
+                            <tr><td class="font-bold">#30</td><td th:text="${@fmt.data(today)}">01/01/2026</td>
+                                <td><span th:replace="~{fragments/ui :: statusBadge(status='EM TRANSPORTE')}"></span></td>
+                                <td class="text-right tabular-nums" th:text="${@fmt.brl(59.90)}">R$ 0,00</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+<pre class="sg-code"><code>&lt;div th:replace=&quot;~{fragments/ui :: summaryRow(label=&#x27;Total a pagar&#x27;, value=${total}, id=&#x27;summary-total&#x27;, strong=true)}&quot;&gt;&lt;/div&gt;
+&lt;!-- Thymeleaf não aceita @bean dentro de parâmetros de fragmento: formate antes com th:with --&gt;
+&lt;div th:with=&quot;total=${@fmt.brl(totals.total)}&quot;&gt; ... &lt;/div&gt;
+
+&lt;div class=&quot;overflow-x-auto rounded-xl border border-slate-200&quot;&gt;
+  &lt;table class=&quot;table&quot;&gt; &lt;thead&gt;...&lt;/thead&gt; &lt;tbody&gt;...&lt;/tbody&gt; &lt;/table&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section id="sg-simulacao" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Bloco de simulação</h2>
+                <p class="text-sm text-slate-500">Ferramentas de demonstração ficam sempre dentro dele, para não parecerem função real.</p>
+            </div>
+
+            <div th:replace="~{fragments/ui :: simulacao(title='Resultado da operadora de cartão', content=~{::#sg-sim-content})}">
+                <div id="sg-sim-content" class="flex flex-wrap items-center gap-3 text-sm">
+                    <label class="label mb-0" for="sg-sim">Forçar resultado</label>
+                    <select id="sg-sim" class="field w-auto"><option>Aprovar</option><option>Reprovar</option></select>
+                </div>
+            </div>
+<pre class="sg-code"><code>&lt;div th:replace=&quot;~{fragments/ui :: simulacao(title=&#x27;Resultado da operadora&#x27;, content=~{::#sim-operadora})}&quot;&gt;
+  &lt;div id=&quot;sim-operadora&quot;&gt; ...controles... &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+        </section>
+
+        <section id="sg-capas" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Capas desenhadas</h2>
+                <p class="text-sm text-slate-500">Sem imagem: paleta = 1ª categoria, modelo = id % 4. Tamanhos sm (carrinho, chat), md (catálogo), lg (detalhe).</p>
+            </div>
+
+            <div>
+                <h3 class="mb-3 text-sm font-bold text-slate-700">Livros do catálogo</h3>
+                <div class="grid grid-cols-2 gap-6 sm:grid-cols-4 lg:grid-cols-8">
+                    <div th:each="b : ${books}" class="space-y-2">
+                        <div th:replace="~{fragments/ui :: bookCover(book=${b}, size='md')}"></div>
+                        <p class="text-xs text-slate-500" th:text="${@covers.palette(b) + ' · modelo ' + @covers.variant(b)}">paleta</p>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h3 class="mb-3 text-sm font-bold text-slate-700">8 paletas × 4 modelos</h3>
+                <div class="overflow-x-auto">
+                    <table class="text-xs">
+                        <thead><tr><th class="p-2 text-left text-slate-500">Paleta</th>
+                            <th th:each="v : ${variants}" class="p-2 text-slate-500" th:text="${'Modelo ' + v}">Modelo</th></tr></thead>
+                        <tbody>
+                            <tr th:each="p : ${palettes}">
+                                <td class="p-2 font-bold text-slate-600" th:text="${p}">paleta</td>
+                                <td th:each="v : ${variants}" class="p-2">
+                                    <div class="w-28" th:insert="~{fragments/ui :: bookCover(book=${sampleBook}, size='md', palette=${p}, variant=${v})}"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-end gap-6">
+                <div class="w-16"><div th:replace="~{fragments/ui :: bookCover(book=${sampleBook}, size='sm')}"></div><p class="mt-1 text-xs text-slate-500">sm</p></div>
+                <div class="w-44"><div th:replace="~{fragments/ui :: bookCover(book=${sampleBook}, size='md')}"></div><p class="mt-1 text-xs text-slate-500">md</p></div>
+                <div class="w-64"><div th:replace="~{fragments/ui :: bookCover(book=${sampleBook}, size='lg')}"></div><p class="mt-1 text-xs text-slate-500">lg</p></div>
+                <div class="w-44"><div th:replace="~{fragments/ui :: bookCover(book=${sampleBook}, size='md', muted=true)}"></div><p class="mt-1 text-xs text-slate-500">md · esgotado</p></div>
+            </div>
+<pre class="sg-code"><code>&lt;div th:replace=&quot;~{fragments/ui :: bookCover(book=${book}, size=&#x27;md&#x27;)}&quot;&gt;&lt;/div&gt;
+&lt;div th:replace=&quot;~{fragments/ui :: bookCover(book=${item.book}, size=&#x27;sm&#x27;, muted=${item.book.availableStock == 0})}&quot;&gt;&lt;/div&gt;</code></pre>
+        </section>
+
+        <section id="sg-endereco" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Campos de endereço</h2>
+                <p class="text-sm text-slate-500">Fragmento único (cadastro, endereços do cliente, checkout). Estados e cidades locais.</p>
+            </div>
+
+            <form th:object="${demoForm}" onsubmit="return false">
+                <div th:replace="~{fragments/address-fields :: fields(prefix='', showType=true)}"></div>
+            </form>
+<pre class="sg-code"><code>&lt;form th:object=&quot;${addressForm}&quot; method=&quot;post&quot; ...&gt;
+  &lt;div th:replace=&quot;~{fragments/address-fields :: fields(prefix=&#x27;&#x27;, showType=true)}&quot;&gt;&lt;/div&gt;
+&lt;/form&gt;
+
+&lt;!-- Dentro de outro objeto (cadastro de cliente), duas vezes na mesma página --&gt;
+&lt;div th:replace=&quot;~{fragments/address-fields :: fields(prefix=&#x27;deliveryAddress.&#x27;, idPrefix=&#x27;delivery-&#x27;)}&quot;&gt;&lt;/div&gt;
+&lt;div th:replace=&quot;~{fragments/address-fields :: fields(prefix=&#x27;billingAddress.&#x27;, idPrefix=&#x27;billing-&#x27;)}&quot;&gt;&lt;/div&gt;</code></pre>
+        </section>
+
+        <section id="sg-cartao" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Campos de cartão</h2>
+                <p class="text-sm text-slate-500">Nomes iguais à entidade CustomerCard (cardNumber, printedName, brandId, securityCode).</p>
+            </div>
+
+            <form th:object="${demoForm}" onsubmit="return false">
+                <div th:replace="~{fragments/card-fields :: fields(brands=${brands}, isNew=true, showPreferred=true)}"></div>
+            </form>
+<pre class="sg-code"><code>&lt;form th:object=&quot;${cardForm}&quot; method=&quot;post&quot; ...&gt;
+  &lt;div th:replace=&quot;~{fragments/card-fields :: fields(brands=${brands}, isNew=${cardId == null}, showPreferred=true)}&quot;&gt;&lt;/div&gt;
+&lt;/form&gt;</code></pre>
+        </section>
+
+        <section id="sg-erros" class="card space-y-5 scroll-mt-24">
+            <div>
+                <h2 class="text-xl font-black">Páginas de erro</h2>
+                <p class="text-sm text-slate-500">Uma página só (templates/error.html). Telas nunca montam a própria página de erro.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+                <a class="btn-secondary" href="/styleguide/erro/400" target="_blank">400 · regra violada</a>
+                <a class="btn-secondary" href="/styleguide/erro/403" target="_blank">403 · acesso negado</a>
+                <a class="btn-secondary" href="/styleguide/erro/404" target="_blank">404 · não encontrado</a>
+                <a class="btn-secondary" href="/styleguide/erro/405" target="_blank">405 · método</a>
+                <a class="btn-secondary" href="/styleguide/erro/500" target="_blank">500 · falha inesperada</a>
+            </div>
+<pre class="sg-code"><code>// Use case
+.orElseThrow(() -&gt; new NotFoundException(&quot;Cliente não encontrado: &quot; + code));   // -&gt; página 404
+throw new IllegalArgumentException(&quot;O valor mínimo por cartão é R$ 10,00.&quot;);   // -&gt; mensagem na tela (flash error)</code></pre>
+        </section>
+
+</main>
+<style>
+    .sg-code { overflow-x: auto; border-radius: .75rem; background: #0f172a; color: #e2e8f0; padding: 1rem; font-size: .75rem; line-height: 1.5; }
+</style>
+</body>
+</html>

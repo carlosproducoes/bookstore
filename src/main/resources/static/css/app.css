@@ -19,3 +19,118 @@ body {
         scroll-behavior: auto !important;
     }
 }
+
+/* ==========================================================================
+   Capas desenhadas — fragments/ui.html :: bookCover
+   Paleta  = data-palette (primeira categoria do livro, via @covers.palette)
+   Modelo  = data-variant 0..3 (book.id % 4, via @covers.variant)
+   Tamanho = classe cover--sm | cover--md | cover--lg (largura); o texto escala com a largura (cqi).
+   ========================================================================== */
+.cover {
+    --cover-bg: #334155;
+    --cover-fg: #e2e8f0;
+    position: relative;
+    display: block;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 4px 8px 8px 4px;
+    background: var(--cover-bg);
+    color: var(--cover-fg);
+    container-type: inline-size;
+    box-shadow: 0 1px 2px rgb(15 23 42 / .25), 0 8px 20px -8px rgb(15 23 42 / .45);
+    font-family: Georgia, "Times New Roman", serif;
+    isolation: isolate;
+    user-select: none;
+}
+.cover--sm { width: 4rem; }
+.cover--md { width: 100%; max-width: 14rem; }
+.cover--lg { width: 100%; max-width: 20rem; }
+
+/* Lombada e brilho de papel */
+.cover::before {
+    content: "";
+    position: absolute; inset: 0 auto 0 0; width: 7%;
+    background: linear-gradient(90deg, rgb(0 0 0 / .35), rgb(255 255 255 / .12) 60%, rgb(0 0 0 / .08));
+    z-index: 3;
+}
+.cover::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(115deg, rgb(255 255 255 / .16) 0%, rgb(255 255 255 / 0) 35%, rgb(0 0 0 / .12) 100%);
+    pointer-events: none;
+    z-index: 3;
+}
+
+.cover__inner {
+    position: absolute; inset: 0 0 0 7%;
+    display: flex; flex-direction: column;
+    padding: 9cqi 9cqi 8cqi;
+    z-index: 2;
+}
+.cover__title {
+    font-size: 12cqi; line-height: 1.05; font-weight: 700; letter-spacing: -.01em;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.cover--long .cover__title { font-size: 9.5cqi; }
+.cover__author {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 5.5cqi; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .85;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cover__publisher {
+    font-family: ui-sans-serif, system-ui, sans-serif;
+    font-size: 4.2cqi; letter-spacing: .08em; text-transform: uppercase; opacity: .6;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cover__motif { color: var(--cover-fg); }
+.cover__motif svg { width: 100%; height: 100%; display: block; }
+
+/* No tamanho sm só o título aparece (autor e editora ficam no texto ao lado) */
+.cover--sm .cover__author, .cover--sm .cover__publisher { display: none; }
+.cover--sm .cover__title { font-size: 15cqi; -webkit-line-clamp: 3; }
+
+/* Modelo 0 — moldura clássica: título central, motivo pequeno, autor embaixo */
+.cover[data-variant="0"] .cover__inner { align-items: center; text-align: center; justify-content: space-between; }
+.cover[data-variant="0"] .cover__inner::before {
+    content: ""; position: absolute; inset: 5cqi; border: 1px solid currentColor; opacity: .45; pointer-events: none;
+}
+.cover[data-variant="0"] .cover__motif { width: 26cqi; height: 26cqi; opacity: .9; }
+
+/* Modelo 1 — bloco de cor: título grande no topo, motivo vazado ao fundo */
+.cover[data-variant="1"] .cover__inner { justify-content: space-between; }
+.cover[data-variant="1"] .cover__title { font-size: 14cqi; }
+.cover[data-variant="1"].cover--long .cover__title { font-size: 11cqi; }
+.cover[data-variant="1"] .cover__motif {
+    position: absolute; right: -14cqi; bottom: -10cqi; width: 78cqi; height: 78cqi; opacity: .18; z-index: -1;
+}
+
+/* Modelo 2 — faixa superior com autor; título no meio */
+.cover[data-variant="2"] .cover__inner { padding-top: 0; justify-content: space-between; }
+.cover[data-variant="2"] .cover__band {
+    margin: 0 -9cqi; padding: 7cqi 9cqi 6cqi; background: var(--cover-fg); color: var(--cover-bg);
+}
+.cover[data-variant="2"] .cover__band .cover__author { opacity: 1; }
+.cover[data-variant="2"] .cover__motif { width: 22cqi; height: 22cqi; align-self: flex-end; opacity: .85; }
+
+/* Modelo 3 — minimalista: motivo geométrico grande, título embaixo */
+.cover[data-variant="3"] .cover__inner { justify-content: flex-end; gap: 3cqi; }
+.cover[data-variant="3"] .cover__motif {
+    position: absolute; top: 10cqi; left: 50%; transform: translateX(-50%); width: 62cqi; height: 62cqi; opacity: .9;
+}
+.cover[data-variant="3"] .cover__title { font-size: 11cqi; }
+.cover[data-variant="3"].cover--long .cover__title { font-size: 9cqi; }
+
+/* Paletas por categoria (fundo / tinta) — fonte única das cores das capas */
+.cover[data-palette="ficcao"]          { --cover-bg: #0c2a4a; --cover-fg: #67e8f9; }
+.cover[data-palette="fantasia"]        { --cover-bg: #14352a; --cover-fg: #facc15; }
+.cover[data-palette="terror"]          { --cover-bg: #120a0a; --cover-fg: #ef4444; }
+.cover[data-palette="biografia"]       { --cover-bg: #f5efe3; --cover-fg: #7c2d12; }
+.cover[data-palette="tecnologia"]      { --cover-bg: #111827; --cover-fg: #34d399; }
+.cover[data-palette="desenvolvimento"] { --cover-bg: #fff7ed; --cover-fg: #ea580c; }
+.cover[data-palette="historia"]        { --cover-bg: #3b2a1a; --cover-fg: #e7c98a; }
+.cover[data-palette="romance"]         { --cover-bg: #4a0d24; --cover-fg: #fbcfe8; }
+.cover[data-palette="neutra"]          { --cover-bg: #334155; --cover-fg: #e2e8f0; }
+
+/* Livro esgotado/inativo */
+.cover--muted { filter: grayscale(.85); opacity: .7; }

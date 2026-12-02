@@ -60,7 +60,8 @@ A organização de pastas seguirá o **Package by Feature** (Agrupamento por Fun
 src/main/java/br/com/fatecmogidascruzes/bookstore/
 ├── core/                         # Configurações globais e infraestrutura
 │   ├── config/                   # Configurações do Spring (ex: WebConfig)
-│   ├── exceptions/               # Tratamento global de erros (@ControllerAdvice)
+│   ├── exceptions/               # Tratamento global de erros (@ControllerAdvice, NotFoundException)
+│   ├── web/                      # Helpers de view: @fmt (ViewFormat), @covers (BookCoverStyle)
 │   └── audit/                    # Entidade e lógica de log de auditoria (RNF0012)
 ├── customer/                       # Módulo de Clientes (Customer) (onde 90% do código ficará)
 │   ├── controllers/              # CustomerController (recebe rotas)
@@ -73,6 +74,23 @@ src/main/java/br/com/fatecmogidascruzes/bookstore/
 │   └── dtos/                     # Objetos de transferência de dados (Forms do Thymeleaf)
 └── home/                         # Módulos genéricos (ex: HomeController)
 ```
+
+## Interface (UI/UX)
+
+Toda tela nova ou alterada segue [UI_GUIDELINES.md](docs/UI_GUIDELINES.md). A referência visual é `/styleguide` e a verificação é `make ui-check`.
+
+Regras obrigatórias:
+1. Toda página usa `<head th:replace="~{fragments/layout :: head('Título')}">`, `<header th:replace="~{fragments/layout :: header(active='...')}">` e `<main class="page">`. **Proibido** `<head>` ou `<header>` próprio e `<script src="https://...">`; tudo é servido localmente (`static/vendor/`).
+2. Botões, campos, alertas, badges, tabelas, títulos, estados vazios e capas **só** pelas classes (`.btn-primary`, `.field`, `.card`...) e pelos fragmentos de `fragments/ui.html`, `fragments/address-fields.html` e `fragments/card-fields.html`. Não copie markup de outra tela: chame o fragmento.
+3. Todo campo tem `<label>` visível e erro junto ao campo (`ui :: field` / `ui :: fieldError`).
+4. Mensagens ao usuário só por `success`, `error`, `warning` e `info`, exibidas por `ui :: flash`.
+5. Status com os nomes exatos do DRS, via `ui :: statusBadge`. Valores via `${@fmt.brl(v)}`, `${@fmt.cpf(v)}`, `${@fmt.data(d)}`.
+6. Sem códigos RF/RN/RNF no texto das telas.
+7. Ações destrutivas usam `data-confirm` (dois cliques). **Proibido** `confirm()`, `alert()` e `prompt()`. Erros de `fetch` usam `App.notifyHttpError` / `App.notifyNetworkError`.
+8. Ferramentas de demonstração ficam dentro de `ui :: simulacao`.
+9. Um `id` existente nunca é renomeado (testes Selenium); ids novos em kebab-case.
+10. Erros: o use case lança `NotFoundException` (recurso inexistente → 404) ou `IllegalArgumentException` (regra de negócio → mensagem na tela). Nenhuma tela monta a própria página de erro; `templates/error.html` é a única.
+11. Componente novo entra em `fragments/ui.html`, ganha seção no `/styleguide` e linha em `docs/UI_GUIDELINES.md`.
 
 ## Testes Automatizados (Selenium para Apresentação)
 

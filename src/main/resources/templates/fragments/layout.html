@@ -19,18 +19,8 @@
                     colors: {
                         // Ações
                         brand:  { DEFAULT: '#0f172a', hover: '#1e293b' },   // slate-900 / slate-800
-                        accent: { DEFAULT: '#4f46e5', hover: '#4338ca' },   // indigo-600 / indigo-700
-                        // Paletas das capas por categoria (fundo, tinta)
-                        cover: {
-                            'ficcao-bg': '#0c2a4a',  'ficcao-fg': '#67e8f9',   // Ficção Científica
-                            'fantasia-bg': '#14352a', 'fantasia-fg': '#facc15', // Fantasia
-                            'terror-bg': '#120a0a',  'terror-fg': '#ef4444',   // Terror
-                            'biografia-bg': '#f5efe3', 'biografia-fg': '#7c2d12', // Biografia
-                            'tecnologia-bg': '#111827', 'tecnologia-fg': '#34d399', // Tecnologia
-                            'desenvolvimento-bg': '#fff7ed', 'desenvolvimento-fg': '#ea580c', // Desenvolvimento Pessoal
-                            'historia-bg': '#3b2a1a', 'historia-fg': '#e7c98a', // História
-                            'romance-bg': '#4a0d24', 'romance-fg': '#fbcfe8'    // Romance
-                        }
+                        accent: { DEFAULT: '#4f46e5', hover: '#4338ca' }    // indigo-600 / indigo-700
+                        // Paletas das capas: static/css/app.css (seção "Capas desenhadas")
                     }
                 }
             }
@@ -56,8 +46,84 @@
             .table td { @apply border-t border-slate-200 p-3.5 align-middle; }
 
             .badge { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide; }
+
+            .field-invalid { @apply border-rose-400 focus:border-rose-500 focus:ring-rose-500/10; }
+            .field-error   { @apply mt-1 text-xs font-semibold text-rose-600; }
+            .field-help    { @apply mt-1 text-xs text-slate-500; }
+
+            .nav-link        { @apply rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white; }
+            .nav-link-active { @apply bg-slate-800 text-white; }
+
+            /* Ferramentas de demonstração (simular expiração, resultado da operadora, bastidores da IA) */
+            .simulacao { @apply rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/60 p-4; }
         }
     </style>
     <link rel="stylesheet" href="/css/app.css">
     <script src="/js/app.js" defer></script>
 </head>
+
+<!--/*
+  Cabeçalho único do sistema. Uso:
+    <header th:replace="~{fragments/layout :: header(active='catalogo')}"></header>
+  active: catalogo | carrinho | pedidos | clientes | admin-pedidos | analise
+  Depende dos atributos de core/simulation/SimulationAdvice (perfil e cliente simulados).
+  Os ids (nav-*, simulation-*) são usados pelos testes Selenium: não renomear.
+*/-->
+<header th:fragment="header" class="sticky top-0 z-40 w-full bg-slate-900 text-white shadow-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
+        <a href="/customer-home" class="text-lg font-bold hover:text-slate-200">Livraria LES</a>
+
+        <button type="button" class="ml-auto rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-semibold md:hidden"
+                data-toggle-target="main-nav" aria-controls="main-nav" aria-expanded="false">Menu</button>
+
+        <nav id="main-nav" aria-label="Navegação principal"
+             class="hidden flex w-full flex-col gap-3 pb-2 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:justify-between md:pb-0">
+            <div class="flex flex-col gap-1 md:flex-row md:items-center">
+                <span class="px-2.5 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 md:hidden">Loja</span>
+                <a href="/customer-home" id="nav-catalog" class="nav-link" th:classappend="${active == 'catalogo'} ? 'nav-link-active'"
+                   th:attrappend="aria-current=${active == 'catalogo'} ? 'page'">Catálogo</a>
+                <a href="/cart" id="nav-cart" class="nav-link" th:classappend="${active == 'carrinho'} ? 'nav-link-active'"
+                   th:attrappend="aria-current=${active == 'carrinho'} ? 'page'">Carrinho</a>
+                <a href="/orders" id="nav-my-orders" class="nav-link flex items-center gap-1.5" th:classappend="${active == 'pedidos'} ? 'nav-link-active'"
+                   th:attrappend="aria-current=${active == 'pedidos'} ? 'page'">
+                    <span>Meus Pedidos &amp; Cupons</span>
+                    <span th:if="${authorizedExchangeNotifications != null and not #lists.isEmpty(authorizedExchangeNotifications)}"
+                          id="header-exchange-notification-badge"
+                          class="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-900"
+                          th:text="${'🔔 ' + #lists.size(authorizedExchangeNotifications)}">🔔 1</span>
+                </a>
+
+                <span class="mx-2 hidden h-5 w-px bg-slate-700 md:block" aria-hidden="true"></span>
+                <span class="px-2.5 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 md:hidden">Admin</span>
+                <a href="/admin/customers" id="nav-admin-customers" class="nav-link" th:classappend="${active == 'clientes'} ? 'nav-link-active'"
+                   th:attrappend="aria-current=${active == 'clientes'} ? 'page'">Clientes</a>
+                <a href="/admin/orders" id="nav-admin-orders" class="nav-link" th:classappend="${active == 'admin-pedidos'} ? 'nav-link-active'"
+                   th:attrappend="aria-current=${active == 'admin-pedidos'} ? 'page'">Pedidos e Trocas</a>
+                <a href="/admin/analytics/sales" id="nav-admin-analytics" class="nav-link" th:classappend="${active == 'analise'} ? 'nav-link-active'"
+                   th:attrappend="aria-current=${active == 'analise'} ? 'page'">Análise de Vendas</a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 border-t border-slate-800 pt-3 md:border-0 md:pt-0">
+                <form action="/simulate/role" method="POST" class="m-0 flex items-center gap-2">
+                    <label for="simulation-role-select" class="text-xs text-slate-400">Perfil</label>
+                    <select name="role" id="simulation-role-select" onchange="this.form.submit()"
+                            class="rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-amber-300">
+                        <option value="ADMIN" th:selected="${currentRole == 'ADMIN'}">Administrador</option>
+                        <option value="CUSTOMER" th:selected="${currentRole == 'CUSTOMER'}">Cliente</option>
+                    </select>
+                </form>
+                <form action="/simulate/customer" method="POST" class="m-0 flex items-center gap-2">
+                    <label for="simulation-customer-select" class="text-xs text-slate-400">Simulando</label>
+                    <select name="customerId" id="simulation-customer-select" onchange="this.form.submit()"
+                            class="max-w-[12rem] rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs text-white">
+                        <option th:each="customer : ${simulationCustomers}"
+                                th:value="${customer.id}"
+                                th:text="${customer.name}"
+                                th:selected="${customer.id == loggedCustomerId}">Cliente</option>
+                    </select>
+                </form>
+            </div>
+        </nav>
+    </div>
+    <div th:replace="~{fragments/chat-widget :: chatWidget}"></div>
+</header>
