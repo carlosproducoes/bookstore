@@ -8,4 +8,3 @@ __pycache__/
 *.pyc
 target/
 ai-training/*.gguf
-ai-training/fine_tuning_dataset.jsonl
