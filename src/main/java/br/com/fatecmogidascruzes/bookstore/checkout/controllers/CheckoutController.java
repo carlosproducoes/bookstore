@@ -19,7 +19,14 @@ import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerAddress
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerCardRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.usecases.CreateCustomerAddress.AddressData;
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import org.springframework.validation.BindingResult;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -38,9 +45,17 @@ public class CheckoutController {
     private static final BCryptPasswordEncoder CVV_ENCODER = new BCryptPasswordEncoder();
 
     /** Endereço de entrega novo (campos de fragments/address-fields.html, mesmos nomes de customer_addresses). */
-    public record NewAddressForm(String alias, ResidenceType residenceType, StreetType streetType, String street,
-                                 String number, String neighborhood, String zipCode, String city, String state,
-                                 String observations, Boolean saveToProfile) {
+    public record NewAddressForm(
+            @NotBlank(message = "Informe a identificação do endereço.") String alias,
+            @NotNull(message = "Selecione o tipo de residência.") ResidenceType residenceType,
+            @NotNull(message = "Selecione o tipo de logradouro.") StreetType streetType,
+            @NotBlank(message = "Informe o logradouro.") String street,
+            @NotBlank(message = "Informe o número.") String number,
+            @NotBlank(message = "Informe o bairro.") String neighborhood,
+            @NotBlank(message = "Informe o CEP.") String zipCode,
+            @NotBlank(message = "Selecione a cidade.") String city,
+            @NotBlank(message = "Selecione o estado.") String state,
+            String observations, Boolean saveToProfile) {
         static NewAddressForm empty() {
             return new NewAddressForm(null, ResidenceType.HOUSE, StreetType.STREET, null, null, null, null, null, null, null, true);
         }
@@ -52,8 +67,25 @@ public class CheckoutController {
     }
 
     /** Cartão novo (campos de fragments/card-fields.html + valor a pagar). */
-    public record NewCardForm(String cardNumber, String printedName, Long brandId, String securityCode,
-                              BigDecimal paymentValue, Boolean saveToProfile) {
+    public record NewCardForm(
+            @NotBlank(message = "Informe o número do cartão.")
+            @Pattern(regexp = "^$|\\d{13,19}", message = "O número do cartão deve ter de 13 a 19 dígitos.") String cardNumber,
+            @NotBlank(message = "Informe o nome impresso no cartão.") String printedName,
+            @NotNull(message = "Selecione a bandeira.") Long brandId,
+            @NotBlank(message = "Informe o código de segurança.")
+            @Pattern(regexp = "^$|\\d{3,4}", message = "O código de segurança deve ter 3 ou 4 dígitos.") String securityCode,
+            @NotNull(message = "Informe o valor a pagar com este cartão.")
+            @DecimalMin(value = "0.01", message = "O valor deve ser maior que zero.") BigDecimal paymentValue,
+            Boolean saveToProfile) {
+    }
+
+    /** Devolve o formulário com os erros para o GET /checkout (PRG) e reabre a seção indicada. */
+    private String redirectWithErrors(String formName, Object form, BindingResult bindingResult, String formId,
+                                      RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute(BindingResult.MODEL_KEY_PREFIX + formName, bindingResult);
+        redirectAttributes.addFlashAttribute(formName, form);
+        redirectAttributes.addFlashAttribute("openForm", formId);
+        return "redirect:/checkout";
     }
 
 
@@ -109,7 +141,8 @@ public class CheckoutController {
             model.addAttribute("error", String.join(" ", stockAlerts));
         }
 
-        Customer customer = customerRepository.findById(customerId).orElseThrow();
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new NotFoundException("Cliente não encontrado."));
         CheckoutSession checkoutSession = getCheckoutSession(session);
 
         // RF0035: o cliente escolhe entre os endereços de ENTREGA do perfil.
@@ -131,7 +164,10 @@ public class CheckoutController {
         model.addAttribute("myExchangeCoupons", myExchangeCoupons);
         model.addAttribute("allPromotionalCoupons", allPromotionalCoupons);
         model.addAttribute("cardBrands", brands);
-        model.addAttribute("addressForm", NewAddressForm.empty());
+        // Formulários devolvidos com erro chegam pelo flash: não sobrescrever.
+        if (!model.containsAttribute("addressForm")) {
+            model.addAttribute("addressForm", NewAddressForm.empty());
+        }
 
         BigDecimal subtotal = cart.getSubtotal();
         BigDecimal freight = BigDecimal.ZERO;
@@ -177,7 +213,9 @@ public class CheckoutController {
         model.addAttribute("balanceDue", balanceDue);
         model.addAttribute("discounts", discounts);
         model.addAttribute("remainder", remainder);
-        model.addAttribute("cardForm", new NewCardForm(null, null, null, null, balanceDue, true));
+        if (!model.containsAttribute("cardForm")) {
+            model.addAttribute("cardForm", new NewCardForm(null, null, null, null, balanceDue, true));
+        }
 
         return "customer-checkout";
     }
@@ -189,18 +227,17 @@ public class CheckoutController {
     }
 
     @PostMapping("/checkout/address/add")
-    public String addAddress(@ModelAttribute NewAddressForm form, HttpSession session, RedirectAttributes redirectAttributes) {
+    public String addAddress(@Valid @ModelAttribute("addressForm") NewAddressForm form, BindingResult bindingResult,
+                             HttpSession session, RedirectAttributes redirectAttributes) {
         Long customerId = (Long) session.getAttribute("LOGGED_CUSTOMER_ID");
         if (customerId == null) return "redirect:/customer-home";
-        Customer customer = customerRepository.findById(customerId).orElseThrow();
+        if (bindingResult.hasErrors()) {
+            return redirectWithErrors("addressForm", form, bindingResult, "addrForm", redirectAttributes);
+        }
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new NotFoundException("Cliente não encontrado."));
 
         AddressData data = form.toData();
-        try {
-            data.validate();
-        } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/checkout";
-        }
 
         CustomerAddress address = new CustomerAddress();
         data.applyTo(address); // tipo DELIVERY, CEP só com dígitos, país Brasil
@@ -236,20 +273,28 @@ public class CheckoutController {
     }
 
     @PostMapping("/checkout/cards/add")
-    public String addCard(
-            @RequestParam("brandId") Long brandId,
-            @RequestParam("cardNumber") String cardNumber,
-            @RequestParam("printedName") String printedName,
-            @RequestParam("securityCode") String securityCode,
-            @RequestParam("paymentValue") BigDecimal paymentValue,
-            @RequestParam(value = "saveToProfile", required = false) boolean saveToProfile,
-            HttpSession session) {
-            
+    public String addCard(@Valid @ModelAttribute("cardForm") NewCardForm form, BindingResult bindingResult,
+                          HttpSession session, RedirectAttributes redirectAttributes) {
         Long customerId = (Long) session.getAttribute("LOGGED_CUSTOMER_ID");
-        Customer customer = customerRepository.findById(customerId).orElseThrow();
-        CardBrand brand = cardBrandRepository.findById(brandId).orElseThrow();
+        if (customerId == null) return "redirect:/customer-home";
 
-        if (saveToProfile) {
+        CardBrand brand = form.brandId() == null ? null : cardBrandRepository.findById(form.brandId()).orElse(null);
+        if (form.brandId() != null && brand == null) {
+            bindingResult.rejectValue("brandId", "brand.notFound", "Bandeira não cadastrada.");
+        }
+        if (bindingResult.hasErrors()) {
+            return redirectWithErrors("cardForm", form, bindingResult, "cardForm", redirectAttributes);
+        }
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new NotFoundException("Cliente não encontrado."));
+
+        Long brandId = brand.getId();
+        String cardNumber = form.cardNumber();
+        String printedName = form.printedName().trim().toUpperCase();
+        String securityCode = form.securityCode();
+        BigDecimal paymentValue = form.paymentValue();
+
+        if (Boolean.TRUE.equals(form.saveToProfile())) {
             CustomerCard card = new CustomerCard();
             card.setCustomer(customer);
             card.setBrand(brand);
@@ -272,6 +317,7 @@ public class CheckoutController {
             cs.setNewCardPaymentValue(paymentValue);
         }
 
+        redirectAttributes.addFlashAttribute("success", "Cartão adicionado ao pagamento.");
         return "redirect:/checkout";
     }
 

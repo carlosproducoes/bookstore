@@ -9,7 +9,7 @@
 
     <!-- Erros gerais devolvidos ao recalcular (preenchido por /js/checkout-fluid.js) -->
     <div id="global-error-banner" role="alert" class="hidden mb-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        <span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-black">!</span>
+        <span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-xs font-black">!</span>
         <span class="font-medium"></span>
     </div>
 
@@ -24,7 +24,8 @@
                         Endereço de entrega
                     </h2>
                     <button type="button" id="btn-toggle-address-form" class="btn-secondary"
-                            data-toggle-target="addrForm" aria-controls="addrForm" aria-expanded="false">Cadastrar novo endereço</button>
+                            data-toggle-target="addrForm" aria-controls="addrForm"
+                            th:aria-expanded="${openForm == 'addrForm'}">Cadastrar novo endereço</button>
                 </div>
 
                 <div id="address-list" class="space-y-3" role="radiogroup" aria-labelledby="step-address-title">
@@ -44,7 +45,8 @@
                 </div>
 
                 <form action="/checkout/address/add" method="POST" id="addrForm" th:object="${addressForm}"
-                      class="mt-6 hidden space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                      class="mt-6 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
+                      th:classappend="${openForm != 'addrForm'} ? 'hidden'">
                     <h3 class="text-sm font-bold">Novo endereço de entrega</h3>
                     <div th:replace="~{fragments/address-fields :: fields(prefix='', idPrefix='new-')}"></div>
                     <label class="flex items-center gap-2 text-sm font-semibold text-slate-700">
@@ -112,7 +114,8 @@
                         Pagamento com cartões
                     </h2>
                     <button type="button" id="btn-toggle-card-form" class="btn-secondary"
-                            data-toggle-target="cardForm" aria-controls="cardForm" aria-expanded="false">Adicionar cartão</button>
+                            data-toggle-target="cardForm" aria-controls="cardForm"
+                            th:aria-expanded="${openForm == 'cardForm'}">Adicionar cartão</button>
                 </div>
                 <p class="mb-4 text-sm text-slate-500">
                     Informe quanto pagar em cada cartão até zerar o valor <b>Falta distribuir</b>.
@@ -125,7 +128,7 @@
                          th:classappend="${checkoutSession.cardPayments.containsKey(card.id)} ? 'border-slate-900 bg-slate-50' : ''">
                         <div>
                             <b th:text="${card.brand.name + ' •••• ' + card.lastFour}">Visa •••• 1111</b>
-                            <span th:if="${card.isPreferred}" class="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-700">Preferencial</span>
+                            <span th:if="${card.isPreferred}" class="ml-2 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-700">Preferencial</span>
                             <p class="mt-1 text-xs uppercase text-slate-500" th:text="${card.printedName}">NOME</p>
                         </div>
                         <div>
@@ -170,7 +173,8 @@
                 </div>
 
                 <form action="/checkout/cards/add" method="POST" id="cardForm" th:object="${cardForm}"
-                      class="mt-6 hidden space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                      class="mt-6 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
+                      th:classappend="${openForm != 'cardForm'} ? 'hidden'">
                     <h3 class="text-sm font-bold">Novo cartão</h3>
                     <div th:replace="~{fragments/card-fields :: fields(brands=${cardBrands}, isNew=true)}"></div>
                     <div class="max-w-xs">
@@ -178,8 +182,9 @@
                         <div class="relative flex items-center">
                             <span class="absolute left-3 text-sm font-bold text-slate-500">R$</span>
                             <input th:field="*{paymentValue}" id="card-payment-value" type="number" step="0.01" min="0.01" required
-                                   th:max="${remainder}" inputmode="decimal" class="field pl-9 tabular-nums">
+                                   th:max="${remainder}" inputmode="decimal" class="field pl-9 tabular-nums" th:errorclass="field-invalid">
                         </div>
+                        <div th:replace="~{fragments/ui :: fieldError(name='paymentValue')}"></div>
                         <p class="field-help">Já vem preenchido com o valor que falta distribuir.</p>
                     </div>
                     <label class="flex items-center gap-2 text-sm font-semibold text-slate-700">
