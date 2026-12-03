@@ -41,6 +41,8 @@ Fonte única do padrão visual. Toda tela nova ou alterada segue este guia, seja
 ```
 
 - `active` do header: `catalogo`, `carrinho`, `pedidos`, `clientes`, `admin-pedidos`, `analise`.
+- O header mostra sozinho o contador do carrinho (`#nav-cart-count`, livros com reserva ativa) e o aviso de trocas autorizadas; a tela não precisa enviar nada.
+- Tamanho mínimo de texto: `text-xs` (12px). `text-[10px]` e `text-[11px]` são reprovados pelo `make ui-check`.
 - O título vira `Título da página · Livraria LES` na aba do navegador.
 
 ## 3. Regras

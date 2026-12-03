@@ -38,7 +38,7 @@
      th:attr="role=${kind == 'error' or kind == 'warning'} ? 'alert' : 'status'"
      th:classappend="${tones.get(kind) ?: tones.get('info')}"
      class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm">
-    <span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-black"
+    <span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-xs font-black"
           th:text="${icons.get(kind) ?: 'i'}">i</span>
     <div>
         <p th:if="${title != null}" class="font-bold" th:text="${title}">Título</p>

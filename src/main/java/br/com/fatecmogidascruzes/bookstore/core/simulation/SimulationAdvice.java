@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.core.simulation;
 
+import br.com.fatecmogidascruzes.bookstore.checkout.repositories.CartItemRepository;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerRepository;
 import br.com.fatecmogidascruzes.bookstore.order.repositories.ExchangeRepository;
 import jakarta.servlet.http.HttpServletRequest;
@@ -8,6 +9,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+/**
+ * Atributos do cabeçalho (perfil e cliente simulados, contador do carrinho, avisos de troca).
+ * O basePackages é o que mantém estas consultas fora da página de erro: o controller de erro do
+ * Spring Boot fica em outro pacote, então /error renderiza mesmo com o banco fora do ar. Não remover.
+ */
 @ControllerAdvice(basePackages = "br.com.fatecmogidascruzes.bookstore")
 public class SimulationAdvice {
 
@@ -16,6 +22,9 @@ public class SimulationAdvice {
 
     @Autowired
     private ExchangeRepository exchangeRepository;
+
+    @Autowired
+    private CartItemRepository cartItemRepository;
 
     @ModelAttribute("simulationCustomers")
     public Object getSimulationCustomers() {
@@ -51,6 +60,11 @@ public class SimulationAdvice {
             session.setAttribute(SimulationController.SESSION_ROLE_KEY, sessionRole);
         }
         return sessionRole;
+    }
+
+    @ModelAttribute("cartItemCount")
+    public long getCartItemCount(HttpSession session) {
+        return cartItemRepository.sumActiveQuantityByCustomerId(getLoggedCustomerId(session));
     }
 
     @ModelAttribute("authorizedExchangeNotifications")

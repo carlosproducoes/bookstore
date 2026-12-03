@@ -45,6 +45,9 @@ report "Nenhuma capa por URL de imagem (use fragments/ui :: bookCover)" \
 report "Nenhum formatDecimal repetido (use \${@fmt.brl(valor)})" \
     "$(grep -rn '#numbers.formatDecimal' "$T")"
 
+report "Nenhum texto menor que 12px (use text-xs ou maior)" \
+    "$(grep -rnE 'text-\[(10|11)px\]' "$T" "$JS")"
+
 echo
 if [ "$fail" -ne 0 ]; then
     echo "Padrão de interface: há pendências (ver docs/UI_GUIDELINES.md)."

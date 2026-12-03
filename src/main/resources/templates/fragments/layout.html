@@ -67,7 +67,7 @@
   Cabeçalho único do sistema. Uso:
     <header th:replace="~{fragments/layout :: header(active='catalogo')}"></header>
   active: catalogo | carrinho | pedidos | clientes | admin-pedidos | analise
-  Depende dos atributos de core/simulation/SimulationAdvice (perfil e cliente simulados).
+  Depende dos atributos de core/simulation/SimulationAdvice (perfil e cliente simulados, cartItemCount).
   Os ids (nav-*, simulation-*) são usados pelos testes Selenium: não renomear.
 */-->
 <header th:fragment="header" class="sticky top-0 z-40 w-full bg-slate-900 text-white shadow-md">
@@ -80,22 +80,29 @@
         <nav id="main-nav" aria-label="Navegação principal"
              class="hidden flex w-full flex-col gap-3 pb-2 md:flex md:w-auto md:flex-1 md:flex-row md:items-center md:justify-between md:pb-0">
             <div class="flex flex-col gap-1 md:flex-row md:items-center">
-                <span class="px-2.5 pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 md:hidden">Loja</span>
+                <span class="px-2.5 pt-1 text-xs font-bold uppercase tracking-wider text-slate-500 md:hidden">Loja</span>
                 <a href="/customer-home" id="nav-catalog" class="nav-link" th:classappend="${active == 'catalogo'} ? 'nav-link-active'"
                    th:attrappend="aria-current=${active == 'catalogo'} ? 'page'">Catálogo</a>
-                <a href="/cart" id="nav-cart" class="nav-link" th:classappend="${active == 'carrinho'} ? 'nav-link-active'"
-                   th:attrappend="aria-current=${active == 'carrinho'} ? 'page'">Carrinho</a>
+                <a href="/cart" id="nav-cart" class="nav-link flex items-center gap-1.5" th:classappend="${active == 'carrinho'} ? 'nav-link-active'"
+                   th:attrappend="aria-current=${active == 'carrinho'} ? 'page'">
+                    <span>Carrinho</span>
+                    <span th:if="${cartItemCount != null and cartItemCount > 0}" id="nav-cart-count"
+                          class="rounded-full bg-white px-2 py-0.5 text-xs font-black tabular-nums text-slate-900">
+                        <span aria-hidden="true" th:text="${cartItemCount}">2</span>
+                        <span class="sr-only" th:text="${cartItemCount == 1 ? '1 item no carrinho' : cartItemCount + ' itens no carrinho'}">2 itens no carrinho</span>
+                    </span>
+                </a>
                 <a href="/orders" id="nav-my-orders" class="nav-link flex items-center gap-1.5" th:classappend="${active == 'pedidos'} ? 'nav-link-active'"
                    th:attrappend="aria-current=${active == 'pedidos'} ? 'page'">
                     <span>Meus Pedidos &amp; Cupons</span>
                     <span th:if="${authorizedExchangeNotifications != null and not #lists.isEmpty(authorizedExchangeNotifications)}"
                           id="header-exchange-notification-badge"
-                          class="rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-900"
+                          class="rounded-full bg-amber-400 px-2 py-0.5 text-xs font-black text-slate-900"
                           th:text="${'🔔 ' + #lists.size(authorizedExchangeNotifications)}">🔔 1</span>
                 </a>
 
                 <span class="mx-2 hidden h-5 w-px bg-slate-700 md:block" aria-hidden="true"></span>
-                <span class="px-2.5 pt-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 md:hidden">Admin</span>
+                <span class="px-2.5 pt-2 text-xs font-bold uppercase tracking-wider text-slate-500 md:hidden">Admin</span>
                 <a href="/admin/customers" id="nav-admin-customers" class="nav-link" th:classappend="${active == 'clientes'} ? 'nav-link-active'"
                    th:attrappend="aria-current=${active == 'clientes'} ? 'page'">Clientes</a>
                 <a href="/admin/orders" id="nav-admin-orders" class="nav-link" th:classappend="${active == 'admin-pedidos'} ? 'nav-link-active'"

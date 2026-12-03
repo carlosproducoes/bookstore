@@ -113,7 +113,7 @@
                         th:classappend="${coupon.isUsed} ? 'border-slate-200 bg-slate-50 text-slate-500' : 'border-emerald-200 bg-emerald-50'">
                         <div class="flex items-center justify-between gap-2">
                             <span class="coupon-code font-mono text-sm font-bold tracking-wide" th:text="${coupon.code}">TROCA-123</span>
-                            <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+                            <span class="rounded-full px-2.5 py-0.5 text-xs font-bold"
                                   th:classappend="${coupon.isUsed} ? 'bg-slate-200 text-slate-600' : 'bg-emerald-100 text-emerald-800'"
                                   th:text="${coupon.isUsed} ? 'Utilizado' : 'Disponível'">Disponível</span>
                         </div>

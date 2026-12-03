@@ -51,7 +51,7 @@
 
             <div class="flex flex-1 flex-col gap-2 p-4">
                 <div class="flex flex-wrap gap-1">
-                    <span th:each="cat : ${book.categories}" class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600" th:text="${cat.name}">Categoria</span>
+                    <span th:each="cat : ${book.categories}" class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600" th:text="${cat.name}">Categoria</span>
                 </div>
                 <h2 class="font-bold leading-tight text-slate-900 group-hover:underline" th:text="${book.title}">Título</h2>
                 <p class="text-sm text-slate-500" th:text="${book.author.name}">Autor</p>
