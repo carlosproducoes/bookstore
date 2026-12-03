@@ -40,7 +40,8 @@
             .label { @apply mb-1 block text-xs font-bold uppercase tracking-wider text-slate-600; }
             .field { @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/10 disabled:bg-slate-100 disabled:text-slate-400; }
 
-            .table { @apply min-w-full text-sm; }
+            /* relative: textos .sr-only das células rolam junto com a tabela, sem alargar a página no celular */
+            .table { @apply relative min-w-full text-sm; }
             .table thead { @apply bg-slate-100 text-xs uppercase text-slate-600; }
             .table th { @apply p-3.5 text-left font-bold; }
             .table td { @apply border-t border-slate-200 p-3.5 align-middle; }
