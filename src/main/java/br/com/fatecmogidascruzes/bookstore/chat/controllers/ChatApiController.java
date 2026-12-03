@@ -10,6 +10,7 @@ import br.com.fatecmogidascruzes.bookstore.chat.repositories.ChatMessageReposito
 import br.com.fatecmogidascruzes.bookstore.chat.usecases.EvaluateChatMessage;
 import br.com.fatecmogidascruzes.bookstore.chat.usecases.ProcessChatMessage;
 import br.com.fatecmogidascruzes.bookstore.chat.usecases.TrainRecommendationModel;
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.customer.entities.Customer;
 import br.com.fatecmogidascruzes.bookstore.customer.repositories.CustomerRepository;
 import jakarta.servlet.http.HttpSession;
@@ -143,8 +144,10 @@ public class ChatApiController {
     ) {
         Long customerId = resolveLoggedCustomerId(session);
         Long categoryId = payload.get("categoryId");
-        Customer customer = customerRepository.findById(customerId).orElseThrow();
-        Category category = categoryRepository.findById(categoryId).orElseThrow();
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new NotFoundException("Cliente não encontrado."));
+        Category category = categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new NotFoundException("Categoria não encontrada."));
 
         List<Category> prefs = new ArrayList<>(customer.getPreferredCategories());
         boolean removed = prefs.removeIf(c -> c.getId().equals(categoryId));
@@ -177,7 +180,7 @@ public class ChatApiController {
     @PostMapping("/retrain")
     public ResponseEntity<Map<String, Object>> retrainModel(HttpSession session) {
         Long customerId = resolveLoggedCustomerId(session);
-        Map<String, Object> status = trainRecommendationModel.train("MANUAL_PRESENTATION_RETRAIN");
+        Map<String, Object> status = trainRecommendationModel.train(TrainRecommendationModel.MANUAL_TRIGGER);
         return ResponseEntity.ok(status);
     }
 

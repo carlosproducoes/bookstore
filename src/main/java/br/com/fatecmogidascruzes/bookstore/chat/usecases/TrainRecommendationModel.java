@@ -44,6 +44,9 @@ public class TrainRecommendationModel {
     @Value("${ai.auto-retrain-feedback-threshold:5}")
     private int autoRetrainThreshold;
 
+    /** Gatilho do botão "Consolidar Novos Dados" do painel de Fine-Tuning: o único que regrava o arquivo .jsonl. */
+    public static final String MANUAL_TRIGGER = "MANUAL_PRESENTATION_RETRAIN";
+
     private int trainingCycle = 0;
     private String modelVersion = "bookstation-v1.r1";
     private String lastTriggerReason = "INITIAL_BOOT";
@@ -56,6 +59,8 @@ public class TrainRecommendationModel {
     private int sftPositiveExamplesCount = 0;
     private int sftGuardrailExamplesCount = 0;
     private List<String> datasetPreviewLines = new ArrayList<>();
+    /** Dataset completo da última consolidação (em memória); o arquivo só é gravado pelo botão do painel. */
+    private List<String> datasetLines = new ArrayList<>();
 
     public TrainRecommendationModel(
             CustomerRepository customerRepository,
@@ -341,10 +346,17 @@ public class TrainRecommendationModel {
             datasetPreviewLines.add(jsonlLines.get(jsonlLines.size() - 1 - datasetPreviewLines.size()));
         }
 
+        this.datasetLines = jsonlLines;
+
+        // O arquivo é versionado: só é regravado pelo botão "Consolidar Novos Dados" (ou criado, se não existir).
+        // As consolidações automáticas (boot, feedbacks, preferências) atualizam apenas os dados em memória.
         try {
             Path dir = Paths.get("ai-training");
-            Files.createDirectories(dir);
-            Files.write(dir.resolve("fine_tuning_dataset.jsonl"), jsonlLines, StandardCharsets.UTF_8);
+            Path file = dir.resolve("fine_tuning_dataset.jsonl");
+            if (MANUAL_TRIGGER.equals(this.lastTriggerReason) || !Files.exists(file)) {
+                Files.createDirectories(dir);
+                Files.write(file, jsonlLines, StandardCharsets.UTF_8);
+            }
         } catch (IOException e) {
             System.err.println("[AI-DATASET-EXPORTER] Erro ao gravar ai-training/fine_tuning_dataset.jsonl: " + e.getMessage());
         }
@@ -519,14 +531,8 @@ public class TrainRecommendationModel {
     }
 
     public String getDatasetJsonlContent() {
-        try {
-            Path file = Paths.get("ai-training", "fine_tuning_dataset.jsonl");
-            if (Files.exists(file)) {
-                return Files.readString(file, StandardCharsets.UTF_8);
-            }
-        } catch (IOException ignored) {
-        }
-        return String.join("\n", datasetPreviewLines);
+        // Sempre o dataset da última consolidação, mesmo quando o arquivo ainda não foi regravado.
+        return String.join("\n", datasetLines);
     }
 
     public Map<String, Object> getTrainingStatus(Long customerId) {

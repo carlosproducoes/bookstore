@@ -43,7 +43,7 @@ Quando o cliente envia uma mensagem no chat ([ProcessChatMessage.java](../src/ma
 1. Busca no MySQL o `[CATÁLOGO ATIVO]` com estoque atualizado, o bloco `[DADOS DO CLIENTE]` (preferências `category_customer`, compras `ENTREGUE` e feedbacks recentes 👍/👎) e as **últimas 8 mensagens** da `ChatSession` ativa.
 2. Envia o payload JSON (`temperature: 0.2`) para `http://host.docker.internal:11434/api/chat` (Ollama `bookstation-v1`).
 3. Caso o Ollama falhe ou esteja offline, o bloco `try/catch` aciona automaticamente o **Google Gemini 2.5 Flash** (`gemini-2.5-flash`) com o mesmo payload e histórico de 8 mensagens.
-4. Exibe a resposta na tela com cards dos livros citados e os botões **`👍 Útil`** e **`👎 Não útil`**, que disparam uma nova consolidação automática do `.jsonl` a cada **5 novos feedbacks** (ou imediatamente pelo botão no modal **`🧠 Fine-Tuning`**).
+4. Exibe a resposta na tela com cards dos livros citados e os botões **`👍 Útil`** e **`👎 Não útil`**, que disparam uma nova consolidação automática do dataset a cada **5 novos feedbacks** (contadores e prévia atualizados em memória). O arquivo `ai-training/fine_tuning_dataset.jsonl` só é regravado pelo botão de consolidação do modal **`🧠 Fine-Tuning`**.
 
 ---
 
