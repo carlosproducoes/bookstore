@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.chat.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.chat.entities.ChatMessage;
 import br.com.fatecmogidascruzes.bookstore.chat.repositories.ChatMessageRepository;
 import org.springframework.beans.factory.annotation.Value;

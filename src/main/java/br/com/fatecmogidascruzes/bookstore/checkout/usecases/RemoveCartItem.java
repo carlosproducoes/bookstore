@@ -1,5 +1,6 @@
 package br.com.fatecmogidascruzes.bookstore.checkout.usecases;
 
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.checkout.entities.Cart;
 import br.com.fatecmogidascruzes.bookstore.checkout.repositories.CartRepository;
 import org.springframework.stereotype.Service;

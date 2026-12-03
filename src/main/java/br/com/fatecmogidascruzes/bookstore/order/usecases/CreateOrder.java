@@ -3,6 +3,7 @@ package br.com.fatecmogidascruzes.bookstore.order.usecases;
 import br.com.fatecmogidascruzes.bookstore.catalog.entities.InventoryEntry;
 import br.com.fatecmogidascruzes.bookstore.catalog.repositories.InventoryEntryRepository;
 import br.com.fatecmogidascruzes.bookstore.core.audit.AuditService;
+import br.com.fatecmogidascruzes.bookstore.core.exceptions.NotFoundException;
 import br.com.fatecmogidascruzes.bookstore.checkout.dto.CheckoutSession;
 import br.com.fatecmogidascruzes.bookstore.checkout.entities.Cart;
 import br.com.fatecmogidascruzes.bookstore.checkout.entities.CartItem;
@@ -72,8 +73,10 @@ public class CreateOrder {
 
     @Transactional
     public Long execute(Long customerId, CheckoutSession cs, String simulateGatewayResult) {
-        Customer customer = customerRepository.findById(customerId).orElseThrow();
-        Cart cart = cartRepository.findByCustomerId(customerId).orElseThrow();
+        Customer customer = customerRepository.findById(customerId)
+                .orElseThrow(() -> new NotFoundException("Cliente não encontrado."));
+        Cart cart = cartRepository.findByCustomerId(customerId)
+                .orElseThrow(() -> new NotFoundException("Carrinho não encontrado."));
         
         if (cart.getActiveItems().isEmpty()) {
             throw new IllegalArgumentException("O carrinho está vazio.");
@@ -85,7 +88,8 @@ public class CreateOrder {
             throw new IllegalArgumentException("Nenhum endereço de entrega selecionado.");
         }
 
-        CustomerAddress address = addressRepository.findById(cs.getSelectedAddressId()).orElseThrow();
+        CustomerAddress address = addressRepository.findById(cs.getSelectedAddressId())
+                .orElseThrow(() -> new NotFoundException("Endereço de entrega não encontrado."));
 
         BigDecimal subtotal = cart.getSubtotal();
         BigDecimal freight = "SP".equalsIgnoreCase(address.getState()) ? new BigDecimal("10.00") : new BigDecimal("20.00");
@@ -188,7 +192,8 @@ public class CreateOrder {
 
         for (Map.Entry<Long, BigDecimal> entry : cs.getCardPayments().entrySet()) {
             if (entry.getValue() != null && entry.getValue().compareTo(BigDecimal.ZERO) > 0) {
-                CustomerCard cc = cardRepository.findById(entry.getKey()).orElseThrow();
+                CustomerCard cc = cardRepository.findById(entry.getKey())
+                        .orElseThrow(() -> new NotFoundException("Cartão não encontrado."));
                 if ((cc.getCardNumber() != null && cc.getCardNumber().endsWith("0000"))
                         || REJECTED_CVV_MATCHER.matches("999", cc.getSecurityCode())) { // CVV salvo em BCrypt
                     cardRejectedByRule = true;
