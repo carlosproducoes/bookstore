@@ -1,0 +1,31 @@
+# Planos por entrega
+
+Um plano por entrega da [LISTA DE ENTREGAS](../../LISTA%20DE%20ENTREGAS.md), escrito **antes** de alterar qualquer coisa. Cada plano tem a mesma estrutura: exigências do enunciado, (a) o que já existe, (b) o que está incompleto e como finalizar, (c) o que não existe e como criar, pendências que dependem do grupo e verificação.
+
+Fluxo: escrever o plano → aprovar → executar as seções (b) e (c) → atualizar [RASTREABILIDADE.md](../../RASTREABILIDADE.md) e esta tabela → próxima entrega.
+
+| # | Entrega | Data | Plano | Situação |
+|---|---|---|---|---|
+| 0 | Fundação (pastas, geradores, rastreabilidade) | — | — | Concluída |
+| 1 | PPT de apresentação do projeto | 18/08/2026 | [entrega-01-apresentacao-projeto.md](entrega-01-apresentacao-projeto.md) | Plano criado |
+| 2 | Protótipo funcional | 25/08/2026 | — | Pendente |
+| 3 | PPT atualizado | 25/08/2026 | — | Pendente |
+| 4 | Estimativa | 05/09/2026 | — | Pendente |
+| 5 | Documento de Visão de Projeto (DVP) | 12/09/2026 | — | Pendente |
+| 6 | CRUD completo de clientes | 22/09/2026 | — | Pendente |
+| 7 | Especificação de caso de uso: Gestão de Vendas | 29/09/2026 | — | Pendente |
+| 8 | Criação de pedido | 06/10/2026 | — | Pendente |
+| 9 | Plano de Testes | 17/10/2026 | — | Pendente |
+| 10 | UC Gerenciar Vendas Eletrônicas | 20/10/2026 | — | Pendente |
+| 11 | Análise de vendas (gráfico de linhas) | 10/11/2026 | — | Pendente |
+| 12 | Chatbot de recomendação com IA | 23/11/2026 | — | Pendente |
+| 13 | Entrega final | 05/12/2026 | — | Pendente |
+
+## Onde fica cada coisa
+
+| Pasta | Conteúdo |
+|---|---|
+| `docs/entregas/planos/` | Estes planos |
+| `docs/entregas/fontes/` | Fontes versionadas: roteiro dos slides, CSV da estimativa, Markdown do DVP, caso de uso e plano de testes, diagramas PlantUML |
+| `docs/entregas/out/` | Arquivos gerados por `make docs` (`.pptx`, `.xlsx`, `.docx`, `.png`); não editar à mão |
+| `scripts/docs/` | Geradores e o tema visual (`tema.py`) |

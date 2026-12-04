@@ -175,3 +175,16 @@ cenario-all test-all:
 # Verifica se os templates seguem o padrão de interface (docs/UI_GUIDELINES.md)
 ui-check:
 	@bash scripts/ui-check.sh
+
+# ==============================================================================
+# 📄 DOCUMENTAÇÃO DAS ENTREGAS (Markdown/CSV é a fonte; Office é build)
+# ==============================================================================
+.PHONY: docs docs-check
+
+# Regenera docs/entregas/out/ (slides, estimativa, DVP, caso de uso, plano de testes, diagramas)
+docs:
+	@.venv/bin/python scripts/docs/build.py
+
+# Confere IDs de requisitos, marcadores de modelo e cenários citados
+docs-check:
+	@.venv/bin/python scripts/docs/conferir.py

@@ -107,6 +107,16 @@ Regras obrigatórias:
 10. Erros: o use case lança `NotFoundException` (recurso inexistente → 404) ou `IllegalArgumentException` (regra de negócio → mensagem na tela). Nenhuma tela monta a própria página de erro; `templates/error.html` é a única.
 11. Componente novo entra em `fragments/ui.html`, ganha seção no `/styleguide` e linha em `docs/UI_GUIDELINES.md`.
 
+## Documentação das entregas
+
+Slides, estimativa, DVP, caso de uso e plano de testes ficam em [docs/entregas/](docs/entregas/).
+
+1. **Markdown/CSV/PlantUML é a fonte; o arquivo Office é build.** Edite sempre em `docs/entregas/fontes/` e rode `make docs`; nunca edite à mão um arquivo de `docs/entregas/out/`.
+2. Antes de mexer em uma entrega, leia (ou crie) o plano dela em `docs/entregas/planos/entrega-NN-tema.md`: exigências do enunciado, o que já existe, o que está incompleto e o que falta criar.
+3. [docs/RASTREABILIDADE.md](docs/RASTREABILIDADE.md) é a única fonte da situação de cada requisito (Implementado / Parcial / Não implementado). Checklist do PPT, DVP e Plano de Testes copiam dela; mudou o código, atualize a tabela primeiro.
+4. Fatos saem do repositório. O que depende de decisão do grupo fica como `[PENDENTE: ...]`; nenhum requisito fora do `REQUISITOS.md` é citado. `make docs-check` confere isso.
+5. A aparência dos documentos é definida só em `scripts/docs/tema.py`; os geradores (`gerar_docx.py`, `gerar_pptx.py`, `gerar_xlsx.py`) ficam em `scripts/docs/`.
+
 ## Testes Automatizados (Selenium para Apresentação)
 
 Os testes automatizados deste projeto têm como objetivo **apresentar os cenários funcionando ao vivo na tela (navegador)** para o professor durante as entregas da disciplina.
