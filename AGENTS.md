@@ -129,11 +129,11 @@ Os testes automatizados deste projeto têm como objetivo **apresentar os cenári
    - **NÃO** crie scripts temporários de correção ou debug soltos na raiz do projeto (ex.: `fix_*.py`, `debug_*.py`).
 2. **Organização por Entrega (conforme numeração de [LISTA DE ENTREGAS.md](docs/LISTA%20DE%20ENTREGAS.md)) e 1 Arquivo por Cenário**:
    - A pasta `tests/` deve conter subpastas separadas para cada entrega prática usando o **número oficial da entrega na lista de entregas** + o tema:
-     - `tests/entrega-2-prototipo-funcional/` *(Atividade 2 - Apresentação Protótipo Funcional)*
      - `tests/entrega-6-crud-clientes/` *(Atividade 6 - Apresentação CRUD completo)*
      - `tests/entrega-8-criacao-pedido/` *(Atividade 8 - Apresentação da Implementação: Criação de Pedido)*
      - `tests/entrega-10-vendas-e-trocas/` *(Atividade 10 - Implementação do UC Gerenciar Vendas Eletrônicas)*
      - `tests/entrega-11-analise-vendas/` *(Atividade 11 - Análise de Vendas: Gráfico de Linhas por Categoria — já implementada neste padrão; as entregas anteriores ainda serão migradas de `tests_presentation/`)*
+   - A Entrega 2 não tem cenários automatizados: o protótipo estático fica em `prototipo/` e foi substituído pelo sistema real.
    - Dentro da pasta de cada entrega, **cada cenário do roteiro deve ter seu próprio arquivo `.py` individual**, nomeado como `cenario-XX-descricao-curta.py` (nunca agrupe vários cenários dentro de um único arquivo monolítico).
 3. **Padrão de Código Legível ("Receita de Bolo" em Português)**:
    - Toda lógica técnica do Selenium (`By.ID`, `By.XPATH`, `execute_script`, `scrollIntoView`, `Select`, `time.sleep`) deve ficar encapsulada no arquivo central [tests/base.py](tests/base.py), expondo funções de alto nível em **português claro**.

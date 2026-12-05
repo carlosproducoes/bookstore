@@ -8,8 +8,8 @@ Fluxo: escrever o plano → aprovar → executar as seções (b) e (c) → atual
 |---|---|---|---|---|
 | 0 | Fundação (pastas, geradores, rastreabilidade) | — | — | Concluída |
 | 1 | PPT de apresentação do projeto | 18/08/2026 | [entrega-01-apresentacao-projeto.md](entrega-01-apresentacao-projeto.md) | Concluída |
-| 2 | Protótipo funcional | 25/08/2026 | [entrega-02-prototipo-funcional.md](entrega-02-prototipo-funcional.md) | Plano criado |
-| 3 | PPT atualizado | 25/08/2026 | — | Pendente |
+| 2 | Protótipo funcional | 25/08/2026 | [entrega-02-prototipo-funcional.md](entrega-02-prototipo-funcional.md) | Concluída |
+| 3 | PPT atualizado | 25/08/2026 | [entrega-03-ppt-atualizado.md](entrega-03-ppt-atualizado.md) | Plano criado |
 | 4 | Estimativa | 05/09/2026 | — | Pendente |
 | 5 | Documento de Visão de Projeto (DVP) | 12/09/2026 | — | Pendente |
 | 6 | CRUD completo de clientes | 22/09/2026 | — | Pendente |
@@ -29,4 +29,5 @@ Fluxo: escrever o plano → aprovar → executar as seções (b) e (c) → atual
 | `docs/entregas/fontes/` | Fontes versionadas: roteiro dos slides, CSV da estimativa, Markdown do DVP, caso de uso e plano de testes, diagramas PlantUML |
 | `docs/entregas/out/` | Arquivos gerados por `make docs` (`.pptx`, `.xlsx`, `.docx`, `.png`); não editar à mão |
 | `docs/entregas/out/slides-por-entrega/` | Histórico do deck: `Apresentacao_Entrega_NN.pptx` tem as seções da Entrega 1 até a N |
-| `scripts/docs/` | Geradores e o tema visual (`tema.py`) |
+| `scripts/docs/` | Geradores, o tema visual (`tema.py`) e a captura de telas (`capturar_telas.py`) |
+| `prototipo/` | Protótipo estático da Entrega 2 (HTML, Tailwind CSS e jQuery) |

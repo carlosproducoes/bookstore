@@ -37,7 +37,7 @@ Tabelas longas são divididas sozinhas em slides de continuação. Imagem que n�
 1. Abertura com número, título e data da entrega.
 2. Objetivo da entrega, em uma ou duas frases tiradas do enunciado.
 3. Kanban da entrega, a partir da seção `## Entrega N` de `docs/kanban.md`.
-4. Telas ou artefatos entregues, com capturas em `docs/entregas/fontes/slides/img/` (nome `entrega-NN-descricao.png`).
+4. Telas ou artefatos entregues, com capturas em `docs/entregas/fontes/slides/img/` (nome `entrega-NN-descricao.png`). As capturas são tiradas por `scripts/docs/capturar_telas.py <conjunto>` (Chrome headless); tela nova entra na lista do conjunto, não é tirada à mão.
 
 A seção da Entrega 1 guarda as tecnologias **planejadas** em agosto. Não a atualize com o que foi usado: ela é a origem da coluna "Planejado" na comparação da entrega final.
 
