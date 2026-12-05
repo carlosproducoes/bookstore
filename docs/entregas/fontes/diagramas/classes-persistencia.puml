@@ -1,0 +1,38 @@
+@startuml classes-persistencia
+!include _tema.puml
+title Camada de persistência: fluxo de venda
+left to right direction
+
+interface "JpaRepository<T, Long>" as Jpa <<Spring Data>>
+
+interface CartRepository
+interface CartItemRepository
+interface PromotionalCouponRepository
+interface ExchangeCouponRepository
+interface SystemParameterRepository
+interface OrderRepository
+interface ExchangeRepository
+interface InventoryEntryRepository
+interface BookRepository
+interface CustomerRepository
+interface CustomerAddressRepository
+interface CustomerCardRepository
+interface AuditLogRepository
+
+Jpa <|-- CartRepository
+Jpa <|-- CartItemRepository
+Jpa <|-- PromotionalCouponRepository
+Jpa <|-- ExchangeCouponRepository
+Jpa <|-- SystemParameterRepository
+Jpa <|-- OrderRepository
+Jpa <|-- ExchangeRepository
+Jpa <|-- InventoryEntryRepository
+Jpa <|-- BookRepository
+Jpa <|-- CustomerRepository
+Jpa <|-- CustomerAddressRepository
+Jpa <|-- CustomerCardRepository
+Jpa <|-- AuditLogRepository
+
+database "MySQL 8.4\n(ddl-auto=validate)" as db
+Jpa ..> db : Hibernate / JDBC
+@enduml

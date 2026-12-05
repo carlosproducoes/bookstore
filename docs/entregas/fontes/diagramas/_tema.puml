@@ -1,0 +1,65 @@
+' Aparência comum dos diagramas (cores de scripts/docs/tema.py). Incluir com: !include _tema.puml
+skinparam dpi 200
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 12
+skinparam defaultFontColor #1E293B
+skinparam ArrowColor #475569
+skinparam ArrowFontColor #475569
+skinparam ArrowFontSize 11
+skinparam roundCorner 8
+skinparam TitleFontSize 15
+skinparam TitleFontColor #0F172A
+
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+  FontColor #0F172A
+}
+skinparam package {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+  FontColor #0F172A
+}
+skinparam node {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+}
+skinparam component {
+  BackgroundColor #EEF2FF
+  BorderColor #4F46E5
+}
+skinparam database {
+  BackgroundColor #EEF2FF
+  BorderColor #4F46E5
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #64748B
+  HeaderBackgroundColor #E2E8F0
+  ArrowColor #475569
+  AttributeFontSize 11
+}
+skinparam usecase {
+  BackgroundColor #EEF2FF
+  BorderColor #4F46E5
+}
+skinparam actor {
+  BackgroundColor #E2E8F0
+  BorderColor #0F172A
+}
+skinparam sequence {
+  ParticipantBackgroundColor #EEF2FF
+  ParticipantBorderColor #4F46E5
+  LifeLineBorderColor #94A3B8
+  ArrowColor #475569
+  ActorBorderColor #0F172A
+  ActorBackgroundColor #E2E8F0
+}
+skinparam note {
+  BackgroundColor #FEF3C7
+  BorderColor #B45309
+}
+hide circle
+hide empty members

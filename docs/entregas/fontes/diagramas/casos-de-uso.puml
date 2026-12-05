@@ -1,0 +1,41 @@
+@startuml casos-de-uso
+!include _tema.puml
+title Diagrama geral de casos de uso
+left to right direction
+
+actor "Cliente" as cli
+actor "Administrador" as adm
+actor "IA generativa" as ia
+
+rectangle "Livraria LES" {
+  usecase "Manter cadastro de cliente\n(dados, senha, endereços, cartões)" as UC1
+  usecase "Consultar catálogo de livros" as UC2
+  usecase "Gerenciar carrinho de compras" as UC3
+  usecase "Realizar compra\n(endereço, frete, cupons e cartões)" as UC4
+  usecase "Acompanhar pedidos" as UC5
+  usecase "Solicitar troca" as UC6
+  usecase "Conversar com o chatbot\nde recomendação" as UC7
+  usecase "Consultar e inativar clientes" as UC8
+  usecase "Gerenciar vendas\n(despachar e confirmar entrega)" as UC9
+  usecase "Gerenciar trocas\n(autorizar e receber itens)" as UC10
+  usecase "Analisar histórico de vendas\npor categoria" as UC11
+  usecase "Controlar estoque\n(reserva, baixa e reentrada)" as UC12
+}
+
+cli --> UC1
+cli --> UC2
+cli --> UC3
+cli --> UC4
+cli --> UC5
+cli --> UC6
+cli --> UC7
+adm --> UC8
+adm --> UC9
+adm --> UC10
+adm --> UC11
+UC7 --> ia
+UC3 ..> UC12 : <<include>>
+UC4 ..> UC12 : <<include>>
+UC10 ..> UC12 : <<include>>
+UC4 ..> UC3 : <<include>>
+@enduml

@@ -1,0 +1,41 @@
+@startuml arquitetura
+!include _tema.puml
+title Representação arquitetural
+
+actor "Cliente" as cli
+actor "Administrador" as adm
+
+rectangle "Navegador" as nav {
+  component "Páginas HTML (Thymeleaf)\nCSS e JavaScript locais\nChart.js" as ui
+}
+
+rectangle "Aplicação Spring Boot (Java 17)" as app {
+  rectangle "Apresentação" as cam1 {
+    component "Controllers Spring MVC\n(um conjunto por funcionalidade)" as ctrl
+    component "Templates Thymeleaf\nfragments/layout e fragments/ui" as tpl
+  }
+  rectangle "Negócio" as cam2 {
+    component "Casos de uso\n(uma classe por operação)" as uc
+    component "Entidades JPA" as ent
+  }
+  rectangle "Persistência" as cam3 {
+    component "Repositórios\nSpring Data JPA" as repo
+  }
+  component "core: auditoria, tratamento de erros,\nsimulação de perfil, formatação" as core
+}
+
+database "MySQL 8.4" as db
+component "IA generativa\nOllama (bookstation-v1)\nGemini (alternativa)" as ia
+
+cli --> ui
+adm --> ui
+ui --> ctrl : HTTP
+ctrl --> tpl : modelo da tela
+ctrl --> uc
+uc --> ent
+uc --> repo
+repo --> db : JDBC
+uc --> ia : HTTP/JSON\n(chat de recomendação)
+ctrl ..> core
+uc ..> core
+@enduml

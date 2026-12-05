@@ -1,0 +1,57 @@
+@startuml classes-apresentacao
+!include _tema.puml
+title Camada de apresentação: fluxo de venda
+
+class CatalogController <<Controller>> {
+  GET /
+}
+class CartController <<Controller>> {
+  GET /cart
+  POST /cart/add
+  POST /cart/update
+  POST /cart/remove
+}
+class CheckoutController <<Controller>> {
+  GET /checkout
+  POST /checkout/address/select
+  POST /checkout/address/add
+  POST /checkout/coupons/apply
+  POST /checkout/cards/add
+  POST /checkout/cards/update-payment
+}
+class CheckoutApiController <<RestController>> {
+  POST /checkout/api/address/select
+  POST /checkout/api/coupons/apply
+  POST /checkout/api/cards/update-payment
+}
+class OrderController <<Controller>> {
+  POST /order/create
+  GET /order/success
+  GET /orders
+  POST /order/exchange
+}
+class AdminOrderController <<Controller>> {
+  GET /admin/orders
+  POST /admin/orders/{id}/dispatch
+  POST /admin/orders/{id}/deliver
+  POST /admin/exchanges/{id}/authorize
+  POST /admin/exchanges/{id}/confirm-receipt
+}
+class CheckoutSession <<DTO de sessão>>
+class "customer-cart.html" as tCart <<Template>>
+class "customer-checkout.html" as tCheckout <<Template>>
+class "order-success.html" as tSuccess <<Template>>
+class "customer-orders.html" as tOrders <<Template>>
+class "fragments/layout.html\nfragments/ui.html" as tLayout <<Fragmentos>>
+
+CartController --> tCart
+CheckoutController --> tCheckout
+CheckoutController --> CheckoutSession
+CheckoutApiController --> CheckoutSession
+OrderController --> CheckoutSession
+OrderController --> tSuccess
+OrderController --> tOrders
+tCart ..> tLayout
+tCheckout ..> tLayout
+tOrders ..> tLayout
+@enduml

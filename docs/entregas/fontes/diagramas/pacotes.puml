@@ -1,0 +1,54 @@
+@startuml pacotes
+!include _tema.puml
+title Visão lógica: pacotes por funcionalidade e dependências (imports reais)
+note as N
+  Raiz: br.com.fatecmogidascruzes.bookstore
+  Cada pacote de funcionalidade tem as camadas
+  controllers, usecases, repositories e entities.
+  As setas são os imports entre pacotes no código.
+end note
+
+package "customer" as customer
+package "catalog" as catalog
+package "checkout" as checkout
+package "order" as order
+package "analytics" as analytics
+package "chat" as chat
+package "home" as home
+package "styleguide" as styleguide
+package "core" as core {
+  package "audit" as audit
+  package "config" as config
+  package "exceptions" as exceptions
+  package "simulation" as simulation
+  package "usecase" as usecase
+  package "web" as web
+}
+
+analytics --> order
+analytics --> catalog
+chat --> catalog
+chat --> customer
+chat --> order
+checkout --> catalog
+checkout --> customer
+customer --> catalog
+customer --> order
+order --> checkout
+order --> customer
+order --> catalog
+order --> analytics
+styleguide --> catalog
+styleguide --> customer
+
+catalog ..> core
+chat ..> core
+checkout ..> core
+customer ..> core
+order ..> core
+styleguide ..> core
+core ..> catalog
+core ..> checkout
+core ..> customer
+core ..> order
+@enduml

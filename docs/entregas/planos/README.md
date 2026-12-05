@@ -11,8 +11,8 @@ Fluxo: escrever o plano → aprovar → executar as seções (b) e (c) → atual
 | 2 | Protótipo funcional | 25/08/2026 | [entrega-02-prototipo-funcional.md](entrega-02-prototipo-funcional.md) | Concluída |
 | 3 | PPT atualizado | 25/08/2026 | [entrega-03-ppt-atualizado.md](entrega-03-ppt-atualizado.md) | Concluída |
 | 4 | Estimativa | 05/09/2026 | [entrega-04-estimativa.md](entrega-04-estimativa.md) | Concluída (horas a revisar) |
-| 5 | Documento de Visão de Projeto (DVP) | 12/09/2026 | [entrega-05-dvp.md](entrega-05-dvp.md) | Plano criado |
-| 6 | CRUD completo de clientes | 22/09/2026 | — | Pendente |
+| 5 | Documento de Visão de Projeto (DVP) | 12/09/2026 | [entrega-05-dvp.md](entrega-05-dvp.md) | Concluída |
+| 6 | CRUD completo de clientes | 22/09/2026 | [entrega-06-crud-clientes.md](entrega-06-crud-clientes.md) | Plano criado |
 | 7 | Especificação de caso de uso: Gestão de Vendas | 29/09/2026 | — | Pendente |
 | 8 | Criação de pedido | 06/10/2026 | — | Pendente |
 | 9 | Plano de Testes | 17/10/2026 | — | Pendente |

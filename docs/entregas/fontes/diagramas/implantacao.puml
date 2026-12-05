@@ -1,0 +1,29 @@
+@startuml implantacao
+!include _tema.puml
+title Visão de implantação
+
+node "Computador do usuário" as pc {
+  component "Navegador\n(cliente ou administrador)" as nav
+}
+
+node "Servidor de aplicação (Docker Compose)" as host {
+  node "Container bookstore-app\nJava 17 · Spring Boot · porta 8080" as app {
+    component "Livraria LES\n(Spring MVC + Thymeleaf + JPA)" as sistema
+  }
+  node "Container bookstore-mysql\nMySQL 8.4 · porta 3306 (3308 no host)" as db {
+    database "Banco bookstore\n30 tabelas" as banco
+  }
+  node "Ollama (processo no host)\nporta 11434" as ollama {
+    component "Modelo bookstation-v1" as modelo
+  }
+}
+
+cloud "Google" as google {
+  component "API Gemini\n(gemini-2.5-flash)" as gemini
+}
+
+nav --> sistema : HTTP
+sistema --> banco : JDBC
+sistema --> modelo : HTTP/JSON\n(host.docker.internal)
+sistema ..> gemini : HTTPS/JSON\n(alternativa quando\no Ollama falha)
+@enduml

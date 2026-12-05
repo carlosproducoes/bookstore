@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gerar_der  # noqa: E402
 import gerar_docx  # noqa: E402
 import gerar_pptx  # noqa: E402
 import gerar_xlsx  # noqa: E402
@@ -35,14 +36,23 @@ ALVOS = [
 ]
 
 
+IMAGEM_PLANTUML = "plantuml/plantuml"  # usada pelo Docker quando o PlantUML não está instalado
+
+
 def diagramas(origem, destino):
-    arquivos = sorted(origem.glob("*.puml"))
+    gerar_der.gerar()  # der.puml sai do docs/DATABASE.dbml
+    arquivos = sorted(a for a in origem.glob("*.puml") if not a.name.startswith("_"))
     if not arquivos:
         return "sem arquivos .puml"
-    if not shutil.which("plantuml"):
-        return "plantuml não instalado (brew install plantuml graphviz)"
     destino.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["plantuml", "-tpng", "-charset", "UTF-8", "-o", str(destino), *map(str, arquivos)], check=True)
+    if shutil.which("plantuml"):
+        comando = ["plantuml", "-tpng", "-charset", "UTF-8", "-o", str(destino), *map(str, arquivos)]
+    elif shutil.which("docker"):
+        comando = ["docker", "run", "--rm", "-v", f"{origem}:/src:ro", "-v", f"{destino}:/out", IMAGEM_PLANTUML,
+                   "-tpng", "-charset", "UTF-8", "-o", "/out", *(f"/src/{a.name}" for a in arquivos)]
+    else:
+        return "PlantUML indisponível: instale o plantuml ou deixe o Docker em execução"
+    subprocess.run(comando, check=True)
     return None
 
 

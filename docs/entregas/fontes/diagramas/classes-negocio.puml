@@ -1,0 +1,58 @@
+@startuml classes-negocio
+!include _tema.puml
+title Camada de negócio: fluxo de venda
+
+package "checkout.usecases" {
+  class AddBookToCart
+  class UpdateCartItemQuantity
+  class RemoveCartItem
+  class GetCart
+}
+package "order.usecases" {
+  class CreateOrder {
+    execute(customerId, checkoutSession)
+  }
+  class UpdateOrderStatus
+  class RequestExchange
+  class ManageExchange
+  class FindOrdersByCustomer
+}
+package "entidades" {
+  class Cart
+  class CartItem
+  class Order
+  class OrderItem
+  class OrderPayment
+  class Exchange
+  class ExchangeItem
+  class PromotionalCoupon
+  class ExchangeCoupon
+  class Book
+  class InventoryEntry
+  class Customer
+}
+class AuditService <<core.audit>>
+
+Cart "1" *-- "0..*" CartItem
+Order "1" *-- "1..*" OrderItem
+Order "1" *-- "1..*" OrderPayment
+Exchange "1" *-- "1..*" ExchangeItem
+Order "1" -- "0..*" Exchange
+CartItem --> Book
+OrderItem --> Book
+Book "1" -- "0..*" InventoryEntry
+Order --> Customer
+OrderPayment --> PromotionalCoupon
+OrderPayment --> ExchangeCoupon
+
+AddBookToCart ..> Cart
+GetCart ..> Cart
+CreateOrder ..> Cart
+CreateOrder ..> Order
+CreateOrder ..> InventoryEntry
+CreateOrder ..> AuditService
+UpdateOrderStatus ..> Order
+RequestExchange ..> Exchange
+ManageExchange ..> Exchange
+ManageExchange ..> ExchangeCoupon
+@enduml

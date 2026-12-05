@@ -1,0 +1,242 @@
+@startuml der
+!include _tema.puml
+title Modelo de dados (chaves primárias e estrangeiras)
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 45
+
+package "Clientes" {
+  entity customers {
+    * **id** : int <<PK>>
+    --
+    //+ 11 colunas//
+  }
+  entity customer_telephones {
+    * **id** : int <<PK>>
+    --
+    customer_id : int <<FK>>
+    //+ 3 colunas//
+  }
+  entity customer_addresses {
+    * **id** : int <<PK>>
+    --
+    customer_id : int <<FK>>
+    //+ 12 colunas//
+  }
+  entity customer_credit_cards {
+    * **id** : int <<PK>>
+    --
+    customer_id : int <<FK>>
+    brand_id : int <<FK>>
+    //+ 4 colunas//
+  }
+  entity card_brands {
+    * **id** : int <<PK>>
+    --
+    //+ 1 colunas//
+  }
+  entity category_customer {
+    * **customer_id** : int <<PK>>
+    * **category_id** : int <<PK>>
+    --
+  }
+}
+
+package "Catálogo e estoque" {
+  entity books {
+    * **id** : int <<PK>>
+    --
+    author_id : int <<FK>>
+    publisher_id : int <<FK>>
+    pricing_group_id : int <<FK>>
+    activation_category_id : int <<FK>>
+    inactivation_category_id : int <<FK>>
+    //+ 17 colunas//
+  }
+  entity authors {
+    * **id** : int <<PK>>
+    --
+    //+ 1 colunas//
+  }
+  entity publishers {
+    * **id** : int <<PK>>
+    --
+    //+ 1 colunas//
+  }
+  entity categories {
+    * **id** : int <<PK>>
+    --
+    //+ 1 colunas//
+  }
+  entity book_category {
+    --
+    book_id : int <<FK>>
+    category_id : int <<FK>>
+  }
+  entity pricing_groups {
+    * **id** : int <<PK>>
+    --
+    //+ 2 colunas//
+  }
+  entity status_categories {
+    * **id** : int <<PK>>
+    --
+    //+ 2 colunas//
+  }
+  entity inventory_entries {
+    * **id** : int <<PK>>
+    --
+    book_id : int <<FK>>
+    supplier_id : int <<FK>>
+    //+ 4 colunas//
+  }
+  entity suppliers {
+    * **id** : int <<PK>>
+    --
+    //+ 1 colunas//
+  }
+  entity book_reviews {
+    * **id** : int <<PK>>
+    --
+    customer_id : int <<FK>>
+    book_id : int <<FK>>
+    //+ 3 colunas//
+  }
+}
+
+package "Carrinho e cupons" {
+  entity carts {
+    * **id** : int <<PK>>
+    --
+    customer_id : int <<FK>>
+    //+ 2 colunas//
+  }
+  entity cart_items {
+    * **id** : int <<PK>>
+    --
+    cart_id : int <<FK>>
+    book_id : int <<FK>>
+    //+ 3 colunas//
+  }
+  entity promotional_coupons {
+    * **id** : int <<PK>>
+    --
+    //+ 3 colunas//
+  }
+  entity exchange_coupons {
+    * **id** : int <<PK>>
+    --
+    customer_id : int <<FK>>
+    //+ 3 colunas//
+  }
+  entity system_parameters {
+    * **id** : int <<PK>>
+    --
+    //+ 2 colunas//
+  }
+}
+
+package "Vendas e trocas" {
+  entity orders {
+    * **id** : int <<PK>>
+    --
+    customer_id : int <<FK>>
+    delivery_address_id : int <<FK>>
+    //+ 5 colunas//
+  }
+  entity order_items {
+    * **id** : int <<PK>>
+    --
+    order_id : int <<FK>>
+    book_id : int <<FK>>
+    //+ 3 colunas//
+  }
+  entity order_payments {
+    * **id** : int <<PK>>
+    --
+    order_id : int <<FK>>
+    credit_card_id : int <<FK>>
+    promotional_coupon_id : int <<FK>>
+    exchange_coupon_id : int <<FK>>
+    //+ 2 colunas//
+  }
+  entity exchanges {
+    * **id** : int <<PK>>
+    --
+    order_id : int <<FK>>
+    //+ 4 colunas//
+  }
+  entity exchange_items {
+    * **id** : int <<PK>>
+    --
+    exchange_id : int <<FK>>
+    order_item_id : int <<FK>>
+    //+ 1 colunas//
+  }
+}
+
+package "Chat de recomendação" {
+  entity chat_sessions {
+    * **id** : int <<PK>>
+    --
+    customer_id : int <<FK>>
+    //+ 2 colunas//
+  }
+  entity chat_messages {
+    * **id** : int <<PK>>
+    --
+    session_id : int <<FK>>
+    //+ 7 colunas//
+  }
+}
+
+package "Auditoria e acesso" {
+  entity users {
+    * **id** : int <<PK>>
+    --
+    //+ 3 colunas//
+  }
+  entity audit_logs {
+    * **id** : int <<PK>>
+    --
+    user_id : int <<FK>>
+    //+ 6 colunas//
+  }
+}
+
+authors ||--o{ books
+publishers ||--o{ books
+pricing_groups ||--o{ books
+status_categories ||--o{ books
+status_categories ||--o{ books
+books ||--o{ book_category
+categories ||--o{ book_category
+customers ||--o{ customer_telephones
+customers ||--o{ customer_addresses
+customers ||--o{ customer_credit_cards
+card_brands ||--o{ customer_credit_cards
+books ||--o{ inventory_entries
+suppliers ||--o{ inventory_entries
+customers ||--o{ carts
+carts ||--o{ cart_items
+books ||--o{ cart_items
+customers ||--o{ exchange_coupons
+customers ||--o{ orders
+customer_addresses ||--o{ orders
+orders ||--o{ order_items
+books ||--o{ order_items
+orders ||--o{ exchanges
+exchanges ||--o{ exchange_items
+order_items ||--o{ exchange_items
+orders ||--o{ order_payments
+customer_credit_cards ||--o{ order_payments
+promotional_coupons ||--o{ order_payments
+exchange_coupons ||--o{ order_payments
+users ||--o{ audit_logs
+customers ||--o{ book_reviews
+books ||--o{ book_reviews
+customers ||--o{ chat_sessions
+chat_sessions ||--o{ chat_messages
+customers ||--o{ category_customer
+categories ||--o{ category_customer
+@enduml

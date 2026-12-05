@@ -1,0 +1,36 @@
+@startuml sequencia-finalizar-compra
+!include _tema.puml
+title Realização do caso de uso: finalizar compra
+
+actor Cliente as cli
+participant "customer-checkout.html" as tela
+participant OrderController as ctrl
+participant CreateOrder as uc
+participant "Repositórios de cliente,\ncarrinho e cupons" as repos
+participant OrderRepository as orders
+participant InventoryEntryRepository as estoque
+participant AuditService as audit
+database MySQL as db
+
+cli -> tela : confirma endereço, cupons e cartões
+tela -> ctrl : POST /order/create
+ctrl -> uc : execute(customerId, checkoutSession)
+uc -> repos : busca cliente, carrinho, endereço,\ncupons e cartões
+repos -> db : SELECT
+uc -> uc : valida itens, cupons e valores por cartão
+uc -> orders : save(pedido EM PROCESSAMENTO)
+orders -> db : INSERT orders, order_items,\norder_payments
+uc -> repos : esvazia o carrinho
+alt pagamento aprovado
+  uc -> orders : save(pedido APROVADA)
+  uc -> repos : marca cupons usados e\ngera cupom de troco, se houver
+  uc -> estoque : baixa das entradas mais antigas
+  estoque -> db : UPDATE inventory_entries
+else pagamento reprovado
+  uc -> orders : save(pedido REPROVADA)
+end
+uc -> audit : log("orders", INSERT)
+audit -> db : INSERT audit_logs
+uc --> ctrl : id do pedido
+ctrl --> cli : redireciona para /order/success
+@enduml
