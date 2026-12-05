@@ -4,7 +4,8 @@ Markdown -> Word (.docx) com a identidade visual de scripts/docs/tema.py.
 Uso: python scripts/docs/gerar_docx.py <fonte.md> <saida.docx>
 
 Cabeçalho opcional da fonte (entre '---'): titulo, subtitulo, autores, versao, data, sumario (sim|nao).
-Comandos no corpo: <!-- quebra -->, <!-- paisagem -->, <!-- retrato -->.
+Comandos no corpo: <!-- quebra -->, <!-- paisagem -->, <!-- retrato --> e <!-- sumario -->.
+<!-- sumario --> põe o índice naquele ponto (até o 4º nível de título), no lugar do sumário depois da capa.
 """
 import sys
 from pathlib import Path
@@ -210,18 +211,24 @@ class Gerador:
             escrever(b.paragraphs[0], valor, 10.5, tema.TEXTO)
         doc.add_page_break()
 
-    def sumario(self):
+    def sumario(self, no_corpo=False):
+        """Índice como campo TOC do Word. no_corpo: dentro de uma seção do documento, sem título próprio."""
         doc = self.doc
-        p = doc.add_paragraph()
-        escrever(p, "Sumário", 20, tema.MARCA, True, tema.FONTE_TITULO)
-        p.paragraph_format.space_after = Pt(10)
-        entradas = [(b[1], md.texto_puro(b[2])) for b in self.blocos if b[0] == "h" and b[1] <= 2]
+        niveis = 4 if no_corpo else 2
+        if not no_corpo:
+            p = doc.add_paragraph()
+            escrever(p, "Sumário", 20, tema.MARCA, True, tema.FONTE_TITULO)
+            p.paragraph_format.space_after = Pt(10)
+        entradas = [(b[1], md.texto_puro(b[2])) for b in self.blocos if b[0] == "h" and b[1] <= niveis]
         if entradas and entradas[0][0] == 1 and entradas[0][1] == self.titulo:
             entradas = entradas[1:]
         p = doc.add_paragraph()
         p.paragraph_format.line_spacing = 1.3
         # Campo TOC: abre com as entradas já escritas; no Word, F9 atualiza e inclui as páginas.
-        texto = "\n".join(("      " if nivel == 2 else "") + titulo for nivel, titulo in entradas)
+        base = min((nivel for nivel, _ in entradas), default=1)
+        if not no_corpo:
+            base = 1
+        texto = "\n".join("      " * (nivel - base) + titulo for nivel, titulo in entradas)
         run_inicio = p.add_run()
         el = OxmlElement("w:fldChar")
         el.set(qn("w:fldCharType"), "begin")
@@ -229,7 +236,7 @@ class Gerador:
         run = p.add_run()
         instr = OxmlElement("w:instrText")
         instr.set(qn("xml:space"), "preserve")
-        instr.text = 'TOC \\o "1-2" \\h \\z \\u'
+        instr.text = f'TOC \\o "1-{niveis}" \\h \\z \\u'
         run._element.append(instr)
         run = p.add_run()
         el = OxmlElement("w:fldChar")
@@ -247,7 +254,8 @@ class Gerador:
         el = OxmlElement("w:fldChar")
         el.set(qn("w:fldCharType"), "end")
         run._element.append(el)
-        doc.add_page_break()
+        if not no_corpo:
+            doc.add_page_break()
 
     # ---------- blocos ----------
     def tabela(self, cabecalho, linhas):
@@ -363,7 +371,7 @@ class Gerador:
     def gerar(self):
         self.preparar()
         self.capa()
-        if self.meta.get("sumario", "sim").lower() != "nao":
+        if self.meta.get("sumario", "sim").lower() != "nao" and ("cmd", "sumario") not in self.blocos:
             self.sumario()
         primeiro = True
         for bloco in self.blocos:
@@ -390,7 +398,9 @@ class Gerador:
                 fonte(run, tema.FONTE_CODIGO, 9, tema.MARCA_SUAVE)
                 borda_paragrafo(p, "left", tema.LINHA, 18, 8)
             elif tipo == "cmd":
-                if bloco[1] == "quebra":
+                if bloco[1] == "sumario":
+                    self.sumario(no_corpo=True)
+                elif bloco[1] == "quebra":
                     self.doc.add_page_break()
                 elif bloco[1] in ("paisagem", "retrato"):
                     self.secao(bloco[1] == "paisagem")

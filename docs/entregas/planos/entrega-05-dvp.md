@@ -92,6 +92,7 @@ Respondidas em 05/12/2026:
 - Requisitos: 37 funcionais, 16 não funcionais e 39 regras de negócio, copiados do `REQUISITOS.md` por código, nome e grupo. O código RNF0044 aparece duas vezes no DRS, com nomes diferentes, e foi mantido assim.
 - O texto não usa a palavra "Hibernate" (o projeto usa Spring Data JPA) para a busca por termos do exemplo continuar vazia.
 - Skills `gerar-diagramas` e `gerar-dvp` criadas.
+- Ajustes pedidos na revisão: as referências citam os documentos por título, versão, data e autor, sem caminho do repositório; o índice fica dentro da seção "Índice" (comando `<!-- sumario -->` em `gerar_docx.py`), sem o "Sumário" separado depois da capa.
 - Saída: `docs/entregas/out/DVP_Livraria_LES.docx` (9 figuras, 15 tabelas) e `docs/entregas/out/diagramas/*.png`.
 
 Conferido: `make docs` e `make docs-check` sem erro; títulos comparados com o modelo por script; busca por termos do exemplo vazia; diagramas e a capa do Word vistos por imagem. **Não conferido:** as demais páginas do Word (este Mac não tem Word); abra o arquivo, atualize o sumário (F9) e confira as quebras de página.

@@ -14,7 +14,9 @@ Fonte: `docs/entregas/fontes/dvp/DVP.md`. Saída: `docs/entregas/out/DVP_Livrari
 3. As tabelas de requisitos copiam código, nome e grupo de `docs/REQUISITOS.md`. Mudou o DRS, refaça as três tabelas. O DVP não informa a situação dos requisitos.
 4. Toda afirmação sobre o sistema é conferida no código antes de ser escrita. O que depende de decisão do grupo fica como `[PENDENTE: ...]`.
 5. As figuras vêm de `docs/entregas/out/diagramas/` (skill `gerar-diagramas`). Figura larga fica entre `<!-- paisagem -->` e `<!-- retrato -->`.
-6. Versão nova: acrescente uma linha no Histórico de Versões e atualize `versao` e `data` no cabeçalho.
+6. Documentos são citados por título, versão, data e autor, nunca por caminho do repositório. Caminho só onde a estrutura do projeto é o assunto (Visão de Implementação, pacotes, `docker-compose.yml`).
+7. A seção "Índice" contém só `<!-- sumario -->`: o gerador põe o índice ali e não cria o sumário depois da capa.
+8. Versão nova: acrescente uma linha no Histórico de Versões e atualize `versao` e `data` no cabeçalho.
 
 ## Conferência
 

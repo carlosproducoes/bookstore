@@ -24,7 +24,7 @@ data: 12/09/2026
 
 ## Índice
 
-O índice deste documento é o sumário gerado na página anterior, com todas as seções e subseções.
+<!-- sumario -->
 
 <!-- quebra -->
 
@@ -38,14 +38,13 @@ O documento cobre o sistema de comércio eletrônico de livros desenvolvido na d
 
 ### Referências
 
-| Documento | Local no repositório |
-|---|---|
-| Documento de requisitos (DRS) | `docs/REQUISITOS.md` |
-| Lista de entregas da disciplina | `docs/LISTA DE ENTREGAS.md` |
-| Modelo de dados | `docs/DATABASE.dbml` e `database/create/` |
-| Padrão de interface | `docs/UI_GUIDELINES.md` |
-| Regras de arquitetura e de desenvolvimento | `AGENTS.md` |
-| Estimativa de esforço | `docs/entregas/out/Estimativa_Livraria_LES.xlsx` |
+| Documento | Versão e data | Autor |
+|---|---|---|
+| Documento de Requisitos — E-commerce de Livros, LES 2º semestre de 2026 | 0.7, de 10/08/2026 | Rodrigo Rocha Silva |
+| Lista de entregas da disciplina, 2º semestre de 2026 | — | Rodrigo Rocha Silva |
+| Modelo de dados da Livraria LES | — | Equipe do projeto |
+| Padrão de interface da Livraria LES | — | Equipe do projeto |
+| Planilha de estimativa de esforço da Livraria LES | 05/09/2026 | Equipe do projeto |
 
 ## Necessidades de Negócio
 
@@ -101,7 +100,7 @@ Limites do escopo, definidos com o professor:
 
 ### Requisitos
 
-Os requisitos abaixo são os do documento de requisitos (`docs/REQUISITOS.md`), que traz a descrição completa de cada um. Aqui eles aparecem pelo código e pelo nome.
+Os requisitos abaixo são os do Documento de Requisitos, que traz a descrição completa de cada um. Aqui eles aparecem pelo código e pelo nome.
 
 #### Requisitos Funcionais
 
@@ -389,7 +388,7 @@ O build é feito pelo Maven, e os comandos do dia a dia ficam no `Makefile`.
 
 ## Visão de Dados
 
-O banco tem 30 tabelas, descritas em `docs/DATABASE.dbml`. Os nomes são em inglês, no plural, e seguem a ordem de dependência (`customers`, `customer_addresses`, `customer_cards`). CPF, CEP, telefone e número de cartão são gravados só com dígitos. A Figura 9 mostra as tabelas agrupadas por módulo, com as chaves primárias e estrangeiras; as demais colunas estão no arquivo do modelo.
+O banco tem 30 tabelas, descritas no modelo de dados do projeto. Os nomes são em inglês, no plural, e seguem a ordem de dependência (`customers`, `customer_addresses`, `customer_cards`). CPF, CEP, telefone e número de cartão são gravados só com dígitos. A Figura 9 mostra as tabelas agrupadas por módulo, com as chaves primárias e estrangeiras; as demais colunas estão no modelo de dados.
 
 <!-- paisagem -->
 
@@ -440,10 +439,10 @@ Os prazos são os da lista de entregas da disciplina e podem ser alterados pelo 
 
 ## Referências (Finais)
 
-1. Documento de requisitos do sistema: `docs/REQUISITOS.md`.
-2. Lista de entregas da disciplina: `docs/LISTA DE ENTREGAS.md`.
-3. Modelo de dados: `docs/DATABASE.dbml`.
-4. Padrão de interface: `docs/UI_GUIDELINES.md`.
+1. SILVA, Rodrigo Rocha. Documento de Requisitos — E-commerce de Livros, LES 2º semestre de 2026. Versão 0.7, 10/08/2026.
+2. SILVA, Rodrigo Rocha. Lista de entregas da disciplina Laboratório de Engenharia de Software, 2º semestre de 2026.
+3. Equipe do projeto. Modelo de dados da Livraria LES.
+4. Equipe do projeto. Padrão de interface da Livraria LES.
 5. Documentação do Spring Boot: https://docs.spring.io/spring-boot/
 6. Documentação do Thymeleaf: https://www.thymeleaf.org/documentation.html
 7. Manual de referência do MySQL 8.4: https://dev.mysql.com/doc/refman/8.4/en/
