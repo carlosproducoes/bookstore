@@ -11,10 +11,14 @@ Formato do roteiro:
                            travam a pré-visualização do macOS)
   <!-- fonte: 10 -->       tamanho da fonte da próxima tabela
 
+Deck cumulativo: `gerar(roteiro, saida, ate_entrega=N)` gera só a capa e as seções
+"# Entrega 1" a "# Entrega N", para manter o histórico do que foi entregue em cada data.
+
 Tabelas longas são divididas em vários slides ("continuação"). Imagem que ainda não
 existe vira uma caixa "[PENDENTE: ...]" em vez de quebrar a geração.
 """
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -65,11 +69,28 @@ def montar_slides(meta, blocos):
     return slides
 
 
+def numero_entrega(secao):
+    """Número em "Entrega N — Título"; None para a capa e para seções sem número."""
+    achado = re.match(r"Entrega\s+(\d+)", secao or "")
+    return int(achado.group(1)) if achado else None
+
+
+def entregas(fonte_md):
+    """Números das entregas que têm seção no roteiro, em ordem."""
+    _, blocos = md.ler(Path(fonte_md))
+    numeros = {numero_entrega(md.texto_puro(b[2])) for b in blocos if b[0] == "h" and b[1] == 1}
+    return sorted(n for n in numeros if n is not None)
+
+
 class Gerador:
-    def __init__(self, fonte_md, saida):
+    def __init__(self, fonte_md, saida, ate_entrega=None):
         self.fonte_md, self.saida = Path(fonte_md), Path(saida)
         self.meta, blocos = md.ler(self.fonte_md)
         self.slides = montar_slides(self.meta, blocos)
+        if ate_entrega is not None:
+            # a capa sempre entra; seção sem número (ou posterior) fica só no deck completo
+            self.slides = [s for s in self.slides
+                           if s.tipo == "capa" or (numero_entrega(s.secao) or 10**6) <= ate_entrega]
         self.prs = Presentation()
         self.prs.slide_width, self.prs.slide_height = Inches(LARGURA), Inches(ALTURA)
         self.numero = 0
@@ -391,8 +412,8 @@ class Gerador:
         return self.saida, self.numero
 
 
-def gerar(fonte_md, saida):
-    return Gerador(fonte_md, saida).gerar()
+def gerar(fonte_md, saida, ate_entrega=None):
+    return Gerador(fonte_md, saida, ate_entrega).gerar()
 
 
 if __name__ == "__main__":

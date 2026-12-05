@@ -20,6 +20,9 @@ RAIZ = Path(__file__).resolve().parents[2]
 FONTES = RAIZ / "docs" / "entregas" / "fontes"
 SAIDA = RAIZ / "docs" / "entregas" / "out"
 
+# Histórico do deck: um arquivo por entrega, cada um com as seções da Entrega 1 até a N.
+HISTORICO = "slides-por-entrega"
+
 # (tipo, fonte relativa a FONTES, arquivo de saída em SAIDA). Os diagramas vêm primeiro
 # porque o DVP usa os PNGs gerados.
 ALVOS = [
@@ -59,6 +62,13 @@ def main():
                     continue
             elif tipo == "pptx":
                 gerar_pptx.gerar(origem, destino)
+                pasta = SAIDA / HISTORICO
+                if pasta.exists():  # apaga versões de seções que saíram do roteiro
+                    shutil.rmtree(pasta)
+                for n in gerar_pptx.entregas(origem):
+                    parcial = pasta / f"Apresentacao_Entrega_{n:02d}.pptx"
+                    gerar_pptx.gerar(origem, parcial, ate_entrega=n)
+                    print(f"✅ {parcial.relative_to(RAIZ)}")
             elif tipo == "xlsx":
                 gerar_xlsx.gerar(origem, destino)
             else:
