@@ -5,7 +5,7 @@ Uso: python scripts/docs/gerar_xlsx.py <ESTIMATIVA.csv> <saida.xlsx>
 
 Colunas do CSV: ID,Atividade,Otimista,Realista,Pessimista,Certeza,Descrição
   - linha com ID vazio e sem horas = nome de um grupo (ex.: "Banco de Dados");
-  - Certeza é um de  :(  :|  :)
+  - Certeza é um de  :(  :|  :)  ; na planilha vira um X em uma das três colunas, como no modelo
 A planilha calcula PERT = (O + 4R + P) / 6, a razão P/O, os subtotais por grupo e o
 total geral por fórmula; nada disso é digitado.
 """
@@ -21,8 +21,10 @@ from openpyxl.worksheet.datavalidation import DataValidation
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tema  # noqa: E402
 
-COLUNAS = ["ID", "Atividade", "Otimista (h)", "Realista (h)", "Pessimista (h)", "PERT (h)", "P / O", "Certeza", "Descrição"]
-LARGURAS = [6, 46, 12, 12, 13, 11, 8, 10, 70]
+CERTEZAS = [":(", ":|", ":)"]  # baixa, média, alta: as três colunas do modelo, marcadas com X
+COLUNAS = ["ID", "Atividade", "Otimista (h)", "Realista (h)", "Pessimista (h)", "PERT (h)", "P / O", *CERTEZAS, "Descrição"]
+LARGURAS = [6, 62, 12, 12, 13, 11, 8, 6, 6, 6, 60]
+COL_DESCRICAO = len(COLUNAS)
 
 
 def preencher(hexa):
@@ -61,7 +63,7 @@ def gerar(fonte_csv, saida, titulo="Estimativa de esforço"):
 
     ws["A1"] = f"{tema.PROJETO} — {titulo}"
     ws["A1"].font = Font(name=tema.FONTE_TITULO, size=18, bold=True, color=tema.MARCA)
-    ws["A2"] = "Horas em três pontos. PERT = (Otimista + 4 × Realista + Pessimista) ÷ 6. Realista entre 1 e 8 h; Pessimista até 3 × Otimista."
+    ws["A2"] = "Horas em três pontos. PERT = (Otimista + 4 × Realista + Pessimista) ÷ 6. Referências: Realista até 8 h; Pessimista até 3 × Otimista. Certeza: :( baixa, :| média, :) alta."
     ws["A2"].font = Font(name=tema.FONTE_TEXTO, size=10, color=tema.TEXTO_SUAVE)
     ws.row_dimensions[1].height = 30
 
@@ -97,7 +99,7 @@ def gerar(fonte_csv, saida, titulo="Estimativa de esforço"):
                 float(item["Pessimista"].replace(",", ".")),
                 f"=(C{linha}+4*D{linha}+E{linha})/6",
                 f"=IF(C{linha}>0,E{linha}/C{linha},\"\")",
-                (item.get("Certeza") or "").strip(),
+                *["X" if (item.get("Certeza") or "").strip() == simbolo else "" for simbolo in CERTEZAS],
                 (item.get("Descrição") or "").strip(),
             ]
             for c, valor in enumerate(valores, start=1):
@@ -106,11 +108,11 @@ def gerar(fonte_csv, saida, titulo="Estimativa de esforço"):
                 cel = ws.cell(row=linha, column=c, value=valor)
                 cel.font = Font(name=tema.FONTE_TEXTO, size=10.5, color=tema.TEXTO)
                 cel.border = borda
-                cel.alignment = quebra if c in (2, 9) else centro
+                cel.alignment = quebra if c in (2, COL_DESCRICAO) else centro
                 if c in (3, 4, 5, 6):
-                    cel.number_format = "0.0"
+                    cel.number_format = "0.00"
                 if c == 7:
-                    cel.number_format = "0.0"
+                    cel.number_format = "0.00"
                     cel.font = Font(name=tema.FONTE_TEXTO, size=10.5, color=tema.TEXTO_SUAVE)
             linha += 1
         fim = linha - 1
@@ -124,7 +126,7 @@ def gerar(fonte_csv, saida, titulo="Estimativa de esforço"):
             cel.border = borda
             cel.alignment = centro if c != 2 else Alignment(horizontal="right", vertical="center")
             if c in (3, 4, 5, 6):
-                cel.number_format = "0.0"
+                cel.number_format = "0.00"
         subtotais.append((grupo, linha))
         linha += 2
     ultima_atividade = linha - 3
@@ -138,24 +140,24 @@ def gerar(fonte_csv, saida, titulo="Estimativa de esforço"):
         cel.fill = preencher(tema.MARCA)
         cel.alignment = centro if c != 2 else Alignment(horizontal="right", vertical="center")
         if c in (3, 4, 5, 6):
-            cel.number_format = "0.0"
+            cel.number_format = "0.00"
     ws.row_dimensions[linha].height = 24
     total_linha = linha
 
     if primeira_atividade and ultima_atividade >= primeira_atividade:
-        faixa = f"H{primeira_atividade}:H{ultima_atividade}"
-        for simbolo in (":)", ":|", ":("):
+        for letra, simbolo in zip("HIJ", CERTEZAS):
             texto_cor, fundo = tema.SITUACOES[simbolo]
+            faixa = f"{letra}{primeira_atividade}:{letra}{ultima_atividade}"
             ws.conditional_formatting.add(faixa, CellIsRule(
-                operator="equal", formula=[f'"{simbolo}"'], fill=preencher(fundo), font=Font(bold=True, color=texto_cor)))
-        validacao = DataValidation(type="list", formula1='":(,:|,:)"', allow_blank=True)
-        ws.add_data_validation(validacao)
-        validacao.add(faixa)
+                operator="equal", formula=['"X"'], fill=preencher(fundo), font=Font(bold=True, color=texto_cor)))
+            validacao = DataValidation(type="list", formula1='"X"', allow_blank=True)
+            ws.add_data_validation(validacao)
+            validacao.add(faixa)
         alerta = preencher(tema.SITUACOES[":("][1])
         vermelho = Font(bold=True, color=tema.SITUACOES[":("][0])
-        # Regras do enunciado: Realista entre 1 e 8 h; Pessimista no máximo 3 × Otimista.
+        # Referências do enunciado: Realista até 8 h (tarefa maior deve ser dividida); Pessimista até 3 × Otimista.
         ws.conditional_formatting.add(f"D{primeira_atividade}:D{ultima_atividade}", FormulaRule(
-            formula=[f"AND(ISNUMBER(D{primeira_atividade}),OR(D{primeira_atividade}<1,D{primeira_atividade}>8))"],
+            formula=[f"AND(ISNUMBER(D{primeira_atividade}),D{primeira_atividade}>8)"],
             fill=alerta, font=vermelho))
         ws.conditional_formatting.add(f"G{primeira_atividade}:G{ultima_atividade}", FormulaRule(
             formula=[f"AND(ISNUMBER(G{primeira_atividade}),G{primeira_atividade}>3)"], fill=alerta, font=vermelho))
@@ -188,7 +190,7 @@ def gerar(fonte_csv, saida, titulo="Estimativa de esforço"):
             cel.font = Font(name=tema.FONTE_TEXTO, color=tema.TEXTO)
             cel.border = borda
             cel.alignment = centro if c > 1 else Alignment(vertical="center", indent=1)
-            cel.number_format = "0%" if c == 6 else "0.0"
+            cel.number_format = "0%" if c == 6 else "0.00"
             if n % 2:
                 cel.fill = preencher(tema.FUNDO)
     r = 4 + len(subtotais)
@@ -199,8 +201,36 @@ def gerar(fonte_csv, saida, titulo="Estimativa de esforço"):
         cel.fill = preencher(tema.FUNDO_FORTE)
         cel.border = borda
         cel.alignment = centro if c > 1 else Alignment(vertical="center", indent=1)
-        cel.number_format = "0.0"
+        cel.number_format = "0.00"
 
+    # Resumo por certeza: onde estão os riscos do cronograma
+    r += 3
+    resumo.cell(row=r - 1, column=1, value="Resumo por certeza").font = Font(
+        name=tema.FONTE_TITULO, size=16, bold=True, color=tema.MARCA)
+    for c, nome in enumerate(["Certeza", "Atividades", "PERT (h)", "% do total"], start=1):
+        cel = resumo.cell(row=r, column=c, value=nome)
+        cel.font = Font(name=tema.FONTE_TEXTO, bold=True, color=tema.BRANCO)
+        cel.fill = preencher(tema.MARCA)
+        cel.alignment = centro
+        cel.border = borda
+    if primeira_atividade and ultima_atividade >= primeira_atividade:
+        nomes = {":(": ":(  baixa", ":|": ":|  média", ":)": ":)  alta"}
+        for n, (letra, simbolo) in enumerate(zip("HIJ", CERTEZAS), start=1):
+            marca = f"Estimativa!{letra}{primeira_atividade}:{letra}{ultima_atividade}"
+            horas = f"Estimativa!F{primeira_atividade}:F{ultima_atividade}"
+            valores = [nomes[simbolo], f'=COUNTIF({marca},"X")', f'=SUMIF({marca},"X",{horas})',
+                       f'=IF(Estimativa!F{total_linha}>0,SUMIF({marca},"X",{horas})/Estimativa!F{total_linha},0)']
+            texto_cor, fundo = tema.SITUACOES[simbolo]
+            for c, valor in enumerate(valores, start=1):
+                cel = resumo.cell(row=r + n, column=c, value=valor)
+                cel.font = Font(name=tema.FONTE_TEXTO, color=texto_cor if c == 1 else tema.TEXTO, bold=c == 1)
+                cel.border = borda
+                cel.alignment = centro if c > 1 else Alignment(vertical="center", indent=1)
+                cel.number_format = {2: "0", 3: "0.00", 4: "0%"}.get(c, "General")
+                if c == 1:
+                    cel.fill = preencher(fundo)
+
+    wb.calculation.fullCalcOnLoad = True  # o Excel recalcula as fórmulas ao abrir
     Path(saida).parent.mkdir(parents=True, exist_ok=True)
     wb.save(saida)
     return Path(saida)
