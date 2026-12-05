@@ -41,6 +41,19 @@ SITUACOES = {
     ":(": ("991B1B", "FEE2E2"),
 }
 
+# Etiquetas dos cards do Kanban (docs/kanban.md): cor do texto da etiqueta no quadro do slide.
+ETIQUETAS = {
+    "PLAN": "4F46E5",       # indigo-600
+    "ARQ": "7C3AED",        # violet-600
+    "DOC": "0369A1",        # sky-700
+    "PROTÓTIPO": "BE185D",  # pink-700
+    "DB": "B45309",         # amber-700
+    "BACK": "047857",       # emerald-700
+    "FRONT": "0F766E",      # teal-700
+    "TEST": "B91C1C",       # red-700
+    "INFRA": "475569",      # slate-600
+}
+
 
 def pesos_colunas(cabecalho, linhas, minimo=5, maximo=48):
     """Largura relativa de cada coluna, pelo maior texto (limitado para não esmagar as demais)."""

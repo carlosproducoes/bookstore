@@ -9,8 +9,8 @@ Fluxo: escrever o plano → aprovar → executar as seções (b) e (c) → atual
 | 0 | Fundação (pastas, geradores, rastreabilidade) | — | — | Concluída |
 | 1 | PPT de apresentação do projeto | 18/08/2026 | [entrega-01-apresentacao-projeto.md](entrega-01-apresentacao-projeto.md) | Concluída |
 | 2 | Protótipo funcional | 25/08/2026 | [entrega-02-prototipo-funcional.md](entrega-02-prototipo-funcional.md) | Concluída |
-| 3 | PPT atualizado | 25/08/2026 | [entrega-03-ppt-atualizado.md](entrega-03-ppt-atualizado.md) | Plano criado |
-| 4 | Estimativa | 05/09/2026 | — | Pendente |
+| 3 | PPT atualizado | 25/08/2026 | [entrega-03-ppt-atualizado.md](entrega-03-ppt-atualizado.md) | Concluída |
+| 4 | Estimativa | 05/09/2026 | [entrega-04-estimativa.md](entrega-04-estimativa.md) | Plano criado |
 | 5 | Documento de Visão de Projeto (DVP) | 12/09/2026 | — | Pendente |
 | 6 | CRUD completo de clientes | 22/09/2026 | — | Pendente |
 | 7 | Especificação de caso de uso: Gestão de Vendas | 29/09/2026 | — | Pendente |

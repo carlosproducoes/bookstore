@@ -10,6 +10,7 @@ Formato do roteiro:
   Notas: texto             roteiro de fala; fica só no Markdown (anotações no .pptx
                            travam a pré-visualização do macOS)
   <!-- fonte: 10 -->       tamanho da fonte da próxima tabela
+  <!-- kanban: 3 -->       desenha o quadro Kanban do retrato "Entrega 3" de docs/kanban.md
 
 Deck cumulativo: `gerar(roteiro, saida, ate_entrega=N)` gera só a capa e as seções
 "# Entrega 1" a "# Entrega N", para manter o histórico do que foi entregue em cada data.
@@ -31,6 +32,7 @@ from pptx.util import Inches, Pt
 from lxml import etree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gerar_kanban  # noqa: E402
 import md  # noqa: E402
 import tema  # noqa: E402
 
@@ -300,6 +302,97 @@ class Gerador:
         for n, (_, legenda, caminho) in enumerate(imgs):
             self.imagem(slide, legenda, caminho, x + (n % por_linha) * (cw + vao), y + (n // por_linha) * (ch + vao), cw, ch)
 
+    # ---------- quadro Kanban ----------
+    CARDS_POR_COLUNA = 8
+
+    @staticmethod
+    def retrato_kanban(entrega):
+        retratos = gerar_kanban.ler(gerar_kanban.KANBAN.read_text(encoding="utf-8"))
+        retrato = next((r for r in retratos if re.match(rf"## Entrega {entrega}\b", r["titulo"])), None)
+        if retrato is None:
+            raise ValueError(f"docs/kanban.md não tem o retrato da Entrega {entrega}")
+        return retrato
+
+    def entrega_anterior(self, entrega):
+        """Maior número de entrega com seção no roteiro antes de `entrega` (None se for a primeira)."""
+        numeros = {numero_entrega(s.secao) for s in self.slides if s.tipo == "secao"}
+        anteriores = [n for n in numeros if n is not None and n < entrega]
+        return max(anteriores) if anteriores else None
+
+    def kanban(self, s, entrega):
+        """
+        Quadro do retrato "Entrega N" de docs/kanban.md, em quantos slides forem precisos.
+
+        To do e In progress listam tudo. Done lista o que foi concluído depois da entrega anterior
+        que tem seção no deck (do mais recente para o mais antigo); o que já estava concluído nela
+        vira "+ N cards de entregas anteriores", só no último slide.
+        """
+        retrato = self.retrato_kanban(entrega)
+        anterior = self.entrega_anterior(entrega)
+        ja_feitos = set(self.retrato_kanban(anterior)["done"]) if anterior is not None else set()
+        feitos = [c for c in retrato["done"] if c not in ja_feitos][::-1]
+        antigos = len(retrato["done"]) - len(feitos)
+        colunas = [("To do", retrato["todo"], len(retrato["todo"])),
+                   ("In progress", retrato["prog"], len(retrato["prog"])),
+                   ("Done", feitos, len(retrato["done"]))]
+        limite = self.CARDS_POR_COLUNA
+        paginas = max(1, max(math.ceil(len(cards) / limite) for _, cards, _ in colunas))
+        for pagina in range(paginas):
+            titulo = s.titulo if paginas == 1 else f"{s.titulo} {pagina + 1}/{paginas}"
+            slide = self.moldura(Slide("conteudo", titulo, s.secao))
+            fatias = [(nome, cards[pagina * limite:(pagina + 1) * limite], total, not cards)
+                      for nome, cards, total in colunas]
+            rodape = f"+ {antigos} cards de entregas anteriores" if antigos and pagina == paginas - 1 else ""
+            self.quadro_kanban(slide, fatias, rodape, MARGEM, TOPO_CORPO, LARGURA - 2 * MARGEM,
+                               BASE_CORPO - TOPO_CORPO)
+
+    def quadro_kanban(self, slide, colunas, rodape_done, x, y, w, h):
+        """Uma página do quadro. colunas: (nome, cards da página, total do retrato, coluna vazia no retrato)."""
+        vao, h_cab, folga, h_rodape = 0.25, 0.46, 0.08, 0.34
+        cw = (w - 2 * vao) / 3
+        limite = self.CARDS_POR_COLUNA
+        # a faixa do rodapé é reservada em todas as colunas, para os cards terem o mesmo tamanho
+        h_card = (h - h_cab - h_rodape - folga * (limite + 1)) / limite
+        for n, (nome, cards, total, vazia) in enumerate(colunas):
+            cx = x + n * (cw + vao)
+            self.retangulo(slide, cx, y, cw, h, tema.FUNDO, tema.LINHA)
+            self.retangulo(slide, cx, y, cw, h_cab, tema.MARCA)
+            self.linha_de_texto(slide, cx + 0.15, y, cw - 1.1, h_cab, nome.upper(), 13, tema.BRANCO, True,
+                                ancora=MSO_ANCHOR.MIDDLE)
+            self.linha_de_texto(slide, cx + cw - 0.95, y, 0.8, h_cab, str(total), 15, tema.DESTAQUE_CLARO, True,
+                                alinhamento=PP_ALIGN.RIGHT, ancora=MSO_ANCHOR.MIDDLE)
+            cy = y + h_cab + folga
+            if vazia:
+                self.linha_de_texto(slide, cx, cy + 0.1, cw, 0.4, "Nenhum card", 12, tema.TEXTO_SUAVE,
+                                    alinhamento=PP_ALIGN.CENTER)
+            for card in cards:
+                self.card_kanban(slide, card, cx + folga, cy, cw - 2 * folga, h_card)
+                cy += h_card + folga
+            if nome == "Done" and rodape_done:
+                self.linha_de_texto(slide, cx, y + h - h_rodape - 0.04, cw, h_rodape, rodape_done, 12,
+                                    tema.TEXTO_SUAVE, True, alinhamento=PP_ALIGN.CENTER, ancora=MSO_ANCHOR.MIDDLE)
+
+    def card_kanban(self, slide, card, x, y, w, h):
+        achado = re.match(r"\[([^\]]+)\]\s*(.*)", card)
+        etiqueta, texto = (achado.group(1), achado.group(2)) if achado else ("", card)
+        tamanho = 10.5
+        # duas linhas: largura útil em caracteres, descontada a etiqueta na primeira linha
+        por_linha = int((w - 0.2) * 72 / (tamanho * 0.47))
+        maximo = 2 * por_linha - len(etiqueta) - 4
+        if len(texto) > maximo:
+            texto = texto[:maximo - 1].rsplit(" ", 1)[0] + "…"
+        self.retangulo(slide, x, y, w, h, tema.BRANCO, tema.LINHA)
+        self.retangulo(slide, x, y, 0.05, h, tema.ETIQUETAS.get(etiqueta, tema.TEXTO_SUAVE))
+        tf = self.caixa(slide, x + 0.14, y, w - 0.2, h, MSO_ANCHOR.MIDDLE)
+        p = tf.paragraphs[0]
+        if etiqueta:
+            self.texto(p, etiqueta + "  ", 8.5, tema.ETIQUETAS.get(etiqueta, tema.TEXTO_SUAVE), True)
+        run = p.add_run()  # texto puro: o card não é Markdown
+        run.text = texto
+        run.font.size = Pt(tamanho)
+        run.font.name = tema.FONTE_TEXTO
+        run.font.color.rgb = cor(tema.TEXTO)
+
     def paginar_tabela(self, cabecalho, linhas, larguras, tamanho, altura_primeira, altura_demais):
         def altura_linha(valores):
             n = max(self.linhas_estimadas(v, larguras[c] - 0.16, tamanho) for c, v in enumerate(valores))
@@ -350,7 +443,7 @@ class Gerador:
     def conteudo(self, s):
         util = LARGURA - 2 * MARGEM
         altura = BASE_CORPO - TOPO_CORPO
-        textos, tabelas, imgs, fonte_tabela = [], [], [], None
+        textos, tabelas, imgs, fonte_tabela, kanban = [], [], [], None, None
         for b in s.blocos:
             if b[0] == "tabela":
                 tabelas.append((b, fonte_tabela))
@@ -360,8 +453,14 @@ class Gerador:
             elif b[0] == "cmd":
                 if b[1].startswith("fonte:"):
                     fonte_tabela = float(b[1].split(":")[1])
+                elif b[1].startswith("kanban:"):
+                    kanban = int(b[1].split(":")[1])
             elif b[0] != "codigo":
                 textos.append(b)
+
+        if kanban is not None:  # o quadro ocupa o slide inteiro e cria as próprias páginas
+            self.kanban(s, kanban)
+            return
 
         slide = self.moldura(s)
         y = TOPO_CORPO

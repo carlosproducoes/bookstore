@@ -179,7 +179,7 @@ ui-check:
 # ==============================================================================
 # 📄 DOCUMENTAÇÃO DAS ENTREGAS (Markdown/CSV é a fonte; Office é build)
 # ==============================================================================
-.PHONY: docs docs-check
+.PHONY: docs docs-check docs-kanban
 
 # Regenera docs/entregas/out/ (slides, estimativa, DVP, caso de uso, plano de testes, diagramas)
 docs:
@@ -188,3 +188,7 @@ docs:
 # Confere IDs de requisitos, marcadores de modelo e cenários citados
 docs-check:
 	@.venv/bin/python scripts/docs/conferir.py
+
+# Recalcula a coluna To do de cada retrato de docs/kanban.md (só a entrega seguinte)
+docs-kanban:
+	@.venv/bin/python scripts/docs/gerar_kanban.py

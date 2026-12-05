@@ -28,6 +28,7 @@ A capa (título e nomes dos alunos) é o slide 1 exigido pela Entrega 1; não re
 | `## Título` | Slide de conteúdo: parágrafos, listas, tabelas e imagens |
 | `![legenda](img/arquivo.png)` | Captura de tela; uma imagem com texto fica lado a lado |
 | `<!-- fonte: 18 -->` | Tamanho da fonte da próxima tabela |
+| `<!-- kanban: 3 -->` | Desenha o quadro Kanban do retrato "Entrega 3" de `docs/kanban.md`, sozinho no slide. To do e In progress listam tudo; Done lista o que foi concluído depois da entrega anterior com seção no deck, e o resto vira "+ N cards de entregas anteriores" no último slide. Até 8 cards por coluna; passando disso, o quadro continua em mais slides com o título "Kanban x/y" |
 | `Notas: texto` | Roteiro de fala; fica só no Markdown, não vai para o `.pptx` |
 
 Tabelas longas são divididas sozinhas em slides de continuação. Imagem que não existe vira uma caixa `[PENDENTE: captura ...]`.
@@ -36,7 +37,7 @@ Tabelas longas são divididas sozinhas em slides de continuação. Imagem que n�
 
 1. Abertura com número, título e data da entrega.
 2. Objetivo da entrega, em uma ou duas frases tiradas do enunciado.
-3. Kanban da entrega, a partir da seção `## Entrega N` de `docs/kanban.md`.
+3. Kanban da entrega, só quando o enunciado pede (hoje, só a Entrega 3): um slide de título "Kanban" só com `<!-- kanban: N -->`, sem data nem legenda (a data está na subcapa); o quadro é desenhado a partir do retrato `## Entrega N` de `docs/kanban.md`. Não use print de ferramenta externa. O To do do retrato é gerado por `make docs-kanban`; não o edite à mão.
 4. Telas ou artefatos entregues, com capturas em `docs/entregas/fontes/slides/img/` (nome `entrega-NN-descricao.png`). As capturas são tiradas por `scripts/docs/capturar_telas.py <conjunto>` (Chrome headless); tela nova entra na lista do conjunto, não é tirada à mão.
 
 A seção da Entrega 1 guarda as tecnologias **planejadas** em agosto. Não a atualize com o que foi usado: ela é a origem da coluna "Planejado" na comparação da entrega final.
@@ -47,6 +48,7 @@ A seção da Entrega 1 guarda as tecnologias **planejadas** em agosto. Não a at
 - Situação de requisito vem só de `docs/RASTREABILIDADE.md`; nenhum requisito fora de `docs/REQUISITOS.md`.
 - Só liste cenário automatizado cujo arquivo exista em `tests/`.
 - Aparência só em `scripts/docs/tema.py`; não formate no roteiro.
+- Só entra slide que o enunciado da entrega pede; explicações extras ficam no plano da entrega.
 - Um slide, uma ideia: até 6 itens de lista; tabela com mais de 4 colunas pede `<!-- fonte: N -->` menor.
 
 ## Gerar e conferir
