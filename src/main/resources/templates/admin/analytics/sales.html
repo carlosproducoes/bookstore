@@ -74,7 +74,7 @@
         <div class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
                 <h2 id="chart-title" class="text-xl font-bold">Evolução mensal das vendas</h2>
-                <p class="text-sm text-slate-500" th:text="${'De ' + @fmt.data(analytics.startDate) + ' a ' + @fmt.data(analytics.endDate) + ' · pedidos aprovados, em transporte ou entregues'}">Período</p>
+                <p class="text-sm text-slate-500" th:text="${'De ' + @fmt.data(analytics.startDate) + ' a ' + @fmt.data(analytics.endDate) + ' · somente pedidos entregues'}">Período</p>
             </div>
             <div class="text-right">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total do período</p>
