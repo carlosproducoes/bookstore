@@ -23,6 +23,9 @@ SISTEMA = "http://localhost:8080"  # o sistema precisa estar no ar (make up)
 # Ações: código JavaScript executado depois de a página carregar (abrir o chat, rolar etc.).
 ABRIR_CHAT = "$('#chatBtn').click(); $('#msg').val('Quero uma ficção científica'); $('#send').click();"
 
+ABRIR_ANALISE = "document.querySelector('canvas').scrollIntoView({block: 'center'});"
+ABRIR_CHAT_DO_SISTEMA = "document.getElementById('chat-toggle-btn').click();"
+
 CONJUNTOS = {
     "prototipo": [
         ("entrega-02-01-selecao-de-perfil.png", PROTOTIPO + "index.html", None),
@@ -42,6 +45,19 @@ CONJUNTOS = {
     ],
     "sistema": [
         ("entrega-13-01-catalogo.png", SISTEMA + "/customer-home", None),
+    ],
+    "pedido": [
+        ("entrega-08-01-pedidos-do-cliente.png", SISTEMA + "/orders?role=CUSTOMER", None),
+    ],
+    "vendas": [
+        ("entrega-10-01-pedidos-e-trocas.png", SISTEMA + "/admin/orders?role=ADMIN", None),
+    ],
+    "analise": [
+        ("entrega-11-01-analise-de-vendas.png",
+         SISTEMA + "/admin/analytics/sales?role=ADMIN&startDate=2025-11-10&endDate=2026-03-15", ABRIR_ANALISE),
+    ],
+    "chat": [
+        ("entrega-12-01-chat.png", SISTEMA + "/customer-home?role=CUSTOMER", ABRIR_CHAT_DO_SISTEMA),
     ],
     "clientes": [
         ("entrega-06-01-consulta-de-clientes.png", SISTEMA + "/admin/customers", None),
@@ -85,7 +101,7 @@ def capturar(conjunto):
             time.sleep(1.5)  # Tailwind por CDN aplica os estilos depois do carregamento
             if acoes:
                 navegador.execute_script(acoes)
-                time.sleep(1.0)
+                time.sleep(2.5)
             esperar_imagens(navegador)
             navegador.save_screenshot(str(DESTINO / arquivo))
             print(f"✅ {(DESTINO / arquivo).relative_to(RAIZ)}")

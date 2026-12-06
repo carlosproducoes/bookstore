@@ -68,3 +68,15 @@ Na seção "Entrega 13", o checklist de requisitos e a lista de cenários ficam 
 - `cenarios` e `cenarios-total`: dos arquivos `tests/entrega-*/cenario-*.py` (título, descrição e requisitos do cabeçalho).
 
 Não edite dentro dos marcadores. O marcador de abertura fica no fim do slide anterior, porque o trecho gerado pode criar slides novos.
+
+## Seções das entregas apresentadas por teste (6, 8, 10, 11 e 12)
+
+Cada uma tem: objetivo da entrega (escrito à mão), Kanban completo (`<!-- kanban: N -->`, paginado como "Kanban x/y"), regras de negócio, estrutura dos testes, comprovação dos testes e uma tela do sistema.
+
+Três trechos são gerados por `scripts/docs/gerar_final.py` a cada `make docs`; não edite dentro deles:
+
+- `<!-- gerado:regras-N -->`: regras de negócio citadas nos cenários da entrega, com nome, situação e descrição de `docs/RASTREABILIDADE.md`.
+- `<!-- gerado:estrutura-N -->`: pasta e arquivos de `tests/entrega-N-.../`.
+- `<!-- gerado:comprovacao-N -->`: resultado de cada cenário, de `docs/entregas/fontes/plano-de-testes/RESULTADOS.csv`.
+
+As telas vêm de `scripts/docs/capturar_telas.py` (conjuntos `pedido`, `vendas`, `analise` e `chat`), com o sistema no ar.

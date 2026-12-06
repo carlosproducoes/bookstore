@@ -99,6 +99,19 @@ Notas: O quadro é desenhado a partir do retrato "Entrega 3" de docs/kanban.md. 
 
 22 de setembro de 2026 · Cadastrar, consultar, alterar, inativar e excluir, demonstrados por testes automatizados
 
+## Objetivo da entrega
+
+Apresentar o **CRUD completo de clientes** funcionando, demonstrado por testes automatizados.
+
+- **Operações:** cadastrar, consultar, alterar, inativar e excluir
+- **Cobertura:** todos os requisitos funcionais de manutenção de dados do cliente, com o fluxo principal e as principais validações de cada operação
+- **Também nesta entrega:** endereços de entrega e de cobrança, cartões de crédito com um preferencial e alteração só da senha
+- **Parciais:** o ranking do cliente é exibido, mas não é calculado; o cadastro de clientes não grava log de transação
+
+## Kanban
+
+<!-- kanban: 6 -->
+
 ## CRUD de clientes: requisitos por operação
 
 <!-- fonte: 14 -->
@@ -114,32 +127,67 @@ Notas: O quadro é desenhado a partir do retrato "Entrega 3" de docs/kanban.md. 
 
 Notas: Parciais nesta entrega: RN0027 (o ranking é exibido, mas não é calculado) e RNF0012 (o cadastro de clientes não grava log de transação).
 
-## Testes automatizados: cadastro e consulta
+## Regras de negócio da entrega
 
-<!-- fonte: 14 -->
-| Cenário | O que demonstra | Valida |
-|---|---|---|
-| 01 | Cadastrar cliente com sucesso, com código único e os três tipos de endereço | RF0021, RN0021, RN0022, RN0026, RNF0035 |
-| 02 | Cadastro sem dados obrigatórios: erro junto de cada campo | RN0026 |
-| 03 | Senha fraca e confirmação diferente são recusadas | RNF0031, RNF0032 |
-| 04 | CPF duplicado é recusado | RN0026 |
-| 05 | Consulta com filtros isolados e combinados | RF0024 |
-| 13 | Transações do cliente no cadastro | RF0025 |
+<!-- gerado:regras-6 -->
+<!-- fonte: 10 -->
+| Regra do DRS | Nome | Como o sistema aplica | Situação no sistema | Cenários |
+|---|---|---|---|---|
+| RN0021 | Cadastro de endereço de cobrança | O cadastro sempre cria um endereço de cobrança e o servidor impede excluir o último. | Implementado | 01, 09 |
+| RN0022 | Cadastro de endereço de entrega | Mesma garantia, para o tipo entrega. | Implementado | 01 |
+| RN0023 | Composição do registro de endereços | Campos obrigatórios validados no servidor; País é fixo em "Brasil". | Implementado | 08 |
+| RN0024 | Composição do registro de cartões de crédito | Número, nome impresso, bandeira e código de segurança exigidos no servidor. | Implementado | 10 |
+| RN0025 | Bandeiras permitidas para registro de cartões de crédito | A bandeira precisa existir em card_brands. | Implementado | 10 |
+| RN0026 | Dados obrigatórios para o cadastro de um cliente | Todos os dados obrigatórios validados no servidor; o dígito verificador do CPF não é conferido. | Implementado | 01, 02, 04 |
 
-Notas: Os cenários ficam em tests/entrega-6-crud-clientes, um arquivo por cenário, e rodam pelo make test (tecla E até a Entrega 6).
+**Requisitos funcionais e não funcionais verificados:** RF0021, RF0022, RF0023, RF0024, RF0025, RF0026, RF0027, RF0028, RNF0031, RNF0032, RNF0034, RNF0035.
+<!-- /gerado:regras-6 -->
 
-## Testes automatizados: alteração, inativação e exclusão
+## Estrutura dos testes
 
-<!-- fonte: 14 -->
-| Cenário | O que demonstra | Valida |
-|---|---|---|
-| 06 | Alterar dados cadastrais | RF0022 |
-| 07 | Alterar só a senha, com a regra de senha forte | RF0028, RNF0031, RNF0032 |
-| 08 | Adicionar endereço de entrega; endereço incompleto é recusado | RF0026, RN0023, RNF0034 |
-| 09 | Não excluir o único endereço de cobrança | RN0021 |
-| 10 | Dois cartões, número inválido recusado e troca do preferencial | RF0027, RN0024, RN0025 |
-| 11 | Inativar: o cliente continua na consulta como INATIVO | RF0023 |
-| 12 | Excluir: só cliente inativo, e ele some da consulta | RF0023 |
+<!-- gerado:estrutura-6 -->
+Pasta **tests/entrega-6-crud-clientes/**, um arquivo por cenário (13 arquivos). Cada arquivo tem as configurações no topo, a função rodar com os passos em português e a execução direta. Para rodar todos: **make clientes-all**; um por vez: **make test**, tecla E até a Entrega 6.
+
+<!-- fonte: 10 -->
+| Arquivo | O que o cenário executa |
+|---|---|
+| cenario-01-cadastrar-cliente-com-sucesso.py | Cadastrar cliente com sucesso |
+| cenario-02-cadastro-sem-dados-obrigatorios.py | Cadastro sem dados obrigatórios |
+| cenario-03-senha-fraca-e-confirmacao-diferente.py | Senha fraca e confirmação diferente |
+| cenario-04-cpf-duplicado.py | CPF duplicado |
+| cenario-05-consultar-com-filtros-combinados.py | Consultar clientes com filtros |
+| cenario-06-alterar-dados-cadastrais.py | Alterar dados cadastrais |
+| cenario-07-alterar-somente-a-senha.py | Alterar somente a senha |
+| cenario-08-adicionar-endereco-de-entrega.py | Adicionar endereço de entrega |
+| cenario-09-manter-endereco-de-cobranca.py | Não excluir o único endereço de cobrança |
+| cenario-10-adicionar-cartao-e-definir-preferencial.py | Adicionar cartões e definir o preferencial |
+| cenario-11-inativar-cliente.py | Inativar cliente |
+| cenario-12-excluir-cliente.py | Excluir cliente (RF0023 (distinção entre inativação e exclusão)) |
+| cenario-13-consultar-transacoes-do-cliente.py | Consultar transações do cliente |
+<!-- /gerado:estrutura-6 -->
+
+## Comprovação dos testes
+
+<!-- gerado:comprovacao-6 -->
+**13 de 13 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+
+<!-- fonte: 10 -->
+| Cenário | Requisitos verificados | Resultado | Observação |
+|---|---|---|---|
+| 01 | RF0021, RN0021, RN0022, RN0026, RNF0035 | Aprovado | — |
+| 02 | RN0026 | Aprovado | — |
+| 03 | RNF0031, RNF0032 | Aprovado | — |
+| 04 | RN0026 | Aprovado | — |
+| 05 | RF0024 | Aprovado | — |
+| 06 | RF0022 | Aprovado | — |
+| 07 | RF0028, RNF0031, RNF0032 | Aprovado | — |
+| 08 | RF0026, RN0023, RNF0034 | Aprovado | — |
+| 09 | RN0021 | Aprovado | — |
+| 10 | RF0027, RN0024, RN0025 | Aprovado | — |
+| 11 | RF0023 | Aprovado | — |
+| 12 | RF0023 | Aprovado | — |
+| 13 | RF0025 | Aprovado | — |
+<!-- /gerado:comprovacao-6 -->
 
 ## Clientes: consulta e cadastro
 
@@ -155,6 +203,307 @@ Notas: Os cenários ficam em tests/entrega-6-crud-clientes, um arquivo por cená
 
 ![Endereços do cliente](img/entrega-06-05-enderecos.png)
 ![Cartões de crédito, com o preferencial](img/entrega-06-06-cartoes.png)
+
+# Entrega 8 — Criação de pedido
+
+6 de outubro de 2026 · Do carrinho à finalização da compra, demonstrado por testes automatizados
+
+## Objetivo da entrega
+
+Apresentar a **criação de pedido**: o caminho completo da inclusão de itens no carrinho até a finalização da compra.
+
+- **Carrinho:** adicionar, alterar a quantidade e excluir itens, sem passar do estoque
+- **Compra:** endereço de entrega já cadastrado ou novo, frete e pagamento com cartões e cupons
+- **Critério do frete (definido pelo grupo):** R$ 10,00 para São Paulo e R$ 20,00 para os outros estados
+- **Regras de pagamento:** um cupom promocional por compra, mínimo de R$ 10,00 por cartão e cupom de troca para a diferença
+- **Limitação:** o pedido é gravado como EM PROCESSAMENTO e, na mesma operação, passa a APROVADA ou REPROVADA; a tela não mostra EM PROCESSAMENTO
+
+## Kanban
+
+<!-- kanban: 8 -->
+
+## Regras de negócio da entrega
+
+<!-- gerado:regras-8 -->
+<!-- fonte: 10 -->
+| Regra do DRS | Nome | Como o sistema aplica | Situação no sistema | Cenários |
+|---|---|---|---|---|
+| RN0023 | Composição do registro de endereços | Campos obrigatórios validados no servidor; País é fixo em "Brasil". | Implementado | 03 |
+| RN0024 | Composição do registro de cartões de crédito | Número, nome impresso, bandeira e código de segurança exigidos no servidor. | Implementado | 03 |
+| RN0025 | Bandeiras permitidas para registro de cartões de crédito | A bandeira precisa existir em card_brands. | Implementado | 03 |
+| RN0031 | Validar estoque para adição de itens no carrinho | Servidor rejeita quantidade acima do disponível. | Implementado | 01 |
+| RN0033 | Uso de cupom promocional para pagamento | Só cabe um cupom promocional por compra. | Implementado | 05 |
+| RN0034 | Uso de diversos cartões de crédito | Cartão abaixo de R$ 10,00 é recusado no caso de uso. | Implementado | 04, 05 |
+| RN0035 | Uso de cupons junto a cartão de crédito | Valor menor que R$ 10,00 no cartão só quando os cupons deixam restante menor que isso. | Implementado | 05 |
+| RN0036 | Gerar cupom de troca | O troco é gerado e o cupom desnecessário é recusado em qualquer ordem de seleção (o de menor valor é retirado). | Implementado | 06, 08 |
+
+**Requisitos funcionais e não funcionais verificados:** RF0031, RF0032, RF0033, RF0034, RF0035, RF0036, RF0037, RF0038.
+<!-- /gerado:regras-8 -->
+
+## Estrutura dos testes
+
+<!-- gerado:estrutura-8 -->
+Pasta **tests/entrega-8-criacao-pedido/**, um arquivo por cenário (8 arquivos). Cada arquivo tem as configurações no topo, a função rodar com os passos em português e a execução direta. Para rodar todos: **make pedido-all**; um por vez: **make test**, tecla E até a Entrega 8.
+
+<!-- fonte: 10 -->
+| Arquivo | O que o cenário executa |
+|---|---|
+| cenario-01-carrinho-com-varios-livros-e-quantidades.py | Carrinho com mais de um livro e alteração de quantidade |
+| cenario-02-compra-com-endereco-e-cartao-cadastrados.py | Compra com endereço e cartão já cadastrados |
+| cenario-03-compra-com-novo-endereco-e-novo-cartao.py | Compra com novo endereço e novo cartão salvos no perfil |
+| cenario-04-pagamento-com-mais-de-um-cartao.py | Pagamento com mais de um cartão e mínimo de R$ 10,00 por cartão |
+| cenario-05-cartao-e-cupom-com-menos-de-dez-reais.py | Cartão + cupom com menos de R$ 10,00 no cartão |
+| cenario-06-cupons-acima-do-valor-geram-cupom-de-troca.py | Cupons acima do valor da compra geram cupom de troca da diferença |
+| cenario-07-pedido-registrado-apos-finalizar.py | Pedido registrado após finalizar a compra |
+| cenario-08-bloqueio-de-cupom-desnecessario.py | Bloqueio do uso desnecessário de cupons de troca |
+<!-- /gerado:estrutura-8 -->
+
+## Comprovação dos testes
+
+<!-- gerado:comprovacao-8 -->
+**8 de 8 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+
+<!-- fonte: 10 -->
+| Cenário | Requisitos verificados | Resultado | Observação |
+|---|---|---|---|
+| 01 | RF0031, RF0032, RN0031 | Aprovado | — |
+| 02 | RF0033, RF0034, RF0035, RF0036, RF0038 | Aprovado | — |
+| 03 | RF0034, RF0035, RF0036, RN0023, RN0024, RN0025 | Aprovado | — |
+| 04 | RF0036, RN0034 | Aprovado | — |
+| 05 | RF0037, RN0033, RN0034, RN0035 | Aprovado | — |
+| 06 | RF0037, RN0036 | Aprovado | — |
+| 07 | RF0038 | Aprovado | — |
+| 08 | RN0036 | Aprovado | — |
+<!-- /gerado:comprovacao-8 -->
+
+## Tela do sistema: pedidos do cliente
+
+![Meus pedidos e cupons, com o status de cada pedido](img/entrega-08-01-pedidos-do-cliente.png)
+
+# Entrega 10 — Vendas eletrônicas e trocas
+
+20 de outubro de 2026 · Do carrinho ao fim do ciclo de troca, demonstrado por testes automatizados
+
+## Objetivo da entrega
+
+Apresentar o caso de uso de **venda de ponta a ponta**, do carrinho ao fechamento da troca.
+
+- **Cliente:** compra, consulta de pedidos, pedido de troca de um item ou da compra inteira e uso do cupom de troca
+- **Administrador:** despacho (EM TRANSPORTE), confirmação de entrega (ENTREGUE), autorização da troca e recebimento dos itens (TROCADO)
+- **Sistema:** aprovação ou reprovação do pagamento, baixa e reentrada no estoque, bloqueio dos itens do carrinho com prazo e emissão de cupons
+- **Numeração:** o enunciado desta entrega usa códigos de requisito deslocados; os slides usam os códigos do DRS
+- **Fora do escopo:** recusa de troca pelo administrador e estorno no cartão
+
+## Kanban
+
+<!-- kanban: 10 -->
+
+## Regras de negócio da entrega
+
+<!-- gerado:regras-10 -->
+<!-- fonte: 10 -->
+| Regra do DRS | Nome | Como o sistema aplica | Situação no sistema | Cenários |
+|---|---|---|---|---|
+| RN0028 | Validar retorno da operadora de cartão de credito | Baixa de estoque só na compra APROVADA; a operadora é simulada. | Implementado | 01, 05 |
+| RN0033 | Uso de cupom promocional para pagamento | Só cabe um cupom promocional por compra. | Implementado | 03 |
+| RN0034 | Uso de diversos cartões de crédito | Cartão abaixo de R$ 10,00 é recusado no caso de uso. | Implementado | 02 |
+| RN0035 | Uso de cupons junto a cartão de crédito | Valor menor que R$ 10,00 no cartão só quando os cupons deixam restante menor que isso. | Implementado | 03 |
+| RN0036 | Gerar cupom de troca | O troco é gerado e o cupom desnecessário é recusado em qualquer ordem de seleção (o de menor valor é retirado). | Implementado | 04 |
+| RN0037 | Validar Forma de Pagamento para finalização de compra | Valida validade e uso dos cupons; não confere se cupom, cartão e endereço pertencem ao cliente. | Parcial | 01, 05 |
+| RN0038 | Alterar status da compra conforme processo de aprovação de forma de pagamento | APROVADA ou REPROVADA gravadas no pedido e nos itens. | Implementado | 01, 02, 05 |
+| RN0039 | Alterar status da compra para transporte | Status exato EM TRANSPORTE. | Implementado | 07 |
+| RN0040 | Alterar status da compra após entrega | Status exato ENTREGUE. | Implementado | 07 |
+| RN0041 | Gerar pedido de troca | Cria a troca com status EM TROCA; na troca parcial o pedido inteiro também muda. | Implementado | 09, 10 |
+| RN0042 | Alterar status do pedido após recebimento de troca | Troca, pedido e itens passam a TROCADO. | Implementado | 10 |
+| RN0043 | Validação para solicitar troca | Recusado no servidor quando o pedido não está ENTREGUE. | Implementado | 08, 09 |
+| RN0044 | Bloqueio de produtos | Bloqueio e prazo parametrizado existem, mas a expiração só ocorre quando o dono abre o carrinho ou o checkout (não há rotina agendada). | Parcial | 06 |
+| RN0045 | Retirar item do carrinho | Ao desbloquear, o item vai para "Reserva expirada". | Implementado | 06 |
+| RN0046 | Gerar notificação de autorização de troca | Não há notificação gravada: é um aviso derivado do status, visível só em "Meus pedidos". | Parcial | 10 |
+
+**Requisitos funcionais e não funcionais verificados:** RF0031, RF0033, RF0034, RF0035, RF0036, RF0037, RF0038, RF0039, RF0040, RF0041, RF0042, RF0043, RF0044, RF0045, RF0053, RF0054, RNF0042.
+<!-- /gerado:regras-10 -->
+
+## Estrutura dos testes
+
+<!-- gerado:estrutura-10 -->
+Pasta **tests/entrega-10-vendas-e-trocas/**, um arquivo por cenário (11 arquivos). Cada arquivo tem as configurações no topo, a função rodar com os passos em português e a execução direta. Para rodar todos: **make vendas-all**; um por vez: **make test**, tecla E até a Entrega 10.
+
+<!-- fonte: 10 -->
+| Arquivo | O que o cenário executa |
+|---|---|
+| cenario-01-compra-aprovada-com-um-cartao.py | Compra aprovada com um cartão |
+| cenario-02-dois-cartoes-e-minimo-de-dez-reais.py | Dois cartões e bloqueio de valor abaixo de R$ 10,00 |
+| cenario-03-cupom-promocional-e-cartao-abaixo-de-dez-reais.py | Cupom promocional + cartão com menos de R$ 10,00 |
+| cenario-04-cupom-de-troca-maior-que-a-compra.py | Cupom de troca maior que a compra gera cupom da diferença |
+| cenario-05-compra-reprovada-sem-baixa-de-estoque.py | Compra REPROVADA sem baixa de estoque |
+| cenario-06-expiracao-do-bloqueio-no-carrinho.py | Expiração do bloqueio no carrinho |
+| cenario-07-fluxo-do-administrador-ate-entregue.py | APROVADA -> EM TRANSPORTE -> ENTREGUE |
+| cenario-08-troca-bloqueada-em-pedido-nao-entregue.py | Troca bloqueada em pedido que não está ENTREGUE |
+| cenario-09-troca-de-um-item-e-da-compra-inteira.py | Troca de um item e troca da compra inteira |
+| cenario-10-fluxo-completo-da-troca.py | Fluxo completo da troca |
+| cenario-11-uso-do-cupom-de-troca-em-nova-compra.py | Uso do cupom de troca gerado em uma nova compra |
+<!-- /gerado:estrutura-10 -->
+
+## Comprovação dos testes
+
+<!-- gerado:comprovacao-10 -->
+**11 de 11 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+
+<!-- fonte: 10 -->
+| Cenário | Requisitos verificados | Resultado | Observação |
+|---|---|---|---|
+| 01 | RF0031, RF0033, RF0034, RF0035, RF0036, RF0038, RF0053, RN0028, RN0037, RN0038 | Aprovado | — |
+| 02 | RF0036, RN0034, RN0038 | Aprovado | — |
+| 03 | RF0037, RN0033, RN0035 | Aprovado | — |
+| 04 | RF0037, RN0036 | Aprovado | — |
+| 05 | RF0053, RN0028, RN0037, RN0038 | Aprovado | — |
+| 06 | RN0044, RN0045, RNF0042 | Aprovado | — |
+| 07 | RF0039, RF0040, RN0039, RN0040 | Aprovado | — |
+| 08 | RN0043 | Aprovado | — |
+| 09 | RF0041, RN0041, RN0043 | Aprovado | — |
+| 10 | RF0041, RF0042, RF0043, RF0044, RF0045, RF0054, RN0041, RN0042, RN0046 | Aprovado | — |
+| 11 | RF0037, RF0045 | Aprovado | — |
+<!-- /gerado:comprovacao-10 -->
+
+## Tela do sistema: pedidos e trocas
+
+![Pedidos e trocas, na visão do administrador](img/entrega-10-01-pedidos-e-trocas.png)
+
+# Entrega 11 — Análise de vendas
+
+10 de novembro de 2026 · Gráfico de linhas por categoria, demonstrado por testes automatizados
+
+## Objetivo da entrega
+
+Apresentar a **análise do histórico de vendas** em um gráfico de linhas por categoria.
+
+- **Consulta:** por período e por uma ou mais categorias, comparadas no mesmo gráfico
+- **Gráfico:** uma linha por categoria, valor vendido em reais, agrupado por mês
+- **Acesso:** só o perfil administrador
+- **Regra da entrega:** só compras com status ENTREGUE entram no cálculo
+- **Desempenho:** resposta da consulta em até 1 segundo
+- **Não implementado:** exportação dos dados do gráfico, que o enunciado deixou fora do escopo
+
+## Kanban
+
+<!-- kanban: 11 -->
+
+## Regras de negócio da entrega
+
+<!-- gerado:regras-11 -->
+<!-- fonte: 10 -->
+| Regra do DRS | Nome | Como o sistema aplica | Situação no sistema | Cenários |
+|---|---|---|---|---|
+| RN0040 | Alterar status da compra após entrega | Status exato ENTREGUE. | Implementado | 06 |
+
+**Requisitos funcionais e não funcionais verificados:** RF0039, RF0055, RNF0011, RNF0043.
+<!-- /gerado:regras-11 -->
+
+## Estrutura dos testes
+
+<!-- gerado:estrutura-11 -->
+Pasta **tests/entrega-11-analise-vendas/**, um arquivo por cenário (8 arquivos). Cada arquivo tem as configurações no topo, a função rodar com os passos em português e a execução direta. Para rodar todos: **make analise-all**; um por vez: **make test**, tecla E até a Entrega 11.
+
+<!-- fonte: 10 -->
+| Arquivo | O que o cenário executa |
+|---|---|
+| cenario-01-consulta-uma-categoria-periodo.py | Consulta de 1 categoria em período válido (soma ENTREGUE) |
+| cenario-02-comparacao-multiplas-categorias.py | Comparação entre duas ou mais categorias no período |
+| cenario-03-validacao-grafico-linhas-reais-mes.py | Gráfico de linhas com valores em Reais (R$) agrupados por mês |
+| cenario-04-alteracao-datas-atualiza-grafico.py | Alteração da data de início/fim atualizando o gráfico |
+| cenario-05-status-diferente-entregue-ignorado.py | Compras com status diferente de ENTREGUE não contabilizadas |
+| cenario-06-novo-pedido-entregue-reflete-grafico.py | Compra que passa a ENTREGUE refletida na consulta seguinte |
+| cenario-07-controle-acesso-admin-vs-cliente.py | Acesso permitido ao Administrador e negado a outros perfis |
+| cenario-08-tempo-resposta-menor-1-segundo.py | Tempo de resposta da consulta de até 1 segundo |
+<!-- /gerado:estrutura-11 -->
+
+## Comprovação dos testes
+
+<!-- gerado:comprovacao-11 -->
+**8 de 8 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+
+<!-- fonte: 10 -->
+| Cenário | Requisitos verificados | Resultado | Observação |
+|---|---|---|---|
+| 01 | RF0055, RNF0043 | Aprovado | — |
+| 02 | RF0055 | Aprovado | — |
+| 03 | RNF0043 | Aprovado | — |
+| 04 | RF0055 | Aprovado | — |
+| 05 | RF0055 | Aprovado | — |
+| 06 | RF0039, RF0055, RN0040 | Aprovado | — |
+| 07 | — | Aprovado | — |
+| 08 | RNF0011 | Aprovado | — |
+<!-- /gerado:comprovacao-11 -->
+
+## Tela do sistema: análise de vendas
+
+![Análise de vendas de 10/11/2025 a 15/03/2026, categorias Ficção Científica e Fantasia](img/entrega-11-01-analise-de-vendas.png)
+
+# Entrega 12 — Chatbot de recomendação
+
+23 de novembro de 2026 · Recomendação de livros com IA generativa, demonstrada por testes automatizados
+
+## Objetivo da entrega
+
+Apresentar o **chatbot de recomendação** com IA generativa integrado ao catálogo.
+
+- **Recomendação personalizada:** usa o histórico de compras entregues e as categorias preferidas do cliente
+- **Chat:** busca de livros, dúvidas e sugestão de leituras; cada resposta pode ser avaliada como útil ou não útil
+- **Modelo:** modelo local com ajuste fino (Qwen2.5 1.5B, no Ollama) e Gemini 2.5 Flash como alternativa
+- **Treinamento:** o sistema gera o conjunto de dados com vendas e avaliações; o ajuste fino é feito fora do sistema
+- **Limitação:** 3 dos 8 cenários são reprovados; o modelo local é pequeno e não segue bem as preferências, a busca por tema e a lista de livros rejeitados
+
+## Kanban
+
+<!-- kanban: 12 -->
+
+## Requisitos da entrega
+
+<!-- gerado:regras-12 -->
+Os cenários desta entrega não citam regras de negócio (RN) do DRS: a entrega é definida por requisitos funcionais e não funcionais.
+
+**Requisitos funcionais e não funcionais verificados:** RNF0044.
+<!-- /gerado:regras-12 -->
+
+## Estrutura dos testes
+
+<!-- gerado:estrutura-12 -->
+Pasta **tests/entrega-12-chatbot-recomendacao/**, um arquivo por cenário (8 arquivos). Cada arquivo tem as configurações no topo, a função rodar com os passos em português e a execução direta. Para rodar todos: **make chat-all**; um por vez: **make test**, tecla E até a Entrega 12.
+
+<!-- fonte: 10 -->
+| Arquivo | O que o cenário executa |
+|---|---|
+| cenario-01-demonstracao-integracao-ia.py | Integração com IA Generativa (Ollama bookstation-v1 + Fallback Gemini) |
+| cenario-02-recomendacao-personalizada-cliente.py | Recomendação Personalizada Coerente com Histórico e Preferências |
+| cenario-03-recomendacoes-distintas-clientes.py | Recomendações Distintas para Dois Clientes com Perfis Diferentes |
+| cenario-04-ajuda-busca-livros.py | Auxílio na Busca por Livros + Guardrail de Livro Ausente no Catálogo |
+| cenario-05-resposta-duvidas-livros.py | Dúvidas sobre Livros + Memória de Sessão (8 msgs) + Guardrail de Escopo |
+| cenario-06-sugestao-conteudos-relevantes.py | Sugestão de Conteúdos Relevantes e Trilha de Leitura |
+| cenario-07-avaliacao-feedback-util-nao-util.py | Avaliação de Respostas (👍 Útil / 👎 Não Útil) com Persistência |
+| cenario-08-apresentacao-treinamento-ajuste-fino.py | Treinamento / Fine-Tuning Contínuo Incorporando Novos Feedbacks |
+<!-- /gerado:estrutura-12 -->
+
+## Comprovação dos testes
+
+<!-- gerado:comprovacao-12 -->
+**5 de 8 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+
+<!-- fonte: 10 -->
+| Cenário | Requisitos verificados | Resultado | Observação |
+|---|---|---|---|
+| 01 | RNF0044 | Aprovado | — |
+| 02 | RNF0044 | Reprovado | O modelo local recomendou 'O Hobbit' em vez de ficção científica (limite do modelo) |
+| 03 | RNF0044 | Aprovado | — |
+| 04 | RNF0044 | Reprovado | O modelo local não encontrou 'Eu, Robô' na busca por robôs (limite do modelo) |
+| 05 | RNF0044 | Aprovado | — |
+| 06 | RNF0044 | Aprovado | — |
+| 07 | RNF0044 | Aprovado | — |
+| 08 | RNF0044 | Reprovado | O modelo local repetiu '1984' depois da avaliação negativa (limite do modelo) |
+<!-- /gerado:comprovacao-12 -->
+
+## Tela do sistema: assistente de livros
+
+![Assistente de livros aberto no catálogo](img/entrega-12-01-chat.png)
 
 # Entrega 13 — Entrega final
 

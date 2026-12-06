@@ -70,18 +70,69 @@ def blocos():
                 objetivo = c["resumo"].rstrip(".")
                 partes.append(f"- **Cenário {numero}:** {c['titulo'].rstrip('.')}. **Objetivo:** {objetivo}{reqs_c}.")
             partes.append("")
+    saida.update(blocos_por_entrega(casos, reqs))
     saida["cenarios"] = "\n".join(partes).rstrip()
     saida["cenarios-total"] = (f"São **{len(casos)} cenários automatizados** com Selenium, em "
                                f"{len({c['pasta'] for c in casos})} grupos. Todos são executados no vídeo, nesta ordem.")
     return saida
 
 
+ALVOS = {"6": "make clientes-all", "8": "make pedido-all", "10": "make vendas-all", "11": "make analise-all", "12": "make chat-all"}
+
+
+def blocos_por_entrega(casos, reqs):
+    """Trechos regras-N, estrutura-N e comprovacao-N de cada entrega apresentada por testes."""
+    saida = {}
+    info = {r[0]: r for r in reqs}  # o RNF0044 repetido não é regra de negócio; a 1ª ocorrência basta aqui
+    for pasta in gerar_plano_testes.FUNCIONALIDADES:
+        n = re.match(r"entrega-(\d+)", pasta).group(1)
+        da_pasta = [c for c in casos if c["pasta"] == pasta]
+        numero = lambda c: re.search(r"cenario-(\d+)", c["arquivo"].name).group(1)
+        por_req = {}
+        for c in da_pasta:
+            for r in c["requisitos"]:
+                por_req.setdefault(r, []).append(numero(c))
+        # regras de negócio
+        regras = sorted(r for r in por_req if r.startswith("RN") and not r.startswith("RNF") and r in info)
+        outros = sorted(r for r in por_req if r not in regras and r in info)
+        linhas = []
+        if regras:
+            linhas += ["<!-- fonte: 10 -->", "| Regra do DRS | Nome | Como o sistema aplica | Situação no sistema | Cenários |", "|---|---|---|---|---|"]
+            linhas += [f"| {r} | {sem_codigo(info[r][1])} | {sem_codigo(info[r][3])} | {info[r][2]} | {', '.join(por_req[r])} |" for r in regras]
+        else:
+            linhas.append("Os cenários desta entrega não citam regras de negócio (RN) do DRS: a entrega é definida por requisitos funcionais e não funcionais.")
+        if outros:
+            linhas += ["", "**Requisitos funcionais e não funcionais verificados:** " + ", ".join(outros) + "."]
+        saida[f"regras-{n}"] = "\n".join(linhas)
+        # estrutura dos testes
+        linhas = [f"Pasta **tests/{pasta}/**, um arquivo por cenário ({len(da_pasta)} arquivos). Cada arquivo tem as configurações no topo, "
+                  f"a função rodar com os passos em português e a execução direta. Para rodar todos: **{ALVOS.get(n, 'make test')}**; "
+                  f"um por vez: **make test**, tecla E até a Entrega {n}.", "",
+                  "<!-- fonte: 10 -->", "| Arquivo | O que o cenário executa |", "|---|---|"]
+        linhas += [f"| {c['arquivo'].name} | {sem_codigo(c['titulo']).split(': ', 1)[-1]} |" for c in da_pasta]
+        saida[f"estrutura-{n}"] = "\n".join(linhas)
+        # comprovação
+        res = [(c, c["resultado"]) for c in da_pasta]
+        aprovados = sum(1 for _, r in res if r and r["resultado"] == "Aprovado")
+        datas = sorted({r["data"] for _, r in res if r})
+        linhas = [f"**{aprovados} de {len(da_pasta)} cenários aprovados**" + (f" na execução de {', '.join(datas)}" if datas else "")
+                  + ", no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.", "",
+                  "<!-- fonte: 10 -->", "| Cenário | Requisitos verificados | Resultado | Observação |", "|---|---|---|---|"]
+        for c, r in res:
+            obs = (r.get("observacao") or "") if r else ""
+            obs = "" if obs.startswith("Chrome headless") and ";" not in obs else obs.replace("Chrome headless; ", "")
+            linhas.append(f"| {numero(c)} | {', '.join(c['requisitos']) or '—'} | {r['resultado'] if r else 'Não executado'} | {sem_codigo(obs) or '—'} |")
+        saida[f"comprovacao-{n}"] = "\n".join(linhas)
+    return saida
+
+
 def gerar():
     texto = ROTEIRO.read_text(encoding="utf-8")
     for nome, conteudo in blocos().items():
-        padrao = re.compile(rf"(<!-- gerado:{nome} -->\n).*?(\n<!-- /gerado:{nome} -->)", re.S)
+        # o trecho pode estar vazio (marcadores em linhas seguidas) na primeira geração
+        padrao = re.compile(rf"(<!-- gerado:{nome} -->\n)(?:.*?\n)?(<!-- /gerado:{nome} -->)", re.S)
         if padrao.search(texto):
-            texto = padrao.sub(lambda m: m.group(1) + conteudo + m.group(2), texto)
+            texto = padrao.sub(lambda m: m.group(1) + conteudo + "\n" + m.group(2), texto)
     ROTEIRO.write_text(texto, encoding="utf-8")
 
 
