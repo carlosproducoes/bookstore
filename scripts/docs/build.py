@@ -14,6 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gerar_der  # noqa: E402
 import gerar_docx  # noqa: E402
+import gerar_plano_testes  # noqa: E402
+import gerar_final  # noqa: E402
 import gerar_pptx  # noqa: E402
 import gerar_xlsx  # noqa: E402
 
@@ -71,6 +73,7 @@ def main():
                     print(f"⏭️  {fonte}: {motivo}")
                     continue
             elif tipo == "pptx":
+                gerar_final.gerar()  # checklist e lista de cenários da entrega final
                 gerar_pptx.gerar(origem, destino)
                 pasta = SAIDA / HISTORICO
                 if pasta.exists():  # apaga versões de seções que saíram do roteiro
@@ -82,6 +85,8 @@ def main():
             elif tipo == "xlsx":
                 gerar_xlsx.gerar(origem, destino)
             else:
+                if origem.name == "PLANO.md":  # fichas, resumo e matriz saem dos cenários de tests/
+                    gerar_plano_testes.gerar()
                 gerar_docx.gerar(origem, destino)
             print(f"✅ {destino.relative_to(RAIZ)}")
         except Exception as erro:  # mostra qual documento falhou e continua nos demais

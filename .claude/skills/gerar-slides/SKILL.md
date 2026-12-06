@@ -59,3 +59,12 @@ make docs-check  # IDs de requisitos, marcadores de modelo e cenários citados
 ```
 
 Confira cada slide novo por imagem antes de dar por pronto (texto sem transbordar, tabela legível, capturas nítidas). Neste Mac não há Office: `qlmanage -t -s 1100 -o <pasta> <arquivo.pptx>` mostra só o primeiro slide, então reordene uma cópia do arquivo para ver os demais. Abra o arquivo final no PowerPoint antes de enviar.
+
+## Entrega final: trechos gerados
+
+Na seção "Entrega 13", o checklist de requisitos e a lista de cenários ficam entre marcadores `<!-- gerado:NOME -->` ... `<!-- /gerado:NOME -->` e são reescritos por `scripts/docs/gerar_final.py` a cada `make docs`:
+
+- `checklist-resumo`, `checklist-RF`, `checklist-RNF`, `checklist-RN`: de `docs/RASTREABILIDADE.md` (mudou a situação de um requisito, mude lá);
+- `cenarios` e `cenarios-total`: dos arquivos `tests/entrega-*/cenario-*.py` (título, descrição e requisitos do cabeçalho).
+
+Não edite dentro dos marcadores. O marcador de abertura fica no fim do slide anterior, porque o trecho gerado pode criar slides novos.

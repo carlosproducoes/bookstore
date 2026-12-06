@@ -1,7 +1,7 @@
 """
 Captura as telas usadas nos slides, em Chrome headless (Selenium).
 
-Uso: python scripts/docs/capturar_telas.py <conjunto>      conjuntos: prototipo
+Uso: python scripts/docs/capturar_telas.py <conjunto>      conjuntos: prototipo, clientes, sistema
 
 Cada conjunto é uma lista de (arquivo de saída, endereço, ações antes da foto). As imagens
 vão para docs/entregas/fontes/slides/img/ em 1440x810 (16:9, a proporção do slide).
@@ -18,6 +18,7 @@ DESTINO = RAIZ / "docs" / "entregas" / "fontes" / "slides" / "img"
 LARGURA, ALTURA = 1440, 810
 
 PROTOTIPO = (RAIZ / "prototipo").as_uri() + "/"
+SISTEMA = "http://localhost:8080"  # o sistema precisa estar no ar (make up)
 
 # Ações: código JavaScript executado depois de a página carregar (abrir o chat, rolar etc.).
 ABRIR_CHAT = "$('#chatBtn').click(); $('#msg').val('Quero uma ficção científica'); $('#send').click();"
@@ -38,6 +39,17 @@ CONJUNTOS = {
         ("entrega-02-12-pedido-adm.png", PROTOTIPO + "admin/pedido-detalhes.html?id=PED1002", None),
         ("entrega-02-13-trocas-adm.png", PROTOTIPO + "admin/trocas.html", None),
         ("entrega-02-14-dashboard.png", PROTOTIPO + "admin/dashboard.html", None),
+    ],
+    "sistema": [
+        ("entrega-13-01-catalogo.png", SISTEMA + "/customer-home", None),
+    ],
+    "clientes": [
+        ("entrega-06-01-consulta-de-clientes.png", SISTEMA + "/admin/customers", None),
+        ("entrega-06-02-cadastro-de-cliente.png", SISTEMA + "/admin/customers/new", None),
+        ("entrega-06-03-detalhes-do-cliente.png", SISTEMA + "/admin/customers/CLI001", None),
+        ("entrega-06-04-edicao-de-cliente.png", SISTEMA + "/admin/customers/CLI001/edit", None),
+        ("entrega-06-05-enderecos.png", SISTEMA + "/admin/customers/CLI001/addresses", None),
+        ("entrega-06-06-cartoes.png", SISTEMA + "/admin/customers/CLI001/cards", None),
     ],
 }
 

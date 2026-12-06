@@ -2,8 +2,8 @@
 titulo: Documento de Visão de Projeto
 subtitulo: Livraria LES · E-commerce de livros com recomendação por inteligência artificial
 autores: Carlos Gonçalves da Silva Neto · Luiz Felipe Pierre de Carvalho
-versao: 1.0
-data: 12/09/2026
+versao: 1.1
+data: 05/12/2026
 ---
 
 # Documento de Visão de Projeto
@@ -13,6 +13,7 @@ data: 12/09/2026
 | Data | Versão | Descrição | Autor | Revisor | Aprovado por |
 |---|---|---|---|---|---|
 | 12/09/2026 | 1.0 | Primeira versão do documento | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Luiz Felipe Pierre de Carvalho | Rodrigo Rocha Silva |
+| 05/12/2026 | 1.1 | Revisão para a entrega final: documento conferido com o sistema construído | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Luiz Felipe Pierre de Carvalho | — |
 
 ## Página de Assinaturas
 

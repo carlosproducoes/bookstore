@@ -2,11 +2,11 @@
 
 Fonte única da situação de cada requisito do [REQUISITOS.md](REQUISITOS.md). O checklist do PPT, o DVP e o Plano de Testes copiam desta tabela; quando o código mudar, atualize aqui primeiro e rode `make docs`.
 
-- **Apurado em:** 03/12/2026, por leitura do código (commit `3928781`). Nada foi executado nesta apuração: antes da gravação do vídeo, cada linha "Implementado" deve ser conferida com o sistema rodando.
+- **Apurado em:** 03/12/2026, por leitura do código (commit `3928781`). Em 05/12/2026 foram executados os cenários das Entregas 6, 8, 10 e 11 (40 cenários, todos aprovados) e os da Entrega 12 (5 de 8 aprovados; 02, 04 e 08 reprovados por limite do modelo local). Requisito sem cenário na coluna "Cenário" continua apurado só por leitura do código e deve ser conferido com o sistema rodando antes da gravação do vídeo.
 - **Critério:** *Implementado* = a regra é aplicada no servidor e pode ser demonstrada pela tela. *Parcial* = existe, mas falta parte do requisito, ou só existe no banco/na interface. *Não implementado* = não há código que atenda.
 - **Escopo combinado na disciplina:** só o cadastro de clientes tem telas de CRUD; livros, estoque e demais domínios entram por script (`database/populate/`). Por isso os grupos "Cadastro de Livros" e "Controle de estoque" aparecem quase todos como Parcial ou Não implementado.
 
-Abreviações: código Java relativo a `src/main/java/br/com/fatecmogidascruzes/bookstore/`; telas relativas a `src/main/resources/templates/`; **T10** = `tests_presentation/test_roteiro_11_cenarios.py` (cenário N); **E11** = `tests/entrega-11-analise-vendas/`; **E12** = `tests/entrega-12-chatbot-recomendacao/`.
+Abreviações: código Java relativo a `src/main/java/br/com/fatecmogidascruzes/bookstore/`; telas relativas a `src/main/resources/templates/`; **E6** = `tests/entrega-6-crud-clientes/`; **E8** = `tests/entrega-8-criacao-pedido/`; **E10** = `tests/entrega-10-vendas-e-trocas/`; **E11** = `tests/entrega-11-analise-vendas/`; **E12** = `tests/entrega-12-chatbot-recomendacao/`.
 
 ## Resumo
 
@@ -14,12 +14,12 @@ Abreviações: código Java relativo a `src/main/java/br/com/fatecmogidascruzes/
 |---|---|---|---|---|
 | Cadastro de Livros | 2 | 7 | 6 | 15 |
 | Cadastro de Clientes | 19 | 1 | 0 | 20 |
-| Gerenciar Vendas Eletrônicas | 25 | 8 | 0 | 33 |
+| Gerenciar Vendas Eletrônicas | 26 | 7 | 0 | 33 |
 | Controle de estoque | 3 | 5 | 1 | 9 |
 | Análise | 9 | 2 | 1 | 12 |
 | IA generativa | 0 | 1 | 0 | 1 |
 | Geral | 0 | 2 | 0 | 2 |
-| **Total** | **58** | **26** | **8** | **92** |
+| **Total** | **59** | **25** | **8** | **92** |
 
 São 91 identificadores distintos no DRS e 92 linhas, porque o DRS usa `RNF0044` para dois requisitos diferentes (ver "Inconsistências do DRS").
 
@@ -47,64 +47,64 @@ São 91 identificadores distintos no DRS e 92 linhas, porque o DRS usa `RNF0044`
 
 | ID | Nome | Situação | Código | Tela | Cenário | Observação |
 |---|---|---|---|---|---|---|
-| RF0021 | Cadastrar cliente | Implementado | `customer/usecases/CreateCustomer.java`; `customer/controllers/CustomerController.java#store` | `admin/customers/new.html` | — | Dados pessoais, telefone, senha e três endereços em uma transação, validados no servidor. |
-| RF0022 | Alterar cliente | Implementado | `customer/usecases/UpdateCustomer.java`; `CustomerController#update` | `admin/customers/edit.html` | — | Altera os dados cadastrais com checagem de CPF e e-mail duplicados. |
-| RF0023 | Inativar cadastro de cliente | Implementado | `customer/usecases/InactivateCustomer.java`; `CustomerController#inactivate` | `admin/customers/details.html` | — | Grava `is_active = false`; não há reativação. |
-| RF0024 | Consulta de clientes | Implementado | `customer/usecases/FindCustomers.java`; `CustomerRepository#search` | `admin/customers/index.html` | — | Filtros por código, nome, CPF, e-mail e status, combinados ou isolados. |
-| RF0025 | Consulta de transações | Implementado | `order/usecases/FindOrdersByCustomer.java`; `CustomerController#detailsView` | `admin/customers/details.html` | — | O detalhe do cliente lista todos os pedidos; trocas e cupons não aparecem ali. |
-| RF0026 | Cadastro de endereços de entrega | Implementado | `customer/usecases/CreateCustomerAddress.java`; `customer/controllers/AddressController.java` | `admin/customers/addresses/` | — | Vários endereços por cliente, cada um com apelido obrigatório. |
-| RF0027 | Cadastro de cartões de crédito | Implementado | `customer/usecases/CreateCustomerCard.java`, `SetPreferredCustomerCard.java`; `customer/controllers/CardController.java` | `admin/customers/cards/` | — | Vários cartões; sempre há um preferencial. |
-| RF0028 | Alteração apenas de senha | Implementado | `customer/usecases/ChangeCustomerPassword.java`; `CustomerController#changePassword` | `admin/customers/details.html` | — | Formulário próprio de senha, separado da edição de dados. |
-| RNF0031 | Senha forte | Implementado | `CreateCustomer#execute`; `ChangeCustomerPassword#execute` | `fragments/customer-fields.html` | — | Servidor exige 8+ caracteres, maiúscula, minúscula e caractere especial. |
-| RNF0032 | Confirmação de senha | Implementado | `CreateCustomer#execute`; `ChangeCustomerPassword#execute` | `fragments/customer-fields.html` | — | Igualdade entre senha e confirmação checada no servidor. |
+| RF0021 | Cadastrar cliente | Implementado | `customer/usecases/CreateCustomer.java`; `customer/controllers/CustomerController.java#store` | `admin/customers/new.html` | E6 cenário 01 | Dados pessoais, telefone, senha e três endereços em uma transação, validados no servidor. |
+| RF0022 | Alterar cliente | Implementado | `customer/usecases/UpdateCustomer.java`; `CustomerController#update` | `admin/customers/edit.html` | E6 cenário 06 | Altera os dados cadastrais com checagem de CPF e e-mail duplicados. |
+| RF0023 | Inativar cadastro de cliente | Implementado | `customer/usecases/InactivateCustomer.java`; `CustomerController#inactivate` | `admin/customers/details.html` | E6 cenários 11, 12 | Grava `is_active = false`; não há reativação. |
+| RF0024 | Consulta de clientes | Implementado | `customer/usecases/FindCustomers.java`; `CustomerRepository#search` | `admin/customers/index.html` | E6 cenário 05 | Filtros por código, nome, CPF, e-mail e status, combinados ou isolados. |
+| RF0025 | Consulta de transações | Implementado | `order/usecases/FindOrdersByCustomer.java`; `CustomerController#detailsView` | `admin/customers/details.html` | E6 cenário 13 | O detalhe do cliente lista todos os pedidos; trocas e cupons não aparecem ali. |
+| RF0026 | Cadastro de endereços de entrega | Implementado | `customer/usecases/CreateCustomerAddress.java`; `customer/controllers/AddressController.java` | `admin/customers/addresses/` | E6 cenário 08 | Vários endereços por cliente, cada um com apelido obrigatório. |
+| RF0027 | Cadastro de cartões de crédito | Implementado | `customer/usecases/CreateCustomerCard.java`, `SetPreferredCustomerCard.java`; `customer/controllers/CardController.java` | `admin/customers/cards/` | E6 cenário 10 | Vários cartões; sempre há um preferencial. |
+| RF0028 | Alteração apenas de senha | Implementado | `customer/usecases/ChangeCustomerPassword.java`; `CustomerController#changePassword` | `admin/customers/details.html` | E6 cenário 07 | Formulário próprio de senha, separado da edição de dados. |
+| RNF0031 | Senha forte | Implementado | `CreateCustomer#execute`; `ChangeCustomerPassword#execute` | `fragments/customer-fields.html` | E6 cenários 03, 07 | Servidor exige 8+ caracteres, maiúscula, minúscula e caractere especial. |
+| RNF0032 | Confirmação de senha | Implementado | `CreateCustomer#execute`; `ChangeCustomerPassword#execute` | `fragments/customer-fields.html` | E6 cenários 03, 07 | Igualdade entre senha e confirmação checada no servidor. |
 | RNF0033 | Senha criptografada | Implementado | `BCryptPasswordEncoder` em `CreateCustomer` e `ChangeCustomerPassword` | — | — | Senha gravada como hash BCrypt, inclusive na carga. |
-| RNF0034 | Alteração apenas de endereços | Implementado | `CreateCustomerAddress`, `UpdateCustomerAddress`, `DeleteCustomerAddress` | `admin/customers/addresses/` | — | Endereços têm CRUD próprio, sem tocar nos demais dados. |
-| RNF0035 | Código de cliente | Implementado | `CreateCustomer#execute`; `uk_customers_code` | `admin/customers/index.html` | — | Código gerado no servidor e único no banco. |
-| RN0021 | Cadastro de endereço de cobrança | Implementado | `CreateCustomer#execute`; `DeleteCustomerAddress#execute`; `UpdateCustomerAddress#execute` | `admin/customers/new.html` | — | O cadastro sempre cria um endereço de cobrança e o servidor impede excluir o último. |
-| RN0022 | Cadastro de endereço de entrega | Implementado | idem RN0021 | `admin/customers/new.html` | — | Mesma garantia, para o tipo entrega. |
-| RN0023 | Composição do registro de endereços | Implementado | `CreateCustomerAddress.AddressData#validate`; `customer/entities/CustomerAddress.java` | `fragments/address-fields.html` | — | Campos obrigatórios validados no servidor; País é fixo em "Brasil". |
-| RN0024 | Composição do registro de cartões de crédito | Implementado | `CreateCustomerCard#validate`; `UpdateCustomerCard.java` | `fragments/card-fields.html` | — | Número, nome impresso, bandeira e código de segurança exigidos no servidor. |
-| RN0025 | Bandeiras permitidas para registro de cartões de crédito | Implementado | `CreateCustomerCard#validate`; `FindCardBrands.java` | `admin/customers/cards/form.html` | — | A bandeira precisa existir em `card_brands`. |
-| RN0026 | Dados obrigatórios para o cadastro de um cliente | Implementado | `CustomerController.CustomerForm`; `CreateCustomer#execute` | `admin/customers/new.html` | — | Todos os dados obrigatórios validados no servidor; o dígito verificador do CPF não é conferido. |
+| RNF0034 | Alteração apenas de endereços | Implementado | `CreateCustomerAddress`, `UpdateCustomerAddress`, `DeleteCustomerAddress` | `admin/customers/addresses/` | E6 cenário 08 | Endereços têm CRUD próprio, sem tocar nos demais dados. |
+| RNF0035 | Código de cliente | Implementado | `CreateCustomer#execute`; `uk_customers_code` | `admin/customers/index.html` | E6 cenário 01 | Código gerado no servidor e único no banco. |
+| RN0021 | Cadastro de endereço de cobrança | Implementado | `CreateCustomer#execute`; `DeleteCustomerAddress#execute`; `UpdateCustomerAddress#execute` | `admin/customers/new.html` | E6 cenários 01, 09 | O cadastro sempre cria um endereço de cobrança e o servidor impede excluir o último. |
+| RN0022 | Cadastro de endereço de entrega | Implementado | idem RN0021 | `admin/customers/new.html` | E6 cenário 01 | Mesma garantia, para o tipo entrega. |
+| RN0023 | Composição do registro de endereços | Implementado | `CreateCustomerAddress.AddressData#validate`; `customer/entities/CustomerAddress.java` | `fragments/address-fields.html` | E8 cenário 03 | Campos obrigatórios validados no servidor; País é fixo em "Brasil". |
+| RN0024 | Composição do registro de cartões de crédito | Implementado | `CreateCustomerCard#validate`; `UpdateCustomerCard.java` | `fragments/card-fields.html` | E8 cenário 03 | Número, nome impresso, bandeira e código de segurança exigidos no servidor. |
+| RN0025 | Bandeiras permitidas para registro de cartões de crédito | Implementado | `CreateCustomerCard#validate`; `FindCardBrands.java` | `admin/customers/cards/form.html` | E8 cenário 03 | A bandeira precisa existir em `card_brands`. |
+| RN0026 | Dados obrigatórios para o cadastro de um cliente | Implementado | `CustomerController.CustomerForm`; `CreateCustomer#execute` | `admin/customers/new.html` | E6 cenários 01, 02, 04 | Todos os dados obrigatórios validados no servidor; o dígito verificador do CPF não é conferido. |
 | RN0027 | Ranking de cliente | Parcial | `Customer.ranking` | `admin/customers/details.html` | — | A coluna existe e é exibida, mas nenhum código calcula o ranking: fica 0 para todos. |
 
 ## Gerenciar Vendas Eletrônicas
 
 | ID | Nome | Situação | Código | Tela | Cenário | Observação |
 |---|---|---|---|---|---|---|
-| RF0031 | Gerenciar carrinho de compra | Implementado | `checkout/usecases/AddBookToCart.java`, `UpdateCartItemQuantity.java`, `RemoveCartItem.java`, `GetCart.java` | `customer-cart.html` | T10 c.1, c.6 | Adicionar, alterar, excluir e visualizar persistem em `carts`/`cart_items`. |
-| RF0032 | Definir quantidade de itens no para o carrinho | Implementado | `AddBookToCart#execute`; `UpdateCartItemQuantity#execute` | `customer-book-details.html`, `customer-cart.html` | — | Quantidade editável no detalhe do livro e no carrinho. |
-| RF0033 | Realizar compra | Implementado | `order/usecases/CreateOrder.java`; `order/controllers/OrderController.java#createOrder` | `customer-checkout.html`, `order-success.html` | T10 c.1 | Pedido criado a partir dos itens ativos do carrinho. |
-| RF0034 | Calcular frete | Parcial | `CreateOrder#execute`; `checkout/controllers/CheckoutController.java`; `CheckoutApiController.java` | `customer-checkout.html` | — | Frete fixo por UF (SP R$ 10, demais R$ 20); não considera os itens. O carrinho mostra R$ 15 estimado. |
-| RF0035 | Selecionar endereço de entrega | Parcial | `CheckoutController#selectAddress`, `#addAddress` | `customer-checkout.html` | — | Seleção e cadastro funcionam, mas o endereço novo é sempre gravado no perfil, mesmo sem marcar "salvar". |
-| RF0036 | Selecionar forma de pagamento | Implementado | `CheckoutController#addCard`, `#updateCardPayment`, `#applyCoupons`; `checkout/dto/CheckoutSession.java` | `customer-checkout.html` | T10 c.2, c.3, c.4 | Cartões do perfil, cartão novo com opção de salvar e cupons. |
-| RF0037 | Uso de cupom para pagamento | Implementado | `CreateOrder#execute` | `customer-checkout.html` | T10 c.3, c.4, c.11 | Combina cupom promocional, cupons de troca e cartões. |
-| RF0038 | Finalizar Compra | Parcial | `CreateOrder#execute` | `customer-checkout.html`, `order-success.html` | T10 c.1 | EM PROCESSAMENTO só existe dentro da transação: a tela já mostra APROVADA ou REPROVADA. |
-| RF0039 | Despachar produtos para entrega | Implementado | `order/usecases/UpdateOrderStatus.java#dispatchOrder`; `order/controllers/AdminOrderController.java` | `admin/orders/index.html` | T10 c.7 | Só APROVADA → EM TRANSPORTE. |
-| RF0040 | Produtos entregues | Implementado | `UpdateOrderStatus#confirmDelivery` | `admin/orders/index.html` | T10 c.7; E11 cenário 06 | Só EM TRANSPORTE → ENTREGUE. |
-| RF0041 | Solicitar troca | Implementado | `order/usecases/RequestExchange.java`; `OrderController#requestOrderExchange` | `customer-orders.html` | T10 c.9 | Troca de um item (com quantidade) ou do pedido inteiro. |
-| RF0042 | Autorizar trocas | Implementado | `order/usecases/ManageExchange.java#authorizeExchange` | `admin/orders/index.html` | T10 c.10 | Só EM TROCA → TROCA AUTORIZADA. |
-| RF0043 | Visualização de trocas | Implementado | `AdminOrderController#listOrdersAndExchanges`; `order/repositories/ExchangeRepository.java` | `admin/orders/index.html` | T10 c.10 | Lista todas as trocas e filtra por situação. |
-| RF0044 | Confirmar recebimento de itens para troca | Parcial | `ManageExchange#confirmReceipt`; `AdminOrderController#confirmReceipt` | `admin/orders/index.html` | T10 c.10 | Defeito: desmarcar "retornar ao estoque" não tem efeito, o item sempre volta (`defaultValue = "true"`). |
-| RF0045 | Gerar cupom de troca após recebimento de itens | Implementado | `ManageExchange#confirmReceipt` | `customer-orders.html`, `customer-checkout.html` | T10 c.10, c.11 | Cupom no valor dos itens trocados, disponível ao cliente. |
-| RNF0042 | Apresentar itens retirados do carrinho | Implementado | `checkout/entities/Cart.java#getExpiredItems`; `GetCart#restoreExpiredItems` | `customer-cart.html` | T10 c.6 | Itens expirados listados, compra desabilitada e readição disponível. |
-| RN0028 | Validar retorno da operadora de cartão de credito | Implementado | `CreateOrder#execute` | `order-success.html` | T10 c.5 | Baixa de estoque só na compra APROVADA; a operadora é simulada. |
-| RN0031 | Validar estoque para adição de itens no carrinho | Implementado | `AddBookToCart#execute`; `Book#getAvailableStock` | `customer-book-details.html`, `customer-cart.html` | — | Servidor rejeita quantidade acima do disponível. |
+| RF0031 | Gerenciar carrinho de compra | Implementado | `checkout/usecases/AddBookToCart.java`, `UpdateCartItemQuantity.java`, `RemoveCartItem.java`, `GetCart.java` | `customer-cart.html` | E8 cenário 01; E10 cenário 01 | Adicionar, alterar, excluir e visualizar persistem em `carts`/`cart_items`. |
+| RF0032 | Definir quantidade de itens no para o carrinho | Implementado | `AddBookToCart#execute`; `UpdateCartItemQuantity#execute` | `customer-book-details.html`, `customer-cart.html` | E8 cenário 01 | Quantidade editável no detalhe do livro e no carrinho. |
+| RF0033 | Realizar compra | Implementado | `order/usecases/CreateOrder.java`; `order/controllers/OrderController.java#createOrder` | `customer-checkout.html`, `order-success.html` | E8 cenário 02; E10 cenário 01 | Pedido criado a partir dos itens ativos do carrinho. |
+| RF0034 | Calcular frete | Parcial | `CreateOrder#execute`; `checkout/controllers/CheckoutController.java`; `CheckoutApiController.java` | `customer-checkout.html` | E8 cenários 02, 03; E10 cenário 01 | Frete fixo por UF (SP R$ 10, demais R$ 20); não considera os itens. O carrinho mostra R$ 15 estimado. |
+| RF0035 | Selecionar endereço de entrega | Parcial | `CheckoutController#selectAddress`, `#addAddress` | `customer-checkout.html` | E8 cenários 02, 03; E10 cenário 01 | Seleção e cadastro funcionam, mas o endereço novo é sempre gravado no perfil, mesmo sem marcar "salvar". |
+| RF0036 | Selecionar forma de pagamento | Implementado | `CheckoutController#addCard`, `#updateCardPayment`, `#applyCoupons`; `checkout/dto/CheckoutSession.java` | `customer-checkout.html` | E8 cenários 02, 03, 04; E10 cenários 01, 02 | Cartões do perfil, cartão novo com opção de salvar e cupons. |
+| RF0037 | Uso de cupom para pagamento | Implementado | `CreateOrder#execute` | `customer-checkout.html` | E8 cenários 05, 06; E10 cenários 03, 04, 11 | Combina cupom promocional, cupons de troca e cartões. |
+| RF0038 | Finalizar Compra | Parcial | `CreateOrder#execute` | `customer-checkout.html`, `order-success.html` | E8 cenários 02, 07; E10 cenário 01 | EM PROCESSAMENTO só existe dentro da transação: a tela já mostra APROVADA ou REPROVADA. |
+| RF0039 | Despachar produtos para entrega | Implementado | `order/usecases/UpdateOrderStatus.java#dispatchOrder`; `order/controllers/AdminOrderController.java` | `admin/orders/index.html` | E10 cenário 07 | Só APROVADA → EM TRANSPORTE. |
+| RF0040 | Produtos entregues | Implementado | `UpdateOrderStatus#confirmDelivery` | `admin/orders/index.html` | E10 cenário 07; E11 cenário 06 | Só EM TRANSPORTE → ENTREGUE. |
+| RF0041 | Solicitar troca | Implementado | `order/usecases/RequestExchange.java`; `OrderController#requestOrderExchange` | `customer-orders.html` | E10 cenários 09, 10 | Troca de um item (com quantidade) ou do pedido inteiro. |
+| RF0042 | Autorizar trocas | Implementado | `order/usecases/ManageExchange.java#authorizeExchange` | `admin/orders/index.html` | E10 cenário 10 | Só EM TROCA → TROCA AUTORIZADA. |
+| RF0043 | Visualização de trocas | Implementado | `AdminOrderController#listOrdersAndExchanges`; `order/repositories/ExchangeRepository.java` | `admin/orders/index.html` | E10 cenário 10 | Lista todas as trocas e filtra por situação. |
+| RF0044 | Confirmar recebimento de itens para troca | Parcial | `ManageExchange#confirmReceipt`; `AdminOrderController#confirmReceipt` | `admin/orders/index.html` | E10 cenário 10 | Defeito: desmarcar "retornar ao estoque" não tem efeito, o item sempre volta (`defaultValue = "true"`). |
+| RF0045 | Gerar cupom de troca após recebimento de itens | Implementado | `ManageExchange#confirmReceipt` | `customer-orders.html`, `customer-checkout.html` | E10 cenários 10, 11 | Cupom no valor dos itens trocados, disponível ao cliente. |
+| RNF0042 | Apresentar itens retirados do carrinho | Implementado | `checkout/entities/Cart.java#getExpiredItems`; `GetCart#restoreExpiredItems` | `customer-cart.html` | E10 cenário 06 | Itens expirados listados, compra desabilitada e readição disponível. |
+| RN0028 | Validar retorno da operadora de cartão de credito | Implementado | `CreateOrder#execute` | `order-success.html` | E10 cenários 01, 05 | Baixa de estoque só na compra APROVADA; a operadora é simulada. |
+| RN0031 | Validar estoque para adição de itens no carrinho | Implementado | `AddBookToCart#execute`; `Book#getAvailableStock` | `customer-book-details.html`, `customer-cart.html` | E8 cenário 01 | Servidor rejeita quantidade acima do disponível. |
 | RN0032 | Validar estoque para compra | Implementado | `GetCart#revalidateCartStock` | `customer-checkout.html`, `customer-cart.html` | — | Ajusta a quantidade ou remove o item e avisa o usuário. |
-| RN0033 | Uso de cupom promocional para pagamento | Implementado | `CheckoutSession.promotionalCouponId`; `CreateOrder#execute` | `customer-checkout.html` | T10 c.3 | Só cabe um cupom promocional por compra. |
-| RN0034 | Uso de diversos cartões de crédito | Implementado | `CreateOrder#execute`; `CheckoutApiController#calculateSummary` | `customer-checkout.html` | T10 c.2 | Cartão abaixo de R$ 10,00 é recusado no caso de uso. |
-| RN0035 | Uso de cupons junto a cartão de crédito | Implementado | `CreateOrder#execute` | `customer-checkout.html` | T10 c.3 | Valor menor que R$ 10,00 no cartão só quando os cupons deixam restante menor que isso. |
-| RN0036 | Gerar cupom de troca | Parcial | `CreateOrder#execute` | `customer-checkout.html`, `customer-orders.html` | T10 c.4 | O troco é gerado, mas o bloqueio de cupom desnecessário depende da ordem de seleção. |
-| RN0037 | Validar Forma de Pagamento para finalização de compra | Parcial | `CreateOrder#execute` | `customer-checkout.html` | T10 c.5 | Valida validade e uso dos cupons; não confere se cupom, cartão e endereço pertencem ao cliente. |
-| RN0038 | Alterar status da compra conforme processo de aprovação de forma de pagamento | Implementado | `CreateOrder#execute` | `order-success.html` | T10 c.1, c.5 | APROVADA ou REPROVADA gravadas no pedido e nos itens. |
-| RN0039 | Alterar status da compra para transporte | Implementado | `UpdateOrderStatus#dispatchOrder` | `admin/orders/index.html` | T10 c.7 | Status exato EM TRANSPORTE. |
-| RN0040 | Alterar status da compra após entrega | Implementado | `UpdateOrderStatus#confirmDelivery` | `admin/orders/index.html` | T10 c.7; E11 cenário 06 | Status exato ENTREGUE. |
-| RN0041 | Gerar pedido de troca | Implementado | `RequestExchange#execute`; `order/entities/Exchange.java` | `customer-orders.html` | T10 c.9 | Cria a troca com status EM TROCA; na troca parcial o pedido inteiro também muda. |
-| RN0042 | Alterar status do pedido após recebimento de troca | Implementado | `ManageExchange#confirmReceipt` | `admin/orders/index.html` | T10 c.10 | Troca, pedido e itens passam a TROCADO. |
-| RN0043 | Validação para solicitar troca | Implementado | `RequestExchange#execute` | `customer-orders.html` | T10 c.8 | Recusado no servidor quando o pedido não está ENTREGUE. |
-| RN0044 | Bloqueio de produtos | Parcial | `AddBookToCart#execute`; `GetCart#execute`; `Book.blockedStock` | `customer-cart.html` | T10 c.6 | Bloqueio e prazo parametrizado existem, mas a expiração só ocorre quando o dono abre o carrinho ou o checkout (não há rotina agendada). |
-| RN0045 | Retirar item do carrinho | Implementado | `GetCart#execute`; `Cart#getActiveItems` | `customer-cart.html` | T10 c.6 | Ao desbloquear, o item vai para "Reserva expirada". |
-| RN0046 | Gerar notificação de autorização de troca | Parcial | `OrderController#myOrders` | `customer-orders.html` | T10 c.10 | Não há notificação gravada: é um aviso derivado do status, visível só em "Meus pedidos". |
+| RN0033 | Uso de cupom promocional para pagamento | Implementado | `CheckoutSession.promotionalCouponId`; `CreateOrder#execute` | `customer-checkout.html` | E8 cenário 05; E10 cenário 03 | Só cabe um cupom promocional por compra. |
+| RN0034 | Uso de diversos cartões de crédito | Implementado | `CreateOrder#execute`; `CheckoutApiController#calculateSummary` | `customer-checkout.html` | E8 cenários 04, 05; E10 cenário 02 | Cartão abaixo de R$ 10,00 é recusado no caso de uso. |
+| RN0035 | Uso de cupons junto a cartão de crédito | Implementado | `CreateOrder#execute` | `customer-checkout.html` | E8 cenário 05; E10 cenário 03 | Valor menor que R$ 10,00 no cartão só quando os cupons deixam restante menor que isso. |
+| RN0036 | Gerar cupom de troca | Implementado | `CreateOrder#execute`; `CheckoutApiController#calculateSummary` | `customer-checkout.html`, `customer-orders.html` | E8 cenários 06, 08; E10 cenário 04 | O troco é gerado e o cupom desnecessário é recusado em qualquer ordem de seleção (o de menor valor é retirado). |
+| RN0037 | Validar Forma de Pagamento para finalização de compra | Parcial | `CreateOrder#execute` | `customer-checkout.html` | E10 cenários 01, 05 | Valida validade e uso dos cupons; não confere se cupom, cartão e endereço pertencem ao cliente. |
+| RN0038 | Alterar status da compra conforme processo de aprovação de forma de pagamento | Implementado | `CreateOrder#execute` | `order-success.html` | E10 cenários 01, 02, 05 | APROVADA ou REPROVADA gravadas no pedido e nos itens. |
+| RN0039 | Alterar status da compra para transporte | Implementado | `UpdateOrderStatus#dispatchOrder` | `admin/orders/index.html` | E10 cenário 07 | Status exato EM TRANSPORTE. |
+| RN0040 | Alterar status da compra após entrega | Implementado | `UpdateOrderStatus#confirmDelivery` | `admin/orders/index.html` | E10 cenário 07; E11 cenário 06 | Status exato ENTREGUE. |
+| RN0041 | Gerar pedido de troca | Implementado | `RequestExchange#execute`; `order/entities/Exchange.java` | `customer-orders.html` | E10 cenários 09, 10 | Cria a troca com status EM TROCA; na troca parcial o pedido inteiro também muda. |
+| RN0042 | Alterar status do pedido após recebimento de troca | Implementado | `ManageExchange#confirmReceipt` | `admin/orders/index.html` | E10 cenário 10 | Troca, pedido e itens passam a TROCADO. |
+| RN0043 | Validação para solicitar troca | Implementado | `RequestExchange#execute` | `customer-orders.html` | E10 cenários 08, 09 | Recusado no servidor quando o pedido não está ENTREGUE. |
+| RN0044 | Bloqueio de produtos | Parcial | `AddBookToCart#execute`; `GetCart#execute`; `Book.blockedStock` | `customer-cart.html` | E10 cenário 06 | Bloqueio e prazo parametrizado existem, mas a expiração só ocorre quando o dono abre o carrinho ou o checkout (não há rotina agendada). |
+| RN0045 | Retirar item do carrinho | Implementado | `GetCart#execute`; `Cart#getActiveItems` | `customer-cart.html` | E10 cenário 06 | Ao desbloquear, o item vai para "Reserva expirada". |
+| RN0046 | Gerar notificação de autorização de troca | Parcial | `OrderController#myOrders` | `customer-orders.html` | E10 cenário 10 | Não há notificação gravada: é um aviso derivado do status, visível só em "Meus pedidos". |
 
 ## Controle de estoque
 
@@ -112,8 +112,8 @@ São 91 identificadores distintos no DRS e 92 linhas, porque o DRS usa `RNF0044`
 |---|---|---|---|---|---|---|
 | RF0051 | Realizar entrada em estoque | Parcial | `catalog/entities/InventoryEntry.java`; `database/populate/021_populate_inventory_entries_table.sql` | — | — | Só tabela, entidade e carga; não há tela de entrada. |
 | RF0052 | Calcular valor de venda | Implementado | `Book#getSellingPrice` | `customer-book-details.html` | — | Custo + margem do grupo de precificação, calculado no servidor e usado no pedido. |
-| RF0053 | Dar baixa em estoque | Implementado | `CreateOrder#execute` | `customer-book-details.html` | T10 c.1, c.5 | Compra aprovada desconta das entradas mais antigas; os cenários não conferem o número em estoque. |
-| RF0054 | Realizar reentrada em estoque | Implementado | `ManageExchange#confirmReceipt` | `admin/orders/index.html` | T10 c.10 | A quantidade trocada é somada à entrada mais antiga do livro. |
+| RF0053 | Dar baixa em estoque | Implementado | `CreateOrder#execute` | `customer-book-details.html` | E10 cenários 01, 05 | Compra aprovada desconta das entradas mais antigas; o cenário 01 da Entrega 10 confere o estoque antes e depois. |
+| RF0054 | Realizar reentrada em estoque | Implementado | `ManageExchange#confirmReceipt` | `admin/orders/index.html` | E10 cenário 10 | A quantidade trocada é somada à entrada mais antiga do livro. |
 | RN0050 | Validar dados de estoque | Parcial | `database/create/021_create_inventory_entries_table.sql` | — | — | Quantidade, custo e data são NOT NULL; livro e fornecedor aceitam NULL e não há entrada pela aplicação. |
 | RN0051 | Definir valor de item com diferentes custos | Parcial | `Book#getSellingPrice` | `customer-book-details.html` | — | Usa o maior custo entre as entradas, mas a carga tem uma única entrada por livro. |
 | RN0061 | Quantidade de itens | Não implementado | — | — | — | Não há validação nem restrição no banco contra quantidade zero. |
@@ -167,8 +167,8 @@ Registradas aqui e não resolvidas por suposição; devem ir para a seção de r
 | Entrega | Onde | Quantidade | Padrão `tests/entrega-N/cenario-XX` |
 |---|---|---|---|
 | 2 — Protótipo | — | 0 | — |
-| 6 — CRUD de clientes | — | 0 | — |
-| 8 — Criação de pedido | — | 0 | — |
-| 10 — Vendas e trocas | `tests_presentation/test_roteiro_11_cenarios.py` | 11 | Não (arquivo único, pendente de migração) |
+| 6 — CRUD de clientes | `tests/entrega-6-crud-clientes/` | 13 | Sim |
+| 8 — Criação de pedido | `tests/entrega-8-criacao-pedido/` | 8 | Sim |
+| 10 — Vendas e trocas | `tests/entrega-10-vendas-e-trocas/` | 11 | Sim |
 | 11 — Análise de vendas | `tests/entrega-11-analise-vendas/` | 8 | Sim |
 | 12 — Chatbot | `tests/entrega-12-chatbot-recomendacao/` | 8 | Sim |

@@ -2,7 +2,7 @@
 
 - **Tipo:** apresentação presencial, com PPT atualizado · **Situação no Teams:** Em atraso
 - **Enunciado:** `docs/LISTA DE ENTREGAS.md`, seção 6
-- **Plano escrito em:** 05/12/2026
+- **Plano escrito em:** 05/12/2026 · **Executado em:** 05/12/2026
 
 ## Exigências do enunciado
 
@@ -61,9 +61,28 @@
 
 ## Pendências que dependem de você
 
-1. **O sistema precisa estar no ar** para eu escrever e rodar os cenários: `! make up` (Docker). Se já estiver rodando, sigo direto.
-2. **Excluir cliente com pedidos:** se o banco recusar a exclusão por chave estrangeira, o cenário 12 usa um cliente recém-criado, sem pedidos. Confirma?
-3. **Prazo:** são 13 cenários novos e a entrega final vence hoje às 23:59. Se preferir, reduzo para os 7 essenciais (01, 03, 05, 06, 08, 11, 12) e sigo para as Entregas 7 a 13.
+Respondidas em 05/12/2026:
+
+| Pendência | Resposta |
+|---|---|
+| Quantidade de cenários | O enunciado não dá número; pede todos os RFs e as principais validações. Ficaram os 13. |
+| Excluir cliente | Usa um cliente recém-criado, sem pedidos |
+| Aprovação por entrega | Seguir pelas Entregas 6 a 13 sem parar em cada plano |
+
+## Execução (05/12/2026)
+
+- `tests/base.py`: bloco "Entrega 6 (CRUD de clientes)" com as funções em português (preencher, selecionar, confirmar em dois cliques, ler mensagens e erros, cadastrar e consultar cliente).
+- `tests/entrega-6-crud-clientes/`: 13 cenários. **Os 13 passaram** em Chrome headless contra o sistema no ar (Docker), em 05/12/2026.
+- `tests/menu.py`: a tecla `E` alterna entre as Entregas 12, 11 e 6; `make clientes-all` roda os 13.
+- Slides: seção "Entrega 6 — CRUD de clientes" (requisitos por operação, cenário × requisito e seis capturas das telas reais, conjunto `clientes` de `scripts/docs/capturar_telas.py`).
+- `docs/RASTREABILIDADE.md`: coluna Cenário preenchida para 18 requisitos.
+
+Achados ao escrever os cenários (o sistema não foi alterado):
+
+- O código do cliente novo tem o formato `C-XXXXXXXX`; os da carga inicial, `CLI001`. Os dois são únicos (RNF0035).
+- O botão "Excluir cliente" só aparece para cliente INATIVO: é assim que o sistema distingue inativar de excluir.
+- **Defeito de marcação:** em `admin/customers/edit.html` os campos nome, CPF, e-mail, DDD e telefone saem com `id` igual ao código do cliente (ids repetidos), e o mesmo acontece com as etiquetas de status na lista de pedidos dos detalhes. A tela funciona, mas o rótulo não fica ligado ao campo. Os cenários localizam esses campos pelo atributo `name`.
+- Os cenários deixam clientes de teste no banco; `make db:reset` limpa.
 
 ## Verificação
 

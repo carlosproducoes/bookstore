@@ -12,14 +12,14 @@ Fluxo: escrever o plano → aprovar → executar as seções (b) e (c) → atual
 | 3 | PPT atualizado | 25/08/2026 | [entrega-03-ppt-atualizado.md](entrega-03-ppt-atualizado.md) | Concluída |
 | 4 | Estimativa | 05/09/2026 | [entrega-04-estimativa.md](entrega-04-estimativa.md) | Concluída (horas a revisar) |
 | 5 | Documento de Visão de Projeto (DVP) | 12/09/2026 | [entrega-05-dvp.md](entrega-05-dvp.md) | Concluída |
-| 6 | CRUD completo de clientes | 22/09/2026 | [entrega-06-crud-clientes.md](entrega-06-crud-clientes.md) | Plano criado |
-| 7 | Especificação de caso de uso: Gestão de Vendas | 29/09/2026 | — | Pendente |
-| 8 | Criação de pedido | 06/10/2026 | — | Pendente |
-| 9 | Plano de Testes | 17/10/2026 | — | Pendente |
-| 10 | UC Gerenciar Vendas Eletrônicas | 20/10/2026 | — | Pendente |
-| 11 | Análise de vendas (gráfico de linhas) | 10/11/2026 | — | Pendente |
-| 12 | Chatbot de recomendação com IA | 23/11/2026 | — | Pendente |
-| 13 | Entrega final | 05/12/2026 | — | Pendente |
+| 6 | CRUD completo de clientes | 22/09/2026 | [entrega-06-crud-clientes.md](entrega-06-crud-clientes.md) | Concluída |
+| 7 | Especificação de caso de uso: Gestão de Vendas | 29/09/2026 | [entrega-07-caso-de-uso.md](entrega-07-caso-de-uso.md) | Concluída |
+| 8 | Criação de pedido | 06/10/2026 | [entrega-08-criacao-pedido.md](entrega-08-criacao-pedido.md) | Concluída (EM PROCESSAMENTO não aparece na tela) |
+| 9 | Plano de Testes | 17/10/2026 | [entrega-09-plano-de-testes.md](entrega-09-plano-de-testes.md) | Concluída (falta a divisão de responsáveis) |
+| 10 | UC Gerenciar Vendas Eletrônicas | 20/10/2026 | [entrega-10-vendas-e-trocas.md](entrega-10-vendas-e-trocas.md) | Concluída |
+| 11 | Análise de vendas (gráfico de linhas) | 10/11/2026 | [entrega-11-analise-vendas.md](entrega-11-analise-vendas.md) | Concluída |
+| 12 | Chatbot de recomendação com IA | 23/11/2026 | [entrega-12-chatbot.md](entrega-12-chatbot.md) | Diagnosticada: 5 de 8 cenários passam; 02, 04 e 08 falham por limite do modelo local |
+| 13 | Entrega final | 05/12/2026 | [entrega-13-entrega-final.md](entrega-13-entrega-final.md) | Artefatos gerados; falta o vídeo, o commit e as pendências do grupo |
 
 ## Onde fica cada coisa
 

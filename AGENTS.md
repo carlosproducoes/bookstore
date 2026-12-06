@@ -116,6 +116,7 @@ Slides, estimativa, DVP, caso de uso e plano de testes ficam em [docs/entregas/]
 3. [docs/RASTREABILIDADE.md](docs/RASTREABILIDADE.md) é a única fonte da situação de cada requisito (Implementado / Parcial / Não implementado). Checklist do PPT, DVP e Plano de Testes copiam dela; mudou o código, atualize a tabela primeiro.
 4. Fatos saem do repositório. O que depende de decisão do grupo fica como `[PENDENTE: ...]`; nenhum requisito fora do `REQUISITOS.md` é citado. `make docs-check` confere isso.
 5. A aparência dos documentos é definida só em `scripts/docs/tema.py`; os geradores (`gerar_docx.py`, `gerar_pptx.py`, `gerar_xlsx.py`) ficam em `scripts/docs/`.
+6. Trechos entre `<!-- gerado:NOME -->` e `<!-- /gerado:NOME -->` (fichas e matriz do Plano de Testes; checklist e cenários dos slides finais) são reescritos por `make docs` a partir de `tests/` e de `docs/RASTREABILIDADE.md`: nunca edite dentro deles.
 
 ## Testes Automatizados (Selenium para Apresentação)
 
@@ -132,7 +133,9 @@ Os testes automatizados deste projeto têm como objetivo **apresentar os cenári
      - `tests/entrega-6-crud-clientes/` *(Atividade 6 - Apresentação CRUD completo)*
      - `tests/entrega-8-criacao-pedido/` *(Atividade 8 - Apresentação da Implementação: Criação de Pedido)*
      - `tests/entrega-10-vendas-e-trocas/` *(Atividade 10 - Implementação do UC Gerenciar Vendas Eletrônicas)*
-     - `tests/entrega-11-analise-vendas/` *(Atividade 11 - Análise de Vendas: Gráfico de Linhas por Categoria — já implementada neste padrão; as entregas anteriores ainda serão migradas de `tests_presentation/`)*
+     - `tests/entrega-11-analise-vendas/` *(Atividade 11 - Análise de Vendas: Gráfico de Linhas por Categoria)*
+     - `tests/entrega-12-chatbot-recomendacao/` *(Atividade 12 - Chatbot de Recomendação com IA Generativa)*
+   - `tests_presentation/` é a versão antiga, em arquivo único, dos cenários da Entrega 10; os cenários válidos são os de `tests/`.
    - A Entrega 2 não tem cenários automatizados: o protótipo estático fica em `prototipo/` e foi substituído pelo sistema real.
    - Dentro da pasta de cada entrega, **cada cenário do roteiro deve ter seu próprio arquivo `.py` individual**, nomeado como `cenario-XX-descricao-curta.py` (nunca agrupe vários cenários dentro de um único arquivo monolítico).
 3. **Padrão de Código Legível ("Receita de Bolo" em Português)**:
@@ -156,6 +159,9 @@ tests/
 ├── base.py                                                  # Funções em português + foco visual (.robo-foco-acao / .robo-foco-validacao)
 ├── menu.py                                                  # Menu interativo (make test) com navegador persistente e Hot-Reload
 ├── README.md                                                # Guia rápido de uso e comandos para apresentação
+├── entrega-6-crud-clientes/                                 # Cenários da Entrega 6 (CRUD de clientes): cenario-01 a cenario-13
+├── entrega-8-criacao-pedido/                                # Cenários da Entrega 8 (criação de pedido): cenario-01 a cenario-08
+├── entrega-10-vendas-e-trocas/                              # Cenários da Entrega 10 (vendas e trocas): cenario-01 a cenario-11
 └── entrega-11-analise-vendas/                               # Cenários da Entrega 11 (Análise de Vendas / Gráfico)
     ├── cenario-01-consulta-uma-categoria-periodo.py
     ├── cenario-02-comparacao-multiplas-categorias.py
