@@ -33,4 +33,14 @@ INSERT INTO order_items (order_id, book_id, quantity, unit_price, status) VALUES
 (25, 23, 1, 54.00, 'ENTREGUE'),
 (26, 22, 1, 62.40, 'ENTREGUE'),
 (27, 24, 1, 56.40, 'ENTREGUE'),
-(28, 19, 1, 81.60, 'ENTREGUE');
+(28, 19, 1, 81.60, 'ENTREGUE'),
+(29, 2, 2, 45.00, 'ENTREGUE'),
+(30, 1, 1, 89.90, 'ENTREGUE'),
+(30, 10, 1, 59.90, 'ENTREGUE'),
+(31, 6, 1, 69.90, 'ENTREGUE'),
+(32, 3, 2, 39.90, 'ENTREGUE'),
+(32, 9, 1, 49.90, 'ENTREGUE'),
+(33, 5, 1, 64.90, 'ENTREGUE'),
+(33, 13, 1, 54.90, 'ENTREGUE'),
+(34, 11, 2, 52.00, 'ENTREGUE'),
+(34, 14, 1, 74.90, 'ENTREGUE');

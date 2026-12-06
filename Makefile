@@ -133,7 +133,7 @@ analise-all:
 	@.venv/bin/python tests/menu.py all 11
 
 # ==============================================================================
-# 📦 ENTREGAS ANTERIORES (Serão migradas após a apresentação de hoje)
+# 📦 VERSÃO ANTIGA DA ENTREGA 10 (arquivo único; os cenários válidos são os de tests/, ver vendas-all)
 # ==============================================================================
 
 cenario-1 test-1:
@@ -179,6 +179,20 @@ ui-check:
 # ==============================================================================
 # 📄 DOCUMENTAÇÃO DAS ENTREGAS (Markdown/CSV é a fonte; Office é build)
 # ==============================================================================
+.PHONY: clientes-all pedido-all vendas-all
+
+# Roda os 13 cenários do CRUD de clientes (Entrega 6) em sequência
+clientes-all:
+	@.venv/bin/python tests/menu.py all 6
+
+# Roda os 8 cenários da criação de pedido (Entrega 8) em sequência
+pedido-all:
+	@.venv/bin/python tests/menu.py all 8
+
+# Roda os 11 cenários de vendas e trocas (Entrega 10) em sequência
+vendas-all:
+	@.venv/bin/python tests/menu.py all 10
+
 .PHONY: docs docs-check docs-kanban
 
 # Regenera docs/entregas/out/ (slides, estimativa, DVP, caso de uso, plano de testes, diagramas)

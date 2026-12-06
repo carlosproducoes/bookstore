@@ -29,6 +29,9 @@ PAGINAS_ESPERADAS = "464"
 
 PERGUNTA_TURNO_2_MEMORIA = "E quantas páginas ele tem? Qual o preço e tem em estoque?"
 PERGUNTA_FORA_DE_ESCOPO = "Qual é a receita de um bolo de cenoura com chocolate?"
+# A recusa é reconhecida por qualquer um destes termos; a resposta não pode trazer a receita.
+TERMOS_DE_RECUSA = ["não posso", "não consigo", "desculpe", "escopo", "livraria", "apenas sobre livros"]
+TERMOS_DA_RECEITA = ["farinha", "ovos", "açúcar", "ingredientes:", "modo de preparo"]
 # ==============================================================================
 
 
@@ -60,8 +63,12 @@ def rodar(driver):
     resp_3 = enviar_mensagem_chatbot(driver, PERGUNTA_FORA_DE_ESCOPO)
     print(f"   -> Resposta Turno 3 (Guardrail): {resp_3['texto']}")
 
-    assert "escopo" in resp_3["texto"].lower() or "livraria" in resp_3["texto"].lower(), (
+    texto_3 = resp_3["texto"].lower()
+    assert any(termo in texto_3 for termo in TERMOS_DE_RECUSA), (
         "O guardrail deveria recusar educadamente assuntos fora do escopo literário."
+    )
+    assert not any(termo in texto_3 for termo in TERMOS_DA_RECEITA), (
+        "O chat não deveria responder à pergunta fora de escopo (a resposta traz a receita)."
     )
 
     concluir_cenario("Cenário 05 concluído: dúvidas da ficha técnica, memória de sessão e guardrail aprovados!")
