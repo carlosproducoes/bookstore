@@ -111,11 +111,17 @@ public class CreateOrder {
             if (ec == null || Boolean.TRUE.equals(ec.getIsUsed())) {
                 throw new IllegalArgumentException("Cupom de troca inválido ou já utilizado.");
             }
-            if (totalDescontos.compareTo(totalCompra) >= 0) {
-                throw new IllegalArgumentException("Não é permitido o uso desnecessário de cupons além do valor da compra.");
-            }
             totalDescontos = totalDescontos.add(ec.getValue());
             usedExchangeCoupons.add(ec);
+        }
+        // RN0036: um cupom é desnecessário quando, sem ele, os demais descontos já cobrem a compra.
+        // Basta conferir o de menor valor; a regra não depende da ordem de seleção.
+        BigDecimal menorCupom = null;
+        for (ExchangeCoupon ec : usedExchangeCoupons) {
+            if (menorCupom == null || ec.getValue().compareTo(menorCupom) < 0) menorCupom = ec.getValue();
+        }
+        if (menorCupom != null && totalDescontos.subtract(menorCupom).compareTo(totalCompra) >= 0) {
+            throw new IllegalArgumentException("Não é permitido o uso desnecessário de cupons além do valor da compra.");
         }
 
         BigDecimal remainder = totalCompra.subtract(totalDescontos);

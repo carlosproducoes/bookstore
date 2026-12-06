@@ -80,19 +80,35 @@ public class CheckoutApiController {
             }
         }
         
-        List<Long> validExchangeIds = new ArrayList<>();
+        List<ExchangeCoupon> validExchangeCoupons = new ArrayList<>();
         for (Long ecId : cs.getExchangeCouponIds()) {
             ExchangeCoupon ec = exchangeCouponRepository.findById(ecId).orElse(null);
             if (ec != null && !Boolean.TRUE.equals(ec.getIsUsed())) {
-                if (discounts.compareTo(total) >= 0) {
-                    response.addError("GLOBAL", null, "Não é permitido o uso desnecessário de cupons além do valor da compra.");
-                } else {
-                    discounts = discounts.add(ec.getValue());
-                    validExchangeIds.add(ecId);
-                }
+                discounts = discounts.add(ec.getValue());
+                validExchangeCoupons.add(ec);
             } else {
                 response.addError("FIELD", "exchangeCoupon_" + ecId, "Cupom de troca inválido ou já utilizado.");
             }
+        }
+        // RN0036: um cupom é desnecessário quando, sem ele, os demais descontos já cobrem a compra.
+        // A conferência não depende da ordem de seleção: retira sempre o cupom de menor valor.
+        boolean unnecessaryCoupon = false;
+        while (!validExchangeCoupons.isEmpty()) {
+            ExchangeCoupon smallest = validExchangeCoupons.get(0);
+            for (ExchangeCoupon ec : validExchangeCoupons) {
+                if (ec.getValue().compareTo(smallest.getValue()) < 0) smallest = ec;
+            }
+            if (discounts.subtract(smallest.getValue()).compareTo(total) < 0) break;
+            discounts = discounts.subtract(smallest.getValue());
+            validExchangeCoupons.remove(smallest);
+            unnecessaryCoupon = true;
+        }
+        if (unnecessaryCoupon) {
+            response.addError("GLOBAL", null, "Não é permitido o uso desnecessário de cupons além do valor da compra.");
+        }
+        List<Long> validExchangeIds = new ArrayList<>();
+        for (ExchangeCoupon ec : validExchangeCoupons) {
+            validExchangeIds.add(ec.getId());
         }
         cs.setExchangeCouponIds(validExchangeIds);
 
