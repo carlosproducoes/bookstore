@@ -1,7 +1,7 @@
 ---
 titulo: Especificação de Caso de Uso
 subtitulo: CDU01 — Gestão de Vendas · Livraria LES
-autores: Carlos Gonçalves da Silva Neto
+autores: Carlos Gonçalves da Silva Neto · Luiz Felipe Pierre de Carvalho
 versao: 1.0
 data: 29/09/2026
 ---
@@ -12,13 +12,14 @@ data: 29/09/2026
 
 | Data | Versão | Descrição | Autor | Revisor |
 |---|---|---|---|---|
-| 29/09/2026 | 1.0 | Elaboração da especificação do caso de uso de Gestão de Vendas, conforme o template UC_FATEC e o DRS | Carlos Gonçalves da Silva Neto | Rodrigo Rocha Silva |
+| 29/09/2026 | 1.0 | Elaboração da especificação do caso de uso de Gestão de Vendas, conforme o template UC_FATEC e o DRS | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Rodrigo Rocha Silva |
 
 ## Página de Assinaturas
 
 | Papel | Nome | Assinatura | Data |
 |---|---|---|---|
 | Autor | Carlos Gonçalves da Silva Neto | | 29/09/2026 |
+| Autor | Luiz Felipe Pierre de Carvalho | | 29/09/2026 |
 | Revisor (professor) | Rodrigo Rocha Silva | | |
 
 ## Índice

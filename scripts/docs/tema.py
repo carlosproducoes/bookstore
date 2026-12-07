@@ -7,6 +7,7 @@ gerados por `make docs`.
 """
 
 PROJETO = "Livraria LES"
+AUTORES = "Carlos Gonçalves da Silva Neto · Luiz Felipe Pierre de Carvalho"
 DISCIPLINA = "Laboratório de Engenharia de Software · FATEC Mogi das Cruzes"
 
 # Paleta (hexadecimal sem '#')

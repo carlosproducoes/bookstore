@@ -7,7 +7,7 @@ Segue a ordem da seção 4 de `docs/MATERIAIS DE REFERÊNCIA/ENTREGA_FINAL.md`. 
 1. `make db:reset` e espere a aplicação voltar (`docker logs -f bookstore-app` até `Started BookstoreApplication`).
 2. Confira o chatbot: Ollama rodando com `bookstation-v1` (`ollama list`) ou `GEMINI_API_KEY` preenchida no `.env`.
 3. Abra em abas: o sistema (http://localhost:8080), o PPT (`docs/entregas/out/Apresentacao_Livraria_LES.pptx`), o editor com o código e um terminal na raiz do projeto.
-4. **Ensaie o roteiro inteiro uma vez antes de gravar.** A situação dos requisitos no checklist foi apurada por leitura do código. Na preparação dos documentos (05/12/2026) os cenários de clientes, pedido, vendas e trocas e análise de vendas passaram. No chatbot, 5 de 8 passaram; os cenários 02, 04 e 08 falham por limite do modelo local (detalhes em `docs/entregas/planos/entrega-12-chatbot.md`).
+4. **Ensaie o roteiro inteiro uma vez antes de gravar.** A situação dos requisitos no checklist foi apurada por leitura do código. Em 05/12/2026 os cenários de clientes, pedido, vendas e trocas e análise de vendas passaram (40 de 40). Em 07/12/2026, depois da correção do chat, os 8 cenários do chatbot passaram em duas execuções seguidas com o banco recriado (detalhes em `docs/entregas/planos/entrega-12-chatbot.md`).
 5. Depois do ensaio, rode `make db:reset` de novo, para gravar com os dados limpos.
 
 O cliente novo do passo 3.1 precisa de um cupom de troca antes da compra. Ele é criado depois do cadastro, com o comando abaixo (troque o CPF pelo que vocês cadastrarem). No vídeo, digam que o cupom foi criado por script, direto no banco.
@@ -18,10 +18,7 @@ docker exec -i bookstore-mysql mysql -uroot -proot bookstore -e "INSERT INTO exc
 
 ## 1. Apresentação dos integrantes
 
-Cada um aparece, diz o nome e o que implementou.
-
-- Carlos: [PENDENTE: partes do sistema que o Carlos implementou]
-- Luiz: [PENDENTE: partes do sistema que o Luiz implementou]
+Cada um aparece e diz o nome. O que cada um implementou: o projeto foi desenvolvido em conjunto, em sessões de trabalho em dupla, com os dois reunidos em chamada e a tela do projeto compartilhada, decidindo e implementando juntos. Por isso os dois respondem por todas as partes do sistema.
 
 ## 2. PPT
 
@@ -87,7 +84,7 @@ Durante o bloco, apontar os status na tela com os nomes do DRS.
    - O cenário 07 da Entrega 8 passa com um aviso no terminal: a tela não mostra EM PROCESSAMENTO. Expliquem o aviso.
 4. Antes de cada cenário, dizer qual é e o objetivo (está no PPT e no título impresso no terminal).
 5. Ao fim de cada entrega, mostrar a saída do terminal com o ✅ de cada cenário.
-6. Se um cenário falhar, não cortar: explicar o motivo e o que falta para corrigir. Falhas esperadas no chatbot: 02 (recomenda um livro fora das preferências), 04 (não acha "Eu, Robô" na busca por robôs) e 08 (repete o livro avaliado com 👎). Causa: o modelo local é pequeno e não segue bem essas instruções com o catálogo inteiro no prompt. O que falta: filtrar no servidor os livros enviados ao modelo.
+6. Se um cenário falhar, não cortar: explicar o motivo e o que falta para corrigir. Os cenários do chatbot dependem do modelo local: se o Ollama demorar mais de 15 s (computador ocupado com a gravação, por exemplo), o chat mostra a mensagem de erro e o cenário falha. Nesse caso, digam a causa e rodem o cenário de novo.
 
 Rode `make db:reset` antes deste bloco: a operação manual consome cupons e estoque da carga.
 
@@ -118,8 +115,8 @@ O diagrama de sequência do DVP ("Realização do caso de uso Realizar compra") 
 
 1. **Modelo:** modelo local `bookstation-v1` no Ollama (Qwen2.5 1.5B com ajuste fino) e Gemini 2.5 Flash como alternativa.
 2. **Integração:** `chat/controllers/ChatApiController.java` (`POST /api/chat/message`) chama `chat/usecases/ProcessChatMessage.java#execute`; a chamada à IA está em `callOllamaOrGeminiFallback`.
-3. **Treinamento:** `chat/usecases/TrainRecommendationModel.java` gera `ai-training/fine_tuning_dataset.jsonl` a partir do banco; o ajuste fino é feito no notebook `ai-training/Colab_FineTuning_Bookstation_GGUF.ipynb`; o `ai-training/Modelfile` cria o modelo no Ollama. Além disso, a cada mensagem o `buildRuntimeSystemPrompt` envia as regras, os dados do cliente e o catálogo ativo como contexto.
-4. **Recusa de pedidos fora de contexto:** mostrar no `buildRuntimeSystemPrompt` o bloco de regras ("Recuse educadamente qualquer assunto fora de livros e leitura", "NUNCA invente livros") e o catálogo ativo enviado junto. A recusa depende só dessas instruções: o servidor não valida a resposta. O método `detectBooksCitedInResponse` apenas procura, no texto da resposta, os títulos do catálogo para montar os cards; um livro que não está no catálogo nunca vira card. Digam isso como limitação.
+3. **Treinamento:** `chat/usecases/TrainRecommendationModel.java` gera `ai-training/fine_tuning_dataset.jsonl` a partir do banco; o ajuste fino é feito no notebook `ai-training/Colab_FineTuning_Bookstation_GGUF.ipynb`; o `ai-training/Modelfile` cria o modelo no Ollama. Além disso, a cada mensagem há uma **busca no banco antes da chamada**: `ProcessChatMessage#selectContextBooks` escolhe no máximo 8 livros (os que casam com as palavras da pergunta, os já citados na conversa e os candidatos do cliente vindos de `TrainRecommendationModel#selectCandidateBooksForCustomer`, que tira os rejeitados com 👎 e põe na frente as categorias preferidas). O `buildRuntimeSystemPrompt` envia as regras, os dados do cliente e só esses livros como contexto. Quando uma palavra da pergunta aparece no título, no autor ou na categoria de um livro, `buildCatalogSearchNote` manda o nome dele junto da pergunta.
+4. **Recusa de pedidos fora de contexto:** mostrar no `buildRuntimeSystemPrompt` o bloco de regras ("Recuse educadamente qualquer assunto fora de livros e leitura", "NUNCA invente livros"). O modelo só recebe livros do catálogo, e a busca do item 3 não encontra nada para um pedido que não é de livro. O servidor não valida o texto da resposta: o método `detectBooksCitedInResponse` apenas procura, no texto, os títulos do catálogo para montar os cards; um livro que não está no catálogo nunca vira card. Digam isso como limitação.
 
 Detalhes do fluxo da IA: `docs/ENTREGA_12_IA_GENERATIVA.md`.
 

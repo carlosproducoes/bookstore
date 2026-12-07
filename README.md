@@ -77,7 +77,7 @@ Todas as configurações ficam no arquivo `.env`, que **não é versionado**. O 
 | `OLLAMA_MODEL_NAME` | Nome do modelo local | `bookstation-v1` |
 | `GEMINI_API_KEY` | Chave da API do Gemini | vazio: **preencha com a sua chave** |
 | `GEMINI_MODEL_NAME` | Modelo do Gemini | `gemini-2.5-flash` |
-| `AI_*` | Ajustes do chatbot (temperatura, memória da conversa, quantidade de livros por resposta) | ver `.env.example` |
+| `AI_*` | Ajustes do chatbot (temperatura, memória da conversa, quantidade de livros por resposta, quantidade de livros do catálogo enviados ao modelo e tamanho máximo da resposta) | ver `.env.example` |
 
 Depois de mudar o `.env`, recrie o container da aplicação: `docker compose up -d --force-recreate app`.
 
@@ -90,7 +90,7 @@ O chatbot tenta primeiro o modelo local no Ollama. Se o Ollama não responder no
 **Forma B — modelo local no Ollama.**
 
 1. Instale o Ollama (https://ollama.com) e deixe o serviço rodando.
-2. Coloque o arquivo do modelo ajustado (`.gguf`) na pasta `ai-training/`, com o nome que está na linha `FROM` do `ai-training/Modelfile`. O arquivo tem cerca de 940 MB e não fica no repositório. Ele é gerado pelo notebook `ai-training/Colab_FineTuning_Bookstation_GGUF.ipynb`, com os dados de `ai-training/fine_tuning_dataset.jsonl`. [PENDENTE: link para baixar o arquivo .gguf já treinado]
+2. Coloque o arquivo do modelo ajustado (`.gguf`) na pasta `ai-training/`, com o nome que está na linha `FROM` do `ai-training/Modelfile`. O arquivo tem cerca de 940 MB e não fica no repositório. Ele é gerado pelo notebook `ai-training/Colab_FineTuning_Bookstation_GGUF.ipynb`, com os dados de `ai-training/fine_tuning_dataset.jsonl`. O arquivo já treinado pode ser baixado em https://drive.google.com/file/d/1spEBdjEVgvZv-zGyVTjWL1wkE-pY_0cc/view (o Google Drive avisa que não verifica vírus em arquivos grandes; confirme o download e mantenha o nome `Qwen2.5-1.5B-Instruct.Q4_K_M.gguf`).
 3. Crie o modelo:
 
 ```bash

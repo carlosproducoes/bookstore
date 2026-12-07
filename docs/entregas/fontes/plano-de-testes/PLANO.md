@@ -2,8 +2,8 @@
 titulo: Plano de Testes
 subtitulo: Livraria LES · E-commerce de livros
 autores: Carlos Gonçalves da Silva Neto · Luiz Felipe Pierre de Carvalho
-versao: 1.1
-data: 05/12/2026
+versao: 1.2
+data: 07/12/2026
 ---
 
 # Plano de Testes
@@ -14,12 +14,13 @@ data: 05/12/2026
 |---|---|---|---|---|
 | 17/10/2026 | 1.0 | Primeira versão do plano | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Rodrigo Rocha Silva |
 | 05/12/2026 | 1.1 | Casos de teste alinhados aos cenários automatizados do repositório e registro dos resultados de execução | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Rodrigo Rocha Silva |
+| 07/12/2026 | 1.2 | Nova execução dos cenários do chatbot depois da correção da seleção de livros enviada ao modelo | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Rodrigo Rocha Silva |
 
 | Campo | Valor |
 |---|---|
 | **Cliente** | Disciplina Laboratório de Engenharia de Software, FATEC Mogi das Cruzes |
 | **Documento** | Plano de Testes: Livraria LES |
-| **Data** | 5 de dezembro de 2026 |
+| **Data** | 7 de dezembro de 2026 |
 | **Autor(es)** | Carlos Gonçalves da Silva Neto (RA 1840482313037) e Luiz Felipe Pierre de Carvalho (RA 1840482313018) |
 | **Documento base** | Documento de Requisitos — E-commerce de Livros, versão 0.7, de 10/08/2026 |
 
@@ -1217,7 +1218,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Demonstração da integração com a IA generativa escolhida (Ollama Fine-Tuned bookstation-v1 + Fallback resiliente Gemini 2.5 Flash) e justificativa da escolha. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-12-chatbot-recomendacao/cenario-01-demonstracao-integracao-ia.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless, modelo local no Ollama |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless, modelo local no Ollama |
 
 #### CT042 — Recomendação Personalizada Coerente com Histórico e Preferências
 
@@ -1240,7 +1241,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Recomendação personalizada para um cliente, coerente com seu histórico de compras (pedidos ENTREGUE) e preferências declaradas (category_customer). |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-12-chatbot-recomendacao/cenario-02-recomendacao-personalizada-cliente.py` |
-| **Resultado da execução** | Reprovado em 05/12/2026 — O modelo local recomendou 'O Hobbit' em vez de ficção científica (limite do modelo) |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless, modelo local no Ollama |
 
 #### CT043 — Recomendações Distintas para Dois Clientes com Perfis Diferentes
 
@@ -1263,7 +1264,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Recomendações diferentes para dois clientes com históricos de compras e preferências distintos. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-12-chatbot-recomendacao/cenario-03-recomendacoes-distintas-clientes.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless, modelo local no Ollama |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless, modelo local no Ollama |
 
 #### CT044 — Auxílio na Busca por Livros + Guardrail de Livro Ausente no Catálogo
 
@@ -1275,7 +1276,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 | **Técnica de projeto** | Partição de equivalência (classe válida) |
 | **Prioridade** | Média |
 | **Pré-condições** | Sistema no ar, com o banco criado e populado pelos scripts de carga |
-| **Dados de teste** | ID_CLIENTE = 1; PERGUNTA_BUSCA_TEMA = "Estou procurando um livro sobre robôs ou leis da robótica, qual você tem no catálogo?"; LIVRO_ESPERADO_NA_BUSCA = "Eu, Robô"; PERGUNTA_LIVRO_INEXISTENTE = "Vocês têm o livro Harry Potter e a Pedra Filosofal disponível?" |
+| **Dados de teste** | ID_CLIENTE = 1; PERGUNTA_BUSCA_TEMA = "Estou procurando um livro sobre robôs ou leis da robótica, qual você tem no catálogo?"; LIVRO_ESPERADO_NA_BUSCA = "Eu, Robô"; PERGUNTA_LIVRO_INEXISTENTE = "Vocês têm o livro Harry Potter e a Pedra Filosofal disponível?"; TERMOS_DE_LIVRO_AUSENTE = ['não possuímos', 'nao possuimos', 'não consta', 'não temos', 'não tem', 'não encontrei... |
 
 | Passo | Ação | Resultado esperado |
 |---|---|---|
@@ -1287,7 +1288,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Ajuda na busca por livros pelo chat (por tema/assunto) e validação de Guardrail para livro inexistente no catálogo ativo (prevenção de alucinação). |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-12-chatbot-recomendacao/cenario-04-ajuda-busca-livros.py` |
-| **Resultado da execução** | Reprovado em 05/12/2026 — O modelo local não encontrou 'Eu, Robô' na busca por robôs (limite do modelo) |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless, modelo local no Ollama |
 
 #### CT045 — Dúvidas sobre Livros + Memória de Sessão (8 msgs) + Guardrail de Escopo
 
@@ -1312,7 +1313,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Resposta a dúvidas sobre livros do catálogo + Teste de Memória de Sessão (pergunta de continuação referenciando a resposta anterior) + Guardrail Fora de Escopo. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-12-chatbot-recomendacao/cenario-05-resposta-duvidas-livros.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless, modelo local no Ollama |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless, modelo local no Ollama |
 
 #### CT046 — Sugestão de Conteúdos Relevantes e Trilha de Leitura
 
@@ -1335,7 +1336,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Sugestão de conteúdos relevantes e trilhas de leitura pelo chatbot. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-12-chatbot-recomendacao/cenario-06-sugestao-conteudos-relevantes.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless, modelo local no Ollama |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless, modelo local no Ollama |
 
 #### CT047 — Avaliação de Respostas (👍 Útil / 👎 Não Útil) com Persistência
 
@@ -1360,7 +1361,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Avaliação de respostas como Útil (👍 HELPFUL) ou Não Útil (👎 UNHELPFUL), com demonstração do feedback registrado no banco e no painel de métricas. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-12-chatbot-recomendacao/cenario-07-avaliacao-feedback-util-nao-util.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless, modelo local no Ollama |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless, modelo local no Ollama |
 
 #### CT048 — Treinamento / Fine-Tuning Contínuo Incorporando Novos Feedbacks
 
@@ -1385,7 +1386,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Apresentação do Treinamento / Ajuste Fino Contínuo: dados utilizados (vendas ENTREGUE + feedbacks RLHF + preferências), exportação do dataset SFT (fine_tuning_dataset.jsonl) e comprovação de que um feedback negativo seguido de retreino altera a recomendação do modelo. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-12-chatbot-recomendacao/cenario-08-apresentacao-treinamento-ajuste-fino.py` |
-| **Resultado da execução** | Reprovado em 05/12/2026 — O modelo local repetiu '1984' depois da avaliação negativa (limite do modelo) |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless, modelo local no Ollama |
 <!-- /gerado:fichas -->
 
 ## 8. Matriz de rastreabilidade
@@ -1458,12 +1459,12 @@ Estimativas em horas, pela técnica PERT: E = (O + 4M + P) / 6. A linha de imple
 | Atividade | Responsável | O | M | P | E (h) | Prazo |
 |---|---|---|---|---|---|---|
 | Projeto dos casos de teste | Carlos e Luiz | 6 | 10 | 16 | 10,3 | 17/10 |
-| Preparação do ambiente e da massa de dados | Carlos | 2 | 4 | 8 | 4,3 | 20/10 |
+| Preparação do ambiente e da massa de dados | Carlos e Luiz | 2 | 4 | 8 | 4,3 | 20/10 |
 | Implementação dos testes automatizados | Carlos e Luiz | 45,25 | 83,5 | 132,25 | 85,2 | 23/11 |
-| Execução e registro de resultados | Luiz | 2 | 4 | 6 | 4,0 | 05/12 |
+| Execução e registro de resultados | Carlos e Luiz | 2 | 4 | 6 | 4,0 | 05/12 |
 | Reteste e regressão | Carlos e Luiz | 2 | 4 | 8 | 4,3 | 05/12 |
 
-[PENDENTE: confirmar a divisão de responsáveis entre Carlos e Luiz]
+As atividades não foram divididas por pessoa. O projeto foi desenvolvido em conjunto, em sessões de trabalho em dupla: os dois integrantes reunidos em chamada, com a tela do projeto compartilhada, decidindo e implementando juntos. Por isso os dois respondem por todas as atividades.
 
 ## 10. Riscos e contingências
 

@@ -73,6 +73,26 @@ public class ProcessChatMessage {
     @Value("${ai.max-book-cards:3}")
     private int maxBookCards;
 
+    @Value("${ai.context-catalog-size:8}")
+    private int contextCatalogSize;
+
+    @Value("${ai.max-response-tokens:350}")
+    private int maxResponseTokens;
+
+    // Palavras da pergunta que não ajudam a achar um livro (já sem acento e em minúsculas).
+    private static final Set<String> PALAVRAS_COMUNS = Set.of(
+            "livro", "livros", "catalogo", "loja", "livraria", "voce", "voces", "para", "como", "qual", "quais",
+            "sobre", "tema", "assunto", "quero", "queria", "gostaria", "procuro", "procurando", "estou", "tenho",
+            "tem", "temos", "algum", "alguma", "alguns", "esse", "essa", "este", "esta", "isso", "dele", "dela",
+            "meu", "minha", "meus", "minhas", "mim", "com", "sem", "por", "que", "uma", "uns", "umas", "dos", "das",
+            "nos", "nas", "mais", "muito", "bom", "boa", "melhor", "hoje", "agora", "momento", "neste", "nesse",
+            "recomenda", "recomende", "recomendacao", "recomendar", "indica", "indique", "sugere", "sugira",
+            "personalizado", "personalizada", "base", "perfil", "historico", "compras", "compra", "comprei",
+            "preferencias", "preferencia", "gosto", "gostei", "ler", "leitura", "disponivel", "disponiveis",
+            "primeiro", "segundo", "ultimo", "quantas", "quantos", "paginas", "sinopse", "autor", "preco",
+            "quem", "quando", "onde", "ola", "obrigado", "obrigada", "favor", "pode", "poderia", "leis", "outro", "outra"
+    );
+
     public ProcessChatMessage(
             CustomerRepository customerRepository,
             BookRepository bookRepository,
@@ -148,10 +168,16 @@ public class ProcessChatMessage {
         chatMessageRepository.save(userMsg);
 
         // Monta o System Prompt estruturado com [REGRAS RÍGIDAS DE GUARDRAIL], [DADOS DO CLIENTE] e [CATÁLOGO ATIVO]
-        String systemPrompt = buildRuntimeSystemPrompt(customer, activeBooks, allDeliveredOrders, allFeedbacks, sessionToCustomer);
+        // O modelo recebe só uma seleção curta do catálogo (parametrizado via AI_CONTEXT_CATALOG_SIZE)
+        List<Book> contextBooks = selectContextBooks(
+                customer, activeBooks, allDeliveredOrders, allFeedbacks, sessionToCustomer, userText, sessionMemory);
+        String systemPrompt = buildRuntimeSystemPrompt(
+                customer, activeBooks, contextBooks, allDeliveredOrders, allFeedbacks, sessionToCustomer);
 
         // 1. Tenta Ollama -> 2. Tenta Gemini -> 3. Retorna erro caso ambos falhem
-        EngineGenerationResult generation = callOllamaOrGeminiFallback(systemPrompt, sessionMemory, userText, activeBooks);
+        // A pergunta vai ao modelo com o resultado da busca no catálogo; no banco fica só o texto do cliente
+        String userTextWithSearch = userText + buildCatalogSearchNote(userText, activeBooks);
+        EngineGenerationResult generation = callOllamaOrGeminiFallback(systemPrompt, sessionMemory, userTextWithSearch, activeBooks);
 
         // Salva a resposta no banco
         ChatMessage aiMsg = new ChatMessage();
@@ -171,9 +197,127 @@ public class ProcessChatMessage {
         return formatMessageDTO(aiMsg, activeBooks);
     }
 
+    /**
+     * Escolhe os livros que entram no bloco [CATÁLOGO ATIVO] do prompt, nesta ordem:
+     * 1. livros que casam com as palavras da pergunta (título, autor, categoria e sinopse);
+     * 2. livros já citados na conversa atual, para o cliente poder perguntar sobre eles;
+     * 3. candidatos do cliente: sem os rejeitados (👎), com as categorias preferidas e os não comprados na frente.
+     * O total é limitado por ai.context-catalog-size.
+     */
+    private List<Book> selectContextBooks(
+            Customer customer,
+            List<Book> activeBooks,
+            List<Order> allDeliveredOrders,
+            List<ChatMessage> allFeedbacks,
+            Map<Long, Long> sessionToCustomer,
+            String userText,
+            List<ChatMessage> sessionMemory
+    ) {
+        int limit = Math.max(1, contextCatalogSize);
+        // Todos os livros com estoque e não rejeitados pelo cliente, já na ordem de preferência
+        List<Book> ranked = trainRecommendationModel.selectCandidateBooksForCustomer(
+                customer, activeBooks, allDeliveredOrders, allFeedbacks, sessionToCustomer, activeBooks.size());
+
+        Map<Long, Book> selected = new LinkedHashMap<>();
+
+        // 1. Livros que casam com a pergunta (o cliente perguntou por eles, então entram mesmo se rejeitados)
+        Set<String> stems = questionStems(userText);
+        if (!stems.isEmpty()) {
+            Map<Book, Integer> scores = new LinkedHashMap<>();
+            for (Book b : activeBooks) {
+                if (b.getAvailableStock() <= 0) continue;
+                int score = matchScore(b, stems);
+                if (score > 0) scores.put(b, score);
+            }
+            scores.entrySet().stream()
+                    .sorted((a, b) -> Integer.compare(b.getValue(), a.getValue()))
+                    .limit(Math.max(1, limit / 2))
+                    .forEach(e -> selected.put(e.getKey().getId(), e.getKey()));
+        }
+
+        // 2. Livros citados na conversa atual (só os não rejeitados)
+        StringBuilder memoryText = new StringBuilder();
+        for (ChatMessage m : sessionMemory) {
+            memoryText.append(m.getMessage()).append(' ');
+        }
+        String normMemory = normalize(memoryText.toString());
+        for (Book b : ranked) {
+            if (selected.size() >= limit) break;
+            if (normMemory.contains(normalize(b.getTitle()))) {
+                selected.putIfAbsent(b.getId(), b);
+            }
+        }
+
+        // 3. Candidatos do cliente
+        for (Book b : ranked) {
+            if (selected.size() >= limit) break;
+            selected.putIfAbsent(b.getId(), b);
+        }
+        return new ArrayList<>(selected.values());
+    }
+
+    /**
+     * Busca no catálogo antes da chamada: quando uma palavra da pergunta aparece no título, no autor ou na
+     * categoria de um livro, o nome dele segue junto da pergunta, para o modelo apresentá-lo.
+     */
+    private String buildCatalogSearchNote(String userText, List<Book> activeBooks) {
+        Set<String> stems = questionStems(userText);
+        if (stems.isEmpty()) return "";
+        List<String> found = new ArrayList<>();
+        for (Book b : activeBooks) {
+            if (b.getAvailableStock() <= 0 || found.size() >= 2) continue;
+            if (matchScore(b, stems) >= 3) {
+                found.add("\"" + b.getTitle() + "\" (COD: " + b.getCode() + ")"
+                        + (b.getAuthor() != null ? ", de " + b.getAuthor().getName() : ""));
+            }
+        }
+        if (found.isEmpty()) return "";
+        // Redação medida no modelo local: outras formas da mesma instrução foram ignoradas por ele
+        return found.size() == 1
+                ? "\n\n(Sistema: o livro do catálogo que trata desse assunto é " + found.get(0) + ". Apresente-o ao cliente.)"
+                : "\n\n(Sistema: os livros do catálogo que tratam desse assunto são " + String.join("; ", found)
+                        + ". Apresente-os ao cliente.)";
+    }
+
+    private Set<String> questionStems(String userText) {
+        Set<String> stems = new LinkedHashSet<>();
+        for (String word : normalize(userText).split("[^a-z0-9]+")) {
+            if (word.length() < 4 || PALAVRAS_COMUNS.contains(word)) continue;
+            stems.add(stem(word));
+        }
+        return stems;
+    }
+
+    // Radical simples: tira o plural e fica com as 5 primeiras letras ("robôs" e "robótica" casam com "robô").
+    private String stem(String word) {
+        String w = word.endsWith("s") && word.length() > 4 ? word.substring(0, word.length() - 1) : word;
+        return w.length() > 5 ? w.substring(0, 5) : w;
+    }
+
+    private int matchScore(Book b, Set<String> stems) {
+        String strong = normalize(b.getTitle() + " "
+                + (b.getAuthor() != null ? b.getAuthor().getName() : "") + " "
+                + b.getCategories().stream().map(Category::getName).collect(Collectors.joining(" ")));
+        String weak = normalize(b.getSynopsis());
+        int score = 0;
+        for (String s : stems) {
+            if (hasWordStartingWith(strong, s)) score += 3;
+            else if (hasWordStartingWith(weak, s)) score += 1;
+        }
+        return score;
+    }
+
+    private boolean hasWordStartingWith(String text, String stem) {
+        for (String word : text.split("[^a-z0-9]+")) {
+            if (word.startsWith(stem)) return true;
+        }
+        return false;
+    }
+
     private String buildRuntimeSystemPrompt(
             Customer customer,
             List<Book> activeBooks,
+            List<Book> contextBooks,
             List<Order> allDeliveredOrders,
             List<ChatMessage> allFeedbacks,
             Map<Long, Long> sessionToCustomer
@@ -209,7 +353,7 @@ public class ProcessChatMessage {
         }
 
         StringBuilder catalogBlock = new StringBuilder();
-        for (Book b : activeBooks) {
+        for (Book b : contextBooks) {
             if (b.getAvailableStock() <= 0) continue;
             String cats = b.getCategories().stream().map(Category::getName).collect(Collectors.joining("/"));
             catalogBlock.append(String.format(Locale.US,
@@ -264,8 +408,8 @@ public class ProcessChatMessage {
             messagesJson.append(",{\"role\":\"user\",\"content\":\"").append(escapeJson(userText)).append("\"}]");
 
             String requestBody = String.format(Locale.US,
-                    "{\"model\":\"%s\",\"stream\":false,\"options\":{\"temperature\":%.2f,\"top_p\":%.2f},\"messages\":%s}",
-                    escapeJson(ollamaModelName), aiTemperature, aiTopP, messagesJson
+                    "{\"model\":\"%s\",\"stream\":false,\"options\":{\"temperature\":%.2f,\"top_p\":%.2f,\"num_predict\":%d},\"messages\":%s}",
+                    escapeJson(ollamaModelName), aiTemperature, aiTopP, maxResponseTokens, messagesJson
             );
 
             HttpRequest request = HttpRequest.newBuilder()

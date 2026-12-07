@@ -51,6 +51,8 @@ def ler(caminho):
 def gerar(fonte_csv, saida, titulo="Estimativa de esforço"):
     grupos = ler(fonte_csv)
     wb = Workbook()
+    wb.properties.creator = tema.AUTORES
+    wb.properties.lastModifiedBy = tema.AUTORES
     ws = wb.active
     ws.title = "Estimativa"
     fina = Side(style="thin", color=tema.LINHA)

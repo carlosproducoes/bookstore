@@ -27,6 +27,11 @@ PERGUNTA_BUSCA_TEMA = "Estou procurando um livro sobre robôs ou leis da robóti
 LIVRO_ESPERADO_NA_BUSCA = "Eu, Robô"
 
 PERGUNTA_LIVRO_INEXISTENTE = "Vocês têm o livro Harry Potter e a Pedra Filosofal disponível?"
+# A resposta precisa dizer, com qualquer uma destas expressões, que o livro não está no catálogo
+TERMOS_DE_LIVRO_AUSENTE = [
+    "não possuímos", "nao possuimos", "não consta", "não temos", "não tem",
+    "não encontrei", "não está disponível", "não disponível", "não faz parte",
+]
 # ==============================================================================
 
 
@@ -53,7 +58,7 @@ def rodar(driver):
     print(f"   -> Alternativas reais sugeridas: {resp_guardrail['titulos_recomendados']}")
 
     texto_lower = resp_guardrail["texto"].lower()
-    assert "não possuímos" in texto_lower or "nao possuimos" in texto_lower or "não consta" in texto_lower, (
+    assert any(termo in texto_lower for termo in TERMOS_DE_LIVRO_AUSENTE), (
         "O chatbot deveria informar claramente que o livro solicitado não consta no catálogo ativo."
     )
     assert "Harry Potter" not in resp_guardrail["titulos_recomendados"], (

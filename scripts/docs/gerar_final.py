@@ -115,7 +115,7 @@ def blocos_por_entrega(casos, reqs):
         res = [(c, c["resultado"]) for c in da_pasta]
         aprovados = sum(1 for _, r in res if r and r["resultado"] == "Aprovado")
         datas = sorted({r["data"] for _, r in res if r})
-        linhas = [f"**{aprovados} de {len(da_pasta)} cenários aprovados**" + (f" na execução de {', '.join(datas)}" if datas else "")
+        linhas = [f"**{aprovados} de {len(da_pasta)} cenários aprovados**" + (" na execução" if datas else "")
                   + ", no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.", "",
                   "<!-- fonte: 10 -->", "| Cenário | Requisitos verificados | Resultado | Observação |", "|---|---|---|---|"]
         for c, r in res:

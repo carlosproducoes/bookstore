@@ -18,7 +18,7 @@ Fluxo: escrever o plano → aprovar → executar as seções (b) e (c) → atual
 | 9 | Plano de Testes | 17/10/2026 | [entrega-09-plano-de-testes.md](entrega-09-plano-de-testes.md) | Concluída (falta a divisão de responsáveis) |
 | 10 | UC Gerenciar Vendas Eletrônicas | 20/10/2026 | [entrega-10-vendas-e-trocas.md](entrega-10-vendas-e-trocas.md) | Concluída |
 | 11 | Análise de vendas (gráfico de linhas) | 10/11/2026 | [entrega-11-analise-vendas.md](entrega-11-analise-vendas.md) | Concluída |
-| 12 | Chatbot de recomendação com IA | 23/11/2026 | [entrega-12-chatbot.md](entrega-12-chatbot.md) | Diagnosticada: 5 de 8 cenários passam; 02, 04 e 08 falham por limite do modelo local |
+| 12 | Chatbot de recomendação com IA | 23/11/2026 | [entrega-12-chatbot.md](entrega-12-chatbot.md) | Corrigida em 07/12/2026: 8 de 8 cenários passam, com a seleção de livros feita no servidor |
 | 13 | Entrega final | 05/12/2026 | [entrega-13-entrega-final.md](entrega-13-entrega-final.md) | Artefatos gerados; falta o vídeo, o commit e as pendências do grupo |
 
 O deck tem seção para as Entregas 1, 3, 6, 8, 10, 11, 12 e 13. As entregas apresentadas por teste (6, 8, 10, 11 e 12) trazem objetivo, Kanban da data, regras de negócio, estrutura e comprovação dos testes; as que entregam outro arquivo (4, 5, 7 e 9) não têm seção.

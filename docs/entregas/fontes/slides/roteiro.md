@@ -169,7 +169,7 @@ Pasta **tests/entrega-6-crud-clientes/**, um arquivo por cenário (13 arquivos).
 ## Comprovação dos testes
 
 <!-- gerado:comprovacao-6 -->
-**13 de 13 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+**13 de 13 cenários aprovados** na execução, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
 
 <!-- fonte: 10 -->
 | Cenário | Requisitos verificados | Resultado | Observação |
@@ -261,7 +261,7 @@ Pasta **tests/entrega-8-criacao-pedido/**, um arquivo por cenário (8 arquivos).
 ## Comprovação dos testes
 
 <!-- gerado:comprovacao-8 -->
-**8 de 8 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+**8 de 8 cenários aprovados** na execução, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
 
 <!-- fonte: 10 -->
 | Cenário | Requisitos verificados | Resultado | Observação |
@@ -347,7 +347,7 @@ Pasta **tests/entrega-10-vendas-e-trocas/**, um arquivo por cenário (11 arquivo
 ## Comprovação dos testes
 
 <!-- gerado:comprovacao-10 -->
-**11 de 11 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+**11 de 11 cenários aprovados** na execução, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
 
 <!-- fonte: 10 -->
 | Cenário | Requisitos verificados | Resultado | Observação |
@@ -420,7 +420,7 @@ Pasta **tests/entrega-11-analise-vendas/**, um arquivo por cenário (8 arquivos)
 ## Comprovação dos testes
 
 <!-- gerado:comprovacao-11 -->
-**8 de 8 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+**8 de 8 cenários aprovados** na execução, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
 
 <!-- fonte: 10 -->
 | Cenário | Requisitos verificados | Resultado | Observação |
@@ -451,7 +451,7 @@ Apresentar o **chatbot de recomendação** com IA generativa integrado ao catál
 - **Chat:** busca de livros, dúvidas e sugestão de leituras; cada resposta pode ser avaliada como útil ou não útil
 - **Modelo:** modelo local com ajuste fino (Qwen2.5 1.5B, no Ollama) e Gemini 2.5 Flash como alternativa
 - **Treinamento:** o sistema gera o conjunto de dados com vendas e avaliações; o ajuste fino é feito fora do sistema
-- **Limitação:** 3 dos 8 cenários são reprovados; o modelo local é pequeno e não segue bem as preferências, a busca por tema e a lista de livros rejeitados
+- **Seleção de livros:** antes de chamar o modelo, o servidor busca no catálogo os livros que casam com a pergunta e os do perfil do cliente, sem os rejeitados; o modelo local é pequeno e recebe no máximo 8 livros
 
 ## Kanban
 
@@ -486,19 +486,19 @@ Pasta **tests/entrega-12-chatbot-recomendacao/**, um arquivo por cenário (8 arq
 ## Comprovação dos testes
 
 <!-- gerado:comprovacao-12 -->
-**5 de 8 cenários aprovados** na execução de 05/12/2026, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
+**8 de 8 cenários aprovados** na execução, no Google Chrome, pelo Selenium. O resultado de cada cenário fica registrado no Plano de Testes.
 
 <!-- fonte: 10 -->
 | Cenário | Requisitos verificados | Resultado | Observação |
 |---|---|---|---|
 | 01 | RNF0044 | Aprovado | — |
-| 02 | RNF0044 | Reprovado | O modelo local recomendou 'O Hobbit' em vez de ficção científica (limite do modelo) |
+| 02 | RNF0044 | Aprovado | — |
 | 03 | RNF0044 | Aprovado | — |
-| 04 | RNF0044 | Reprovado | O modelo local não encontrou 'Eu, Robô' na busca por robôs (limite do modelo) |
+| 04 | RNF0044 | Aprovado | — |
 | 05 | RNF0044 | Aprovado | — |
 | 06 | RNF0044 | Aprovado | — |
 | 07 | RNF0044 | Aprovado | — |
-| 08 | RNF0044 | Reprovado | O modelo local repetiu '1984' depois da avaliação negativa (limite do modelo) |
+| 08 | RNF0044 | Aprovado | — |
 <!-- /gerado:comprovacao-12 -->
 
 ## Tela do sistema: assistente de livros

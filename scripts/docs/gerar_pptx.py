@@ -506,6 +506,7 @@ class Gerador:
                 self.conteudo(s)
         self.prs.core_properties.title = self.meta.get("titulo", tema.PROJETO)
         self.prs.core_properties.author = self.meta.get("autores", "")
+        self.prs.core_properties.last_modified_by = self.meta.get("autores", "")
         self.saida.parent.mkdir(parents=True, exist_ok=True)
         self.prs.save(self.saida)
         return self.saida, self.numero

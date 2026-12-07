@@ -407,6 +407,7 @@ class Gerador:
             primeiro = False
         self.doc.core_properties.title = self.titulo
         self.doc.core_properties.author = self.meta.get("autores", "")
+        self.doc.core_properties.last_modified_by = self.meta.get("autores", "")
         self.saida.parent.mkdir(parents=True, exist_ok=True)
         self.doc.save(self.saida)
         return self.saida

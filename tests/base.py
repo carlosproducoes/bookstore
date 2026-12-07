@@ -7,6 +7,7 @@ import os
 import subprocess
 import time
 from pathlib import Path
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium import webdriver
 from selenium.webdriver.chrome.service import Service as ChromeService
 from selenium.webdriver.common.by import By
@@ -399,6 +400,16 @@ def enviar_mensagem_chatbot(driver, texto_pergunta: str) -> dict:
 
 def obter_ultima_resposta_chatbot(driver) -> dict:
     """Lê a última mensagem respondida pela IA no chat, aplica foco verde de validação e extrai livros/motor."""
+    # O chat redesenha todas as mensagens a cada resposta: se a tela mudar durante a leitura, lê de novo.
+    for _ in range(10):
+        try:
+            return _ler_ultima_resposta_chatbot(driver)
+        except StaleElementReferenceException:
+            time.sleep(0.4)
+    return _ler_ultima_resposta_chatbot(driver)
+
+
+def _ler_ultima_resposta_chatbot(driver) -> dict:
     msgs = driver.find_elements(By.CSS_SELECTOR, ".chat-ai-message")
     if not msgs:
         return {"id": 0, "texto": "", "motor": "", "titulos_recomendados": [], "feedback": None}
@@ -430,8 +441,21 @@ def avaliar_ultima_resposta_chatbot(driver, tipo_feedback: str = "HELPFUL") -> d
     ultima = obter_ultima_resposta_chatbot(driver)
     msg_id = ultima["id"]
     prefixo = "btn-helpful-" if tipo_feedback.upper() == "HELPFUL" else "btn-unhelpful-"
-    clicar_id(driver, f"{prefixo}{msg_id}", espera=1.2)
-    return obter_ultima_resposta_chatbot(driver)
+    # O chat pode redesenhar as mensagens no instante do clique e o clique se perde:
+    # confere se a tela mostrou a avaliação gravada e, se não mostrou, clica de novo.
+    resposta = ultima
+    for _ in range(3):
+        if not driver.find_elements(By.ID, f"{prefixo}{msg_id}"):
+            break  # o botão some quando a avaliação já foi gravada
+        clicar_id(driver, f"{prefixo}{msg_id}", espera=1.2)
+        inicio = time.time()
+        resposta = obter_ultima_resposta_chatbot(driver)
+        while resposta["feedback"] != tipo_feedback.upper() and time.time() - inicio < 4:
+            time.sleep(0.4)
+            resposta = obter_ultima_resposta_chatbot(driver)
+        if resposta["feedback"] == tipo_feedback.upper():
+            break
+    return resposta
 
 
 def abrir_modal_treinamento_ia(driver) -> dict:

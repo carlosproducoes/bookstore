@@ -2,7 +2,7 @@
 
 Fonte única da situação de cada requisito do [REQUISITOS.md](REQUISITOS.md). O checklist do PPT, o DVP e o Plano de Testes copiam desta tabela; quando o código mudar, atualize aqui primeiro e rode `make docs`.
 
-- **Apurado em:** 03/12/2026, por leitura do código (commit `3928781`). Em 05/12/2026 foram executados os cenários das Entregas 6, 8, 10 e 11 (40 cenários, todos aprovados) e os da Entrega 12 (5 de 8 aprovados; 02, 04 e 08 reprovados por limite do modelo local). Requisito sem cenário na coluna "Cenário" continua apurado só por leitura do código e deve ser conferido com o sistema rodando antes da gravação do vídeo.
+- **Apurado em:** 03/12/2026, por leitura do código (commit `3928781`). Em 05/12/2026 foram executados os cenários das Entregas 6, 8, 10 e 11 (40 cenários, todos aprovados). Em 07/12/2026, depois da correção da seleção de livros enviada ao modelo, os 8 cenários da Entrega 12 foram aprovados em duas execuções seguidas. Requisito sem cenário na coluna "Cenário" continua apurado só por leitura do código e deve ser conferido com o sistema rodando antes da gravação do vídeo.
 - **Critério:** *Implementado* = a regra é aplicada no servidor e pode ser demonstrada pela tela. *Parcial* = existe, mas falta parte do requisito, ou só existe no banco/na interface. *Não implementado* = não há código que atenda.
 - **Escopo combinado na disciplina:** só o cadastro de clientes tem telas de CRUD; livros, estoque e demais domínios entram por script (`database/populate/`). Por isso os grupos "Cadastro de Livros" e "Controle de estoque" aparecem quase todos como Parcial ou Não implementado.
 

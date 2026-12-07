@@ -56,7 +56,7 @@ Sistema, scripts do banco, `.env.example` sem chaves, cenários das Entregas 11 
 
 ## Riscos para o vídeo
 
-1. **Chatbot:** com o banco limpo, 5 de 8 cenários passam; 02, 04 e 08 falham por limite do modelo local (diagnóstico no plano da Entrega 12). Mostrar e explicar no vídeo. A recusa de pedido fora de contexto funcionou no teste da receita de bolo; ensaiar os pedidos do roteiro manual.
+1. **Chatbot:** corrigido em 07/12/2026; os 8 cenários passaram em duas execuções seguidas com o banco recriado (plano da Entrega 12). Risco que resta: o Ollama tem limite de 15 s e não há chave do Gemini; com o computador ocupado pela gravação, uma resposta pode estourar o tempo. Os pedidos fora de contexto do enunciado foram recusados pela aplicação, sem card; ensaiar mesmo assim.
 2. **EM PROCESSAMENTO** não aparece na tela (RF0038 Parcial). O roteiro manda explicar.
 3. **Banco sujo:** os testes de hoje deixaram clientes, pedidos, cupons e trocas. `make db:reset` antes do ensaio e antes da gravação.
 4. **Operação manual não ensaiada por mim:** os blocos 3 a 5 do roteiro não foram executados à mão nesta preparação; os mesmos fluxos passaram nos cenários automatizados, exceto três cartões na mesma compra e a compra de 9 itens.
@@ -64,5 +64,5 @@ Sistema, scripts do banco, `.env.example` sem chaves, cenários das Entregas 11 
 ## Verificação
 
 - `make docs` e `make docs-check` sem erro.
-- 45 de 48 cenários aprovados em 05/12/2026: 40 nas Entregas 6, 8, 10 e 11 e 5 de 8 na Entrega 12.
+- 48 de 48 cenários aprovados: 40 nas Entregas 6, 8, 10 e 11 em 05/12/2026 e 8 de 8 na Entrega 12 em 07/12/2026.
 - Slides de cenários conferidos em imagem (sem texto cortado nos mais longos).

@@ -51,15 +51,29 @@ Foram duas execuções em 05/12/2026 (Chrome headless). Todas as respostas viera
 
 As três falhas restantes são do modelo local (Qwen2.5 de 1,5 bilhão de parâmetros): ele não segue bem as preferências, a busca por tema e a lista de livros rejeitados quando recebe o catálogo de 29 livros. Um indício: o conjunto de treino (`TrainRecommendationModel`) monta exemplos com no máximo 6 livros no contexto, e em uso o modelo recebe 29. Não há conferência no servidor: a resposta depende só do prompt (`ProcessChatMessage#buildRuntimeSystemPrompt`); o servidor apenas detecta os títulos citados para montar os cards.
 
-Nenhuma correção pequena resolve. Caminhos possíveis, **não executados** por falta de tempo antes da entrega:
+### Correção feita em 07/12/2026
 
-1. Tirar do catálogo enviado ao modelo os livros que o cliente rejeitou (👎) e os que já comprou (resolveria 08 e parte do 02).
-2. Reduzir o catálogo enviado aos livros das categorias preferidas e aos que casam com palavras da pergunta (ataca 02 e 04).
-3. Preencher `GEMINI_API_KEY` e usar o Gemini como motor principal: não testado aqui, porque não há chave no `.env`.
+Em `ProcessChatMessage.java`:
 
-Para o vídeo: os cenários 02, 04 e 08 falham. O enunciado final manda não esconder: mostrar a falha e explicar a causa (limite do modelo local pequeno). No bloco manual do chat, ensaiar antes os pedidos fora de contexto; a recusa da receita de bolo funcionou nas duas execuções.
+1. **Seleção de livros no servidor (`selectContextBooks`).** O modelo recebe no máximo 8 livros (`AI_CONTEXT_CATALOG_SIZE`): os que casam com as palavras da pergunta, os já citados na conversa e os candidatos do cliente (`TrainRecommendationModel#selectCandidateBooksForCustomer`: sem os rejeitados com 👎, categorias preferidas e livros não comprados na frente). Resolveu o 02 e o 08.
+2. **Resultado da busca junto da pergunta (`buildCatalogSearchNote`).** Só a seleção não resolveu o 04: com "Eu, Robô" em primeiro no contexto, o modelo ainda respondia que não havia livro sobre robôs. Quando uma palavra da pergunta aparece no título, no autor ou na categoria de um livro, o nome dele segue com a pergunta. O modelo é sensível à redação: de sete redações medidas, duas funcionaram; ficou a que funcionou nos dois contextos testados.
+3. **Limite de tamanho da resposta (`AI_MAX_RESPONSE_TOKENS`, 350).** O cenário 03 passou a falhar por tempo: o modelo copiava as linhas do catálogo, a resposta ficava longa e estourava os 15 s do Ollama. Com o limite, parou.
 
-Outro ponto: o arquivo `.gguf` do modelo (940 MB) não está no repositório; o `README.md` explica como obter e deixa um `[PENDENTE]` para o link.
+Em `tests/`:
+
+- `cenario-04`: a conferência do livro ausente aceita a recusa pelo sentido ("não temos", "não encontrei"...), e não só duas frases exatas. Aprovado pelo usuário.
+- `tests/base.py`: a leitura da resposta do chat repete quando a tela redesenha no meio da leitura, e o clique na avaliação é repetido quando a tela não mostra a avaliação gravada. Sem isso, 07 e 08 falhavam de forma intermitente por erro do teste, não do sistema.
+
+Resultado: 8 de 8 em duas execuções seguidas, com `make db:reset` antes. Pela aplicação, os pedidos fora de contexto do enunciado (fundo do mar, disco de freio, disco de freio para disco voador, creme para extraterrestres, Harry Potter e um inventado) foram recusados sem card; dois pedidos válidos trouxeram livros do catálogo.
+
+Limites que continuam:
+
+- O servidor não valida o texto da resposta. Em uma execução, o modelo recusou "Harry Potter" corretamente mas escreveu um código de livro que não existe ao lado do título.
+- Em algumas recusas o modelo sugere procurar "livros de cosméticos" ou "de reparação", que a loja não tem; não cria card nem preço.
+- O acerto do 04 depende da busca do servidor entregar o livro ao modelo; o modelo sozinho não faz a busca por tema. O retreino com exemplos de busca por tema, livro rejeitado e catálogo curto continua sendo a correção de fundo, e não foi feito.
+- Sem chave do Gemini, uma resposta acima de 15 s vira mensagem de erro.
+
+Outro ponto: o arquivo `.gguf` do modelo (940 MB) não está no repositório; o `README.md` explica como obter e traz o link de download (Google Drive).
 
 ## c) Não implementado
 

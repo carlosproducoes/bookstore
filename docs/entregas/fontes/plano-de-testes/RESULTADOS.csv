@@ -39,11 +39,11 @@ entrega-10-vendas-e-trocas;cenario-09-troca-de-um-item-e-da-compra-inteira.py;Ap
 entrega-10-vendas-e-trocas;cenario-10-fluxo-completo-da-troca.py;Aprovado;05/12/2026;Chrome headless
 entrega-10-vendas-e-trocas;cenario-11-uso-do-cupom-de-troca-em-nova-compra.py;Aprovado;05/12/2026;Chrome headless
 entrega-8-criacao-pedido;cenario-08-bloqueio-de-cupom-desnecessario.py;Aprovado;05/12/2026;Chrome headless
-entrega-12-chatbot-recomendacao;cenario-01-demonstracao-integracao-ia.py;Aprovado;05/12/2026;Chrome headless, modelo local no Ollama
-entrega-12-chatbot-recomendacao;cenario-02-recomendacao-personalizada-cliente.py;Reprovado;05/12/2026;O modelo local recomendou 'O Hobbit' em vez de ficção científica (limite do modelo)
-entrega-12-chatbot-recomendacao;cenario-03-recomendacoes-distintas-clientes.py;Aprovado;05/12/2026;Chrome headless, modelo local no Ollama
-entrega-12-chatbot-recomendacao;cenario-04-ajuda-busca-livros.py;Reprovado;05/12/2026;O modelo local não encontrou 'Eu, Robô' na busca por robôs (limite do modelo)
-entrega-12-chatbot-recomendacao;cenario-05-resposta-duvidas-livros.py;Aprovado;05/12/2026;Chrome headless, modelo local no Ollama
-entrega-12-chatbot-recomendacao;cenario-06-sugestao-conteudos-relevantes.py;Aprovado;05/12/2026;Chrome headless, modelo local no Ollama
-entrega-12-chatbot-recomendacao;cenario-07-avaliacao-feedback-util-nao-util.py;Aprovado;05/12/2026;Chrome headless, modelo local no Ollama
-entrega-12-chatbot-recomendacao;cenario-08-apresentacao-treinamento-ajuste-fino.py;Reprovado;05/12/2026;O modelo local repetiu '1984' depois da avaliação negativa (limite do modelo)
+entrega-12-chatbot-recomendacao;cenario-01-demonstracao-integracao-ia.py;Aprovado;07/12/2026;Chrome headless, modelo local no Ollama
+entrega-12-chatbot-recomendacao;cenario-02-recomendacao-personalizada-cliente.py;Aprovado;07/12/2026;Chrome headless, modelo local no Ollama
+entrega-12-chatbot-recomendacao;cenario-03-recomendacoes-distintas-clientes.py;Aprovado;07/12/2026;Chrome headless, modelo local no Ollama
+entrega-12-chatbot-recomendacao;cenario-04-ajuda-busca-livros.py;Aprovado;07/12/2026;Chrome headless, modelo local no Ollama
+entrega-12-chatbot-recomendacao;cenario-05-resposta-duvidas-livros.py;Aprovado;07/12/2026;Chrome headless, modelo local no Ollama
+entrega-12-chatbot-recomendacao;cenario-06-sugestao-conteudos-relevantes.py;Aprovado;07/12/2026;Chrome headless, modelo local no Ollama
+entrega-12-chatbot-recomendacao;cenario-07-avaliacao-feedback-util-nao-util.py;Aprovado;07/12/2026;Chrome headless, modelo local no Ollama
+entrega-12-chatbot-recomendacao;cenario-08-apresentacao-treinamento-ajuste-fino.py;Aprovado;07/12/2026;Chrome headless, modelo local no Ollama
