@@ -29,13 +29,13 @@ CATEGORIAS = [1, 2]  # Ficção Científica e Fantasia
 # 1ª Consulta (Semestre completo: Jan a Jun/2026)
 PERIODO_1_INICIO = "2026-01-01"
 PERIODO_1_FIM = "2026-06-30"
-TOTAL_ESPERADO_PERIODO_1 = 1740.00
+TOTAL_ESPERADO_PERIODO_1 = 2698.20
 
 # 2ª Consulta (Recorte menor: Mar a Mai/2026)
 PERIODO_2_INICIO = "2026-03-01"
 PERIODO_2_FIM = "2026-05-31"
 MESES_ESPERADOS_PERIODO_2 = ["03/2026", "04/2026", "05/2026"]
-TOTAL_ESPERADO_PERIODO_2 = 920.00
+TOTAL_ESPERADO_PERIODO_2 = 1083.50
 # ==============================================================================
 
 

@@ -29,7 +29,7 @@ DATA_INICIO = "2026-01-01"
 DATA_FIM = "2026-06-30"
 CATEGORIAS_PARA_COMPARAR = [1, 2, 8]  # Ficção Científica, Fantasia e Romance
 
-TOTAL_GERAL_ESPERADO = 2080.00
+TOTAL_GERAL_ESPERADO = 3235.60
 # ==============================================================================
 
 

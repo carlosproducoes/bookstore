@@ -28,7 +28,7 @@ Sistema, scripts do banco, `.env.example` sem chaves, cenários das Entregas 11 
 |---|---|
 | README | Reescrito como passo a passo: versões, `cp .env.example .env`, `make setup`, banco, variáveis e chaves, chatbot (Gemini ou Ollama), testes, publicação com Docker Compose e problemas comuns |
 | `requirements.txt` | Incluído `webdriver-manager`, usado pelos testes |
-| Carga do gráfico | Vendas ENTREGUE de novembro e dezembro de 2025 (plano da Entrega 11) |
+| Carga do gráfico | 56 pedidos ENTREGUE de 10/11/2025 a 15/03/2026, 8 categorias em todos os meses (plano da Entrega 11) |
 | Cenários de clientes, pedido e vendas | Criados nas Entregas 6, 8 e 10 |
 
 ## c) Não existia — o que foi criado
@@ -64,5 +64,5 @@ Sistema, scripts do banco, `.env.example` sem chaves, cenários das Entregas 11 
 ## Verificação
 
 - `make docs` e `make docs-check` sem erro.
-- 48 de 48 cenários aprovados: 40 nas Entregas 6, 8, 10 e 11 em 05/12/2026 e 8 de 8 na Entrega 12 em 07/12/2026.
+- 48 de 48 cenários aprovados em 07/12/2026, com a carga de vendas ampliada e o banco recriado antes de cada entrega (Entrega 12 em duas execuções seguidas).
 - Slides de cenários conferidos em imagem (sem texto cortado nos mais longos).

@@ -7,7 +7,7 @@ Segue a ordem da seção 4 de `docs/MATERIAIS DE REFERÊNCIA/ENTREGA_FINAL.md`. 
 1. `make db:reset` e espere a aplicação voltar (`docker logs -f bookstore-app` até `Started BookstoreApplication`).
 2. Confira o chatbot: Ollama rodando com `bookstation-v1` (`ollama list`) ou `GEMINI_API_KEY` preenchida no `.env`.
 3. Abra em abas: o sistema (http://localhost:8080), o PPT (`docs/entregas/out/Apresentacao_Livraria_LES.pptx`), o editor com o código e um terminal na raiz do projeto.
-4. **Ensaie o roteiro inteiro uma vez antes de gravar.** A situação dos requisitos no checklist foi apurada por leitura do código. Em 05/12/2026 os cenários de clientes, pedido, vendas e trocas e análise de vendas passaram (40 de 40). Em 07/12/2026, depois da correção do chat, os 8 cenários do chatbot passaram em duas execuções seguidas com o banco recriado (detalhes em `docs/entregas/planos/entrega-12-chatbot.md`).
+4. **Ensaie o roteiro inteiro uma vez antes de gravar.** A situação dos requisitos no checklist foi apurada por leitura do código. Em 07/12/2026, depois da correção do chat e da ampliação da carga de vendas, os 48 cenários passaram com o banco recriado antes de cada entrega (os 8 do chatbot, em duas execuções seguidas) (detalhes em `docs/entregas/planos/entrega-12-chatbot.md`).
 5. Depois do ensaio, rode `make db:reset` de novo, para gravar com os dados limpos.
 
 O cliente novo do passo 3.1 precisa de um cupom de troca antes da compra. Ele é criado depois do cadastro, com o comando abaixo (troque o CPF pelo que vocês cadastrarem). No vídeo, digam que o cupom foi criado por script, direto no banco.
@@ -67,7 +67,7 @@ Durante o bloco, apontar os status na tela com os nomes do DRS.
 
 1. Período de **10/11/2025 a 15/03/2026**, todas as categorias, consultar.
 2. Explicar: eixo horizontal = mês/ano; eixo vertical = valor vendido em reais; uma linha por categoria; só entram pedidos ENTREGUE.
-3. A carga tem vendas entregues em novembro e dezembro de 2025 e de janeiro a março de 2026.
+3. A carga tem 56 pedidos entregues nesse período, com vendas das 8 categorias em todos os meses, de novembro de 2025 a março de 2026.
 
 **Chat (Cliente → Catálogo → Assistente de livros)**
 

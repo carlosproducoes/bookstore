@@ -34,4 +34,6 @@ Nada exigido por esta entrega.
 
 - `make analise-all` roda os 8 cenários.
 - Consulta de 10/11/2025 a 15/03/2026 no banco: vendas ENTREGUE em 11/2025, 12/2025, 01/2026, 02/2026 e 03/2026.
+- **Carga ampliada em 07/12/2026:** 45 pedidos ENTREGUE acrescentados no fim de `023_populate_orders_table.sql`, `026_populate_order_items_table.sql` e `027_populate_order_payments_table.sql` (pedidos 35 a 79, clientes 3 a 7). O período passou de 11 para 56 pedidos, com as 8 categorias em todos os meses. Conferido no banco: itens + frete = total = pagamento, endereço e cartão do próprio cliente, preço igual ao preço de venda do livro.
+- As vendas novas de janeiro a março mudaram os totais conferidos: constantes recalculadas nos cenários 01, 02, 04 e 06 (junho não mudou). 8 de 8 aprovados em 07/12/2026.
 - Conferido na tela (Chrome headless, 05/12/2026): o gráfico de 10/11/2025 a 15/03/2026 mostra os meses 11/2025 a 03/2026, 8 linhas (uma por categoria) e respondeu em 15 ms.

@@ -14,7 +14,7 @@ data: 07/12/2026
 |---|---|---|---|---|
 | 17/10/2026 | 1.0 | Primeira versão do plano | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Rodrigo Rocha Silva |
 | 05/12/2026 | 1.1 | Casos de teste alinhados aos cenários automatizados do repositório e registro dos resultados de execução | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Rodrigo Rocha Silva |
-| 07/12/2026 | 1.2 | Nova execução dos cenários do chatbot depois da correção da seleção de livros enviada ao modelo | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Rodrigo Rocha Silva |
+| 07/12/2026 | 1.2 | Nova execução dos 48 cenários depois da correção da seleção de livros enviada ao modelo do chatbot e da ampliação da carga de vendas; valores esperados da análise de vendas recalculados | Carlos Gonçalves da Silva Neto e Luiz Felipe Pierre de Carvalho | Rodrigo Rocha Silva |
 
 | Campo | Valor |
 |---|---|
@@ -227,7 +227,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Cadastro de cliente com todos os dados obrigatórios. O endereço residencial é usado também como endereço de entrega e de cobrança, e o cliente recebe um código único. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-01-cadastrar-cliente-com-sucesso.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT002 — Cadastro sem dados obrigatórios
 
@@ -249,7 +249,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Tentativa de cadastro sem preencher os dados obrigatórios: o sistema não grava e mostra o erro junto de cada campo. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-02-cadastro-sem-dados-obrigatorios.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT003 — Senha fraca e confirmação diferente
 
@@ -272,7 +272,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | A senha precisa ter 8 caracteres, letra maiúscula, minúscula e caractere especial, e a confirmação precisa ser igual. Nos dois casos o cliente não é cadastrado. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-03-senha-fraca-e-confirmacao-diferente.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT004 — CPF duplicado
 
@@ -295,7 +295,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Tentativa de cadastrar um cliente com o CPF de um cliente que já existe. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-04-cpf-duplicado.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT005 — Consultar clientes com filtros
 
@@ -320,7 +320,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Consulta de clientes por um filtro isolado e por filtros combinados (nome, e-mail e status). |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-05-consultar-com-filtros-combinados.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT006 — Alterar dados cadastrais
 
@@ -344,7 +344,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Alteração dos dados cadastrais de um cliente (nome e telefone). |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-06-alterar-dados-cadastrais.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT007 — Alterar somente a senha
 
@@ -368,7 +368,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Alteração só da senha, em formulário próprio, sem mexer nos outros dados cadastrais. A regra de senha forte vale também aqui. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-07-alterar-somente-a-senha.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT008 — Adicionar endereço de entrega
 
@@ -392,7 +392,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Inclusão de mais um endereço de entrega para o cliente, identificado por uma frase curta, sem alterar os outros dados. O endereço incompleto é recusado. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-08-adicionar-endereco-de-entrega.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT009 — Não excluir o único endereço de cobrança
 
@@ -415,7 +415,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Todo cliente precisa ter ao menos um endereço de cobrança: o sistema recusa a exclusão do único endereço de cobrança. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-09-manter-endereco-de-cobranca.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT010 — Adicionar cartões e definir o preferencial
 
@@ -441,7 +441,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Cadastro de dois cartões de crédito para o cliente e troca do cartão preferencial. O cartão com número inválido é recusado. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-10-adicionar-cartao-e-definir-preferencial.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT011 — Inativar cliente
 
@@ -465,7 +465,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Inativação do cadastro: o cliente não é apagado, continua na consulta com o status INATIVO. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-11-inativar-cliente.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT012 — Excluir cliente (RF0023 (distinção entre inativação e exclusão))
 
@@ -489,7 +489,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Diferença entre inativar e excluir: só um cliente INATIVO pode ser excluído, e a exclusão remove o cadastro de vez (ele some da consulta). |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-12-excluir-cliente.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT013 — Consultar transações do cliente
 
@@ -512,7 +512,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | O cadastro do cliente mostra todas as transações (pedidos) que ele já realizou. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-6-crud-clientes/cenario-13-consultar-transacoes-do-cliente.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT014 — Carrinho com mais de um livro e alteração de quantidade
 
@@ -541,7 +541,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Inclusão de mais de um livro no carrinho, com a quantidade definida ao adicionar, alteração da quantidade na visualização do carrinho e exclusão de um item. A quantidade é limitada ao estoque. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-8-criacao-pedido/cenario-01-carrinho-com-varios-livros-e-quantidades.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT015 — Compra com endereço e cartão já cadastrados
 
@@ -567,7 +567,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra iniciada pelo carrinho, com endereço de entrega e cartão de crédito já cadastrados no perfil do cliente. O frete é calculado pelo endereço escolhido. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-8-criacao-pedido/cenario-02-compra-com-endereco-e-cartao-cadastrados.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT016 — Compra com novo endereço e novo cartão salvos no perfil
 
@@ -594,7 +594,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra de um cliente sem cartão: durante o pagamento ele cadastra um novo endereço de entrega e um novo cartão, marcando para salvar no perfil. Depois da compra, os dois constam no cadastro do cliente. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-8-criacao-pedido/cenario-03-compra-com-novo-endereco-e-novo-cartao.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT017 — Pagamento com mais de um cartão e mínimo de R$ 10,00 por cartão
 
@@ -619,7 +619,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Pagamento dividido em dois cartões de crédito. Cada cartão precisa receber pelo menos R$ 10,00: a divisão com valor menor é recusada e a divisão válida é aceita. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-8-criacao-pedido/cenario-04-pagamento-com-mais-de-um-cartao.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT018 — Cartão + cupom com menos de R$ 10,00 no cartão
 
@@ -645,7 +645,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Pagamento com cartão de crédito e cupom. Sem cupom, R$ 9,00 em um cartão é recusado; com o cupom promocional cobrindo o máximo possível, os mesmos R$ 9,00 restantes são aceitos no cartão. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-8-criacao-pedido/cenario-05-cartao-e-cupom-com-menos-de-dez-reais.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT019 — Cupons acima do valor da compra geram cupom de troca da diferença
 
@@ -670,7 +670,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra paga com cupom de troca de valor maior que o da compra: o cartão não é usado e o sistema emite um novo cupom de troca com a diferença. (Não cobre o bloqueio de cupons desnecessários.) |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-8-criacao-pedido/cenario-06-cupons-acima-do-valor-geram-cupom-de-troca.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT020 — Pedido registrado após finalizar a compra
 
@@ -696,7 +696,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Depois de escolher o endereço de entrega e a forma de pagamento, a compra é finalizada e o pedido fica registrado: aparece para o cliente em 'Meus pedidos' e para o administrador em 'Pedidos e trocas'. A tela mostra o pedido como APROVADA: o status EM PROCESSAMENTO não chega a aparecer. LIMITAÇÃO DO SISTEMA: o requisito pede o pedido com status EM PROCESSAMENTO logo após a finalização. O sistema grava EM PROCESSAMENTO e, na mesma operação, já valida o pagamento e troca o status para APROVADA (ou REPROVADA). Por isso nenhuma tela chega a mostrar EM PROCESSAMENTO para um pedido novo. O cenário procura esse status na tela; se não o encontra, confere o status que o sistema exibe de fato (STATUS_EXIBIDO_PELO_SISTEMA) e avisa no terminal que EM PROCESSAMENTO não pôde ser demonstrado. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-8-criacao-pedido/cenario-07-pedido-registrado-apos-finalizar.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT021 — Bloqueio do uso desnecessário de cupons de troca
 
@@ -722,7 +722,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Bloqueio do uso desnecessário de cupons: quando um cupom de troca sozinho já cobre a compra, o sistema não aceita um segundo cupom junto com ele, avisa o cliente e mantém só o cupom necessário. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-8-criacao-pedido/cenario-08-bloqueio-de-cupom-desnecessario.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT022 — Compra aprovada com um cartão
 
@@ -749,7 +749,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra aprovada com um cartão: o livro vai para o carrinho, o cliente paga o total (itens + frete) em um cartão já cadastrado, a operadora aprova e o estoque recebe a baixa. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-01-compra-aprovada-com-um-cartao.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT023 — Dois cartões e bloqueio de valor abaixo de R$ 10,00
 
@@ -775,7 +775,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra paga com dois cartões. A tentativa de pagar menos de R$ 10,00 em um deles é bloqueada; com pelo menos R$ 10,00 em cada cartão a compra é aprovada. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-02-dois-cartoes-e-minimo-de-dez-reais.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT024 — Cupom promocional + cartão com menos de R$ 10,00
 
@@ -800,7 +800,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra com cupom promocional e cartão. O cupom cobre quase tudo e o cartão paga o restante, que fica abaixo de R$ 10,00 (permitido só quando há cupom). Apenas um cupom promocional por compra. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-03-cupom-promocional-e-cartao-abaixo-de-dez-reais.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT025 — Cupom de troca maior que a compra gera cupom da diferença
 
@@ -825,7 +825,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra paga só com cupom de troca de valor superior ao da compra. Nenhum cartão é usado e o sistema emite um novo cupom de troca com a diferença. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-04-cupom-de-troca-maior-que-a-compra.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT026 — Compra REPROVADA sem baixa de estoque
 
@@ -850,7 +850,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra REPROVADA: a operadora recusa o pagamento, o pedido fica REPROVADA, os itens são desbloqueados (saem do carrinho) e o estoque não recebe baixa. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-05-compra-reprovada-sem-baixa-de-estoque.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT027 — Expiração do bloqueio no carrinho
 
@@ -876,7 +876,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Expiração do bloqueio no carrinho: os itens saem da reserva, voltam ao estoque, aparecem na lista 'Reserva expirada' e o botão de compra fica desabilitado até o cliente readicionar os itens. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-06-expiracao-do-bloqueio-no-carrinho.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT028 — Administrador: APROVADA -> EM TRANSPORTE -> ENTREGUE
 
@@ -902,7 +902,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Fluxo do administrador: um pedido APROVADA é despachado (EM TRANSPORTE) e depois tem a entrega confirmada (ENTREGUE). O cliente vê o novo status em 'Meus pedidos'. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-07-fluxo-do-administrador-ate-entregue.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT029 — Troca bloqueada em pedido que não está ENTREGUE
 
@@ -926,7 +926,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Tentativa de solicitar a troca de um pedido que ainda não está ENTREGUE: o sistema recusa, o pedido mantém o status e nenhuma solicitação de troca chega ao administrador. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-08-troca-bloqueada-em-pedido-nao-entregue.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT030 — Troca de um item e troca da compra inteira
 
@@ -952,7 +952,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Em um pedido ENTREGUE o cliente troca só um item; em outro, troca a compra inteira. Cada solicitação gera um pedido de troca com status EM TROCA. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-09-troca-de-um-item-e-da-compra-inteira.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT031 — Fluxo completo da troca
 
@@ -980,7 +980,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Fluxo completo da troca: o cliente solicita, o administrador visualiza as trocas EM TROCA e autoriza, o cliente recebe a notificação, o administrador confirma o recebimento (TROCADO), o cupom de troca é emitido para o cliente e o livro volta ao estoque. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-10-fluxo-completo-da-troca.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT032 — Uso do cupom de troca gerado em uma nova compra
 
@@ -1005,7 +1005,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Uso, em uma nova compra, do cupom de troca gerado em uma troca. O cupom abate o total, o restante é pago no cartão e o cupom passa a constar como utilizado. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-10-vendas-e-trocas/cenario-11-uso-do-cupom-de-troca-em-nova-compra.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT033 — Consulta de 1 categoria em período válido (soma ENTREGUE)
 
@@ -1017,7 +1017,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 | **Técnica de projeto** | Partição de equivalência (classe válida) |
 | **Prioridade** | Média |
 | **Pré-condições** | Sistema no ar, com o banco criado e populado pelos scripts de carga |
-| **Dados de teste** | DATA_INICIO = "2026-01-01"; DATA_FIM = "2026-06-30"; ID_CATEGORIA = 1; VALORES_MENSAIS_ESPERADOS = [100, 180, 220, 0, 250, 300]; TOTAL_CATEGORIA_ESPERADO = 1050.0 |
+| **Dados de teste** | DATA_INICIO = "2026-01-01"; DATA_FIM = "2026-06-30"; ID_CATEGORIA = 1; VALORES_MENSAIS_ESPERADOS = [282.4, 225.6, 348.4, 0, 250, 300]; TOTAL_CATEGORIA_ESPERADO = 1406.4 |
 
 | Passo | Ação | Resultado esperado |
 |---|---|---|
@@ -1029,7 +1029,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Consulta de uma categoria em um período válido, com valores mensais iguais à soma das vendas ENTREGUE registradas na base. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-11-analise-vendas/cenario-01-consulta-uma-categoria-periodo.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT034 — Comparação entre duas ou mais categorias no período
 
@@ -1041,7 +1041,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 | **Técnica de projeto** | Tabela de decisão |
 | **Prioridade** | Média |
 | **Pré-condições** | Sistema no ar, com o banco criado e populado pelos scripts de carga |
-| **Dados de teste** | DATA_INICIO = "2026-01-01"; DATA_FIM = "2026-06-30"; CATEGORIAS_PARA_COMPARAR = [1, 2, 8]; TOTAL_GERAL_ESPERADO = 2080.0 |
+| **Dados de teste** | DATA_INICIO = "2026-01-01"; DATA_FIM = "2026-06-30"; CATEGORIAS_PARA_COMPARAR = [1, 2, 8]; TOTAL_GERAL_ESPERADO = 3235.6 |
 
 | Passo | Ação | Resultado esperado |
 |---|---|---|
@@ -1053,7 +1053,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Comparação entre duas ou mais categorias no período. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-11-analise-vendas/cenario-02-comparacao-multiplas-categorias.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT035 — Gráfico de linhas com valores em Reais (R$) agrupados por mês
 
@@ -1075,7 +1075,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Apresentação do resultado em gráfico de linhas, com valores em reais agrupados por mês. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-11-analise-vendas/cenario-03-validacao-grafico-linhas-reais-mes.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT036 — Alteração da data de início/fim atualizando o gráfico
 
@@ -1087,7 +1087,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 | **Técnica de projeto** | Partição de equivalência (classe válida) |
 | **Prioridade** | Média |
 | **Pré-condições** | Sistema no ar, com o banco criado e populado pelos scripts de carga |
-| **Dados de teste** | CATEGORIAS = [1, 2]; PERIODO_1_INICIO = "2026-01-01"; PERIODO_1_FIM = "2026-06-30"; TOTAL_ESPERADO_PERIODO_1 = 1740.0; PERIODO_2_INICIO = "2026-03-01"; PERIODO_2_FIM = "2026-05-31"; MESES_ESPERADOS_PERIODO_2 = ['03/2026', '04/2026', '05/2026']; TOTAL_ESPERADO_PERIODO_2 = 920.0 |
+| **Dados de teste** | CATEGORIAS = [1, 2]; PERIODO_1_INICIO = "2026-01-01"; PERIODO_1_FIM = "2026-06-30"; TOTAL_ESPERADO_PERIODO_1 = 2698.2; PERIODO_2_INICIO = "2026-03-01"; PERIODO_2_FIM = "2026-05-31"; MESES_ESPERADOS_PERIODO_2 = ['03/2026', '04/2026', '05/2026']; TOTAL_ESPERADO_PERIODO_2 = 1083.5 |
 
 | Passo | Ação | Resultado esperado |
 |---|---|---|
@@ -1098,7 +1098,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Alteração da data de início ou de fim resultando em um novo resultado no gráfico. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-11-analise-vendas/cenario-04-alteracao-datas-atualiza-grafico.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT037 — Compras com status diferente de ENTREGUE não contabilizadas
 
@@ -1121,7 +1121,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra com status diferente de ENTREGUE não contabilizada no gráfico. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-11-analise-vendas/cenario-05-status-diferente-entregue-ignorado.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT038 — Compra que passa a ENTREGUE refletida na consulta seguinte
 
@@ -1133,7 +1133,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 | **Técnica de projeto** | Partição de equivalência (classe válida) |
 | **Prioridade** | Média |
 | **Pré-condições** | Sistema no ar, com o banco criado e populado pelos scripts de carga |
-| **Dados de teste** | DATA_INICIO = "2026-01-01"; DATA_FIM = "2026-06-30"; CATEGORIAS = [1, 2]; ID_CATEGORIA_PEDIDO = 2; ID_PEDIDO_EM_TRANSPORTE = 18; VALOR_JUNHO_ANTES_ENTREGA = 0; VALOR_JUNHO_APOS_ENTREGA = 200; TOTAL_FANTASIA_APOS_ENTREGA = 890.0 |
+| **Dados de teste** | DATA_INICIO = "2026-01-01"; DATA_FIM = "2026-06-30"; CATEGORIAS = [1, 2]; ID_CATEGORIA_PEDIDO = 2; ID_PEDIDO_EM_TRANSPORTE = 18; VALOR_JUNHO_ANTES_ENTREGA = 0; VALOR_JUNHO_APOS_ENTREGA = 200; TOTAL_FANTASIA_APOS_ENTREGA = 1491.8 |
 
 | Passo | Ação | Resultado esperado |
 |---|---|---|
@@ -1147,7 +1147,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Compra que passa a ENTREGUE dentro do período refletida na consulta seguinte. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-11-analise-vendas/cenario-06-novo-pedido-entregue-reflete-grafico.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT039 — Acesso permitido ao Administrador e negado a outros perfis
 
@@ -1171,7 +1171,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Acesso ao gráfico permitido ao administrador e negado a outros perfis. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-11-analise-vendas/cenario-07-controle-acesso-admin-vs-cliente.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT040 — Tempo de resposta da consulta de até 1 segundo
 
@@ -1194,7 +1194,7 @@ As fichas abaixo são geradas a partir dos cenários automatizados do repositór
 |---|---|
 | **Objetivo** | Tempo de resposta da consulta de até 1 segundo. |
 | **Automatizado?** | Sim; Selenium WebDriver (Python), `tests/entrega-11-analise-vendas/cenario-08-tempo-resposta-menor-1-segundo.py` |
-| **Resultado da execução** | Aprovado em 05/12/2026 — Chrome headless |
+| **Resultado da execução** | Aprovado em 07/12/2026 — Chrome headless |
 
 #### CT041 — Integração com IA Generativa (Ollama bookstation-v1 + Fallback Gemini)
 

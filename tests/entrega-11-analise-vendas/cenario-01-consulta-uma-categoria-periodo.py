@@ -29,8 +29,8 @@ DATA_INICIO = "2026-01-01"
 DATA_FIM = "2026-06-30"
 ID_CATEGORIA = 1  # Ficção Científica
 
-VALORES_MENSAIS_ESPERADOS = [100, 180, 220, 0, 250, 300]
-TOTAL_CATEGORIA_ESPERADO = 1050.00
+VALORES_MENSAIS_ESPERADOS = [282.40, 225.60, 348.40, 0, 250, 300]
+TOTAL_CATEGORIA_ESPERADO = 1406.40
 # ==============================================================================
 
 

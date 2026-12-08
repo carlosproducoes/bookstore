@@ -38,7 +38,7 @@ ID_PEDIDO_EM_TRANSPORTE = 18
 
 VALOR_JUNHO_ANTES_ENTREGA = 0
 VALOR_JUNHO_APOS_ENTREGA = 200
-TOTAL_FANTASIA_APOS_ENTREGA = 890.00
+TOTAL_FANTASIA_APOS_ENTREGA = 1491.80
 # ==============================================================================
 
 
